@@ -45,6 +45,7 @@ export const MESSAGES = {
   endBeforeStart: 'End date must be on or after start date',
   unexpected: 'Something went wrong. Try again in a moment.',
   invalidInput: 'Some of the details are not valid. Check them and try again.',
+  ownedByAzureDevOps: 'This comes from Azure DevOps. Change it there; it updates here within 5 minutes.',
 } as const;
 
 /** What a server action returns: it never throws to the client. */

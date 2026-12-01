@@ -25,7 +25,8 @@
     "size": "size-limit",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:seed": "SKIP_ENV_VALIDATION=1 tsx scripts/db-seed.ts"
+    "db:seed": "SKIP_ENV_VALIDATION=1 tsx scripts/db-seed.ts",
+    "sync:dev": "SKIP_ENV_VALIDATION=1 tsx scripts/sync-dev.ts"
   },
   "dependencies": {
     "@clerk/nextjs": "7.10.11",
