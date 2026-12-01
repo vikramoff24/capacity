@@ -122,6 +122,8 @@ function readRow(s: State, r: SheetRow): void {
       end: dated ? range.end : null,
       remainingDays: null,
       estimateDays: null,
+      parentTitle: null,
+      parentUrl: null,
       notes: r.text(ASSIGNMENTS.notes),
       sourceRow: r.row,
     },

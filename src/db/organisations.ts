@@ -26,3 +26,12 @@ export async function ensureOrganisation(db: Database, clerkOrgId: string, name:
   if (!row) throw new Error(`Could not create or find the organisation for ${clerkOrgId}`);
   return row.id;
 }
+
+/**
+ * Every organisation's id, for jobs that run across organisations (the nightly snapshot). `organisations`
+ * is the root table, so this is the one read that is not organisation-scoped; everything after it is.
+ */
+export async function listOrganisationIds(db: Database): Promise<string[]> {
+  const rows = await db.select({ id: organisations.id }).from(organisations);
+  return rows.map((r) => r.id);
+}

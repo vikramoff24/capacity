@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Database } from '@/db/client';
 import { ensureOrganisation, findOrganisationId } from '@/db/organisations';
 import { leaves, organisations, people, teams, workItems } from '@/db/schema';
-import { scoped } from '@/db/scoped';
+import { excluded, scoped } from '@/db/scoped';
 
 import { createTestDb, type TestDb } from './test-db';
 
@@ -109,6 +109,38 @@ describe('scoped', () => {
     ]);
     await expect(scoped(orgA, db).remove(leaves, leave!.id)).resolves.toBe(0);
     await expect(scoped(orgB, db).remove(leaves, leave!.id)).resolves.toBe(1);
+  });
+
+  it('upserts its own rows and never updates a conflicting row of another organisation', async () => {
+    const [own] = await scoped(orgA, db).upsert(people, {
+      rows: [{ teamId: teamA, name: 'Upserted' }],
+      target: [people.id],
+      set: { name: excluded(people.name) },
+    });
+    const [updated] = await scoped(orgA, db).upsert(people, {
+      rows: [{ id: own!.id, teamId: teamA, name: 'Upserted again' }],
+      target: [people.id],
+      set: { name: excluded(people.name) },
+    });
+    expect(updated).toMatchObject({ id: own!.id, name: 'Upserted again', organisationId: orgA });
+    const hijack = await scoped(orgA, db).upsert(people, {
+      rows: [{ id: personB, teamId: teamA, name: 'Hijacked' }],
+      target: [people.id],
+      set: { name: excluded(people.name) },
+    });
+    expect(hijack).toEqual([]);
+    expect((await scoped(orgB, db).select(people))[0]?.name).toBe('Beta person');
+    await expect(
+      scoped(orgA, db).upsert(people, { rows: [], target: [people.id], set: {} }),
+    ).resolves.toEqual([]);
+  });
+
+  it('updates and removes by condition only within the organisation', async () => {
+    const all = eq(people.isActive, true);
+    const updated = await scoped(orgA, db).updateWhere(people, all, { skills: ['x'] });
+    expect(updated.every((p) => p.organisationId === orgA)).toBe(true);
+    expect((await scoped(orgB, db).select(people))[0]?.skills).toEqual([]);
+    await expect(scoped(orgA, db).removeWhere(leaves, undefined)).resolves.toBe(0);
   });
 
   it('rejects an organisation id that is not a uuid', () => {
