@@ -1,8 +1,16 @@
 // Generated from design/tokens.json by scripts/build-tokens.ts — do not edit. Run `pnpm tokens`.
 
+export const DURATION_BARS = 900;
 export const DURATION_BASE = 300;
+export const DURATION_BURST = 700;
+export const DURATION_COUNT_UP = 1250;
 export const DURATION_FAST = 150;
+export const DURATION_POP = 350;
+export const DURATION_RING = 1300;
 export const DURATION_SLOW = 600;
+export const DURATION_TICK_OFFSET = 120;
+export const DURATION_TICK_PULSE = 1400;
+export const EASE_COUNT = 'cubic-bezier(0.33, 1, 0.68, 1)';
 export const EASE_OUT = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
 export const EASE_POP = 'cubic-bezier(0.3, 1.6, 0.5, 1)';
 export const RADIUS_CARD = '26px';

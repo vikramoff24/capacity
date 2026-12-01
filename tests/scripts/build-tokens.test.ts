@@ -27,6 +27,16 @@ describe('build-tokens', () => {
     expect(ts).toContain("export const EASE_OUT = 'ease-out';");
   });
 
+  it('registers breakpoints as Tailwind theme breakpoints and constants', () => {
+    const { css, ts } = generateTokens({ ...twoColourTokens, breakpoint: { app: '820px' } });
+    expect(css).toMatch(/@theme \{\s*--breakpoint-app: 820px;\s*\}/);
+    expect(ts).toContain("export const BREAKPOINT_APP = '820px';");
+  });
+
+  it('omits the theme block when there are no breakpoints', () => {
+    expect(generateTokens(twoColourTokens).css).not.toContain('@theme');
+  });
+
   it('marks both outputs as generated', () => {
     const { css, ts } = generateTokens(twoColourTokens);
     expect(css).toContain('do not edit');
