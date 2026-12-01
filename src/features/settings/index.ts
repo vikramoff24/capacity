@@ -5,7 +5,9 @@ export {
   saveAzureDevOpsConnection,
   testAzureDevOpsConnection,
 } from './actions/azure-devops-actions';
+export { syncNow } from './actions/sync-now-action';
 export { useAzureDevOpsConnection } from './hooks/use-azure-devops-connection';
+export { useSyncNow } from './hooks/use-sync-now';
 export {
   type DisconnectInput,
   disconnectSchema,
@@ -13,9 +15,12 @@ export {
   replaceTokenSchema,
   type SaveConnectionInput,
   saveConnectionSchema,
+  type SyncNowInput,
+  syncNowSchema,
   type TestConnectionInput,
   testConnectionSchema,
 } from './schema/connection-schema';
+export type { SyncNowResult } from './types/sync-now';
 export type { ConnectionTestResult } from './utils/azure-devops-connection';
 export { setStateMapping, setUserSettings, updateTeamSettings } from './actions/settings-actions';
 export { fetchSettings } from './api/fetch-settings';

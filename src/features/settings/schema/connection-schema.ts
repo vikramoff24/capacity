@@ -50,3 +50,7 @@ export type TestConnectionInput = z.input<typeof testConnectionSchema>;
 export type SaveConnectionInput = z.input<typeof saveConnectionSchema>;
 export type ReplaceTokenInput = z.input<typeof replaceTokenSchema>;
 export type DisconnectInput = z.input<typeof disconnectSchema>;
+
+/** Sync now: the team's connection; without `teamId` the organisation's first team. */
+export const syncNowSchema = z.object({ teamId: z.uuid().optional() });
+export type SyncNowInput = z.input<typeof syncNowSchema>;

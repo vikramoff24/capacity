@@ -21,6 +21,26 @@ export const DEFAULT_ADO_STATE_MAP: Readonly<Record<string, StateCategory>> = {
   Removed: 'removed',
 };
 
+/** What happens to a Task without usable dates (CSV import and sync alike). */
+export const ADO_DATE_WARNINGS = {
+  no_dates: 'No start or finish date; the task goes to the backlog.',
+  bad_dates: 'Only one date, an unreadable date or a finish before the start; the task goes to the backlog.',
+} as const;
+
+/** The problem message for a state the organisation's map doesn't know. */
+export function unknownStateMessage(rawState: string): string {
+  const what = rawState === '' ? 'No State' : `State "${rawState}" is not in the state mapping`;
+  return `${what}; counted as in progress.`;
+}
+
+/** The problem message for an `Assigned To` that matches nobody in the team. */
+export const unknownPersonMessage = (assignedTo: string): string =>
+  `"${assignedTo}" is not in the team; the task is kept unassigned.`;
+
+/** A work item's page in Azure DevOps, under `https://dev.azure.com/{org}/{project}`; null without the project URL. */
+export const adoWorkItemUrl = (projectUrl: string | null | undefined, id: string | number): string | null =>
+  projectUrl ? `${projectUrl.replace(/\/+$/, '')}/_workitems/edit/${id}` : null;
+
 const PLAIN_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIMESTAMP = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)(Z|[+-]\d{2}:?\d{2})?$/i;
 const ISO_DAY = 'yyyy-MM-dd';

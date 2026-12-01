@@ -42,3 +42,13 @@ export const ADO_TASK_FIELDS = [
   'Microsoft.VSTS.Scheduling.RemainingWork',
   'Microsoft.VSTS.Scheduling.OriginalEstimate',
 ] as const;
+
+/** The scheduler polls every connected team this often (Vercel Cron in production, `pnpm sync:dev` locally). */
+export const SYNC_INTERVAL_MINUTES = 5;
+/** A run that started less than this long ago and hasn't finished holds the lock: no overlapping runs. */
+export const SYNC_LOCK_MINUTES = 4;
+/** Each incremental query reaches back this far before the last success, so no change falls in a gap. */
+export const SYNC_OVERLAP_MINUTES = 5;
+/** Reconcile (flag Tasks gone from the area path) on the first successful run of each such window. */
+export const RECONCILE_INTERVAL_MINUTES = 60;
+export const MS_PER_MINUTE = 60_000;
