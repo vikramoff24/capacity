@@ -7,6 +7,7 @@ _Last updated: 2026-12-01 IST by Claude Code (Tasks 1–7 done; Task 8 next)_
 ## Where we are
 - **Stage:** 1a (single user; read-only Azure DevOps sync with the lead's PAT + 5-minute polling; runs fully in mock mode).
 - **Phase:** build. Subagent-driven (decisions.md). Each task is on its own branch, **stacked** on the previous one, with a PR targeting the previous branch.
+- **Current tasks (parallel):** Task 10 (worktree, `task-10-data-layer`), Task 12 core (worktree, `task-12-ado-connection`), Task 15a shared UI (worktree, `task-15a-shared-components`). In PRs: #10 (Task 14), Task 9.
 - **Current tasks (parallel, 2026-12-01):** Task 9 (main checkout, `task-09-ado-csv-import`); Task 10 (worktree, `task-10-data-layer`, from `task-14-nightly-snapshots`); Task 12 core (worktree, `task-12-ado-connection`, from `main`; mock-mode wiring left for Task 11); Task 15a shared UI (worktree, `task-15a-shared-components`). Task 14 is in PR #10.
 
 ## Done
@@ -22,9 +23,11 @@ _Last updated: 2026-12-01 IST by Claude Code (Tasks 1–7 done; Task 8 next)_
 - **Recovery after a cut-off:** `git worktree list` and `git branch -a` show every agent's branch. Each agent commits `wip:` after every step and never pushes; the main session reviews, pushes and opens one PR per task against `main`. Next in line: Task 11 (mock mode) once Task 10 is reviewed; then the Overview screen (Task 15) and the mock-mode wiring for Task 12; then 13 ∥ 16 ∥ 17; then 18.
 - **Parallel work (from 2026-12-01):** independent tasks run at the same time; parallel agents work in their own git worktrees and branch from `main`. Only the main session edits status.md, session-log.md and decisions.md.
 - **Task 14 (snapshots)** is running in a worktree on `task-14-snapshots` (from `main`), alongside Task 8. If the session dies: look for that branch (`git worktree list`, `git branch -a`), check its `wip:` commits and continue from the first unchecked Task 14 step.
+- **Task 15a (shared UI components)** is running in a worktree on `task-15a-shared-components` (from `main`): nav pills, count-up, bars, ring, confetti, query state, reduced-motion hook. Task 15 steps stay unticked until the screens are done. If the session dies: `git worktree list`, check its `wip:` commits, and continue.
 - **Dependency order from here:** 9 needs 8; 10 needs 2–9; 11 needs 10; then 12 ∥ 15; then 13 ∥ 16 ∥ 17 (13 needs 12; 17 needs 8–15); 18 last.
 
 - **Task 8:** done on `task-08-excel-import` (`parseTrackerWorkbook` in `src/import/excel.ts`; types/zod in `src/import/types.ts`; 39 import tests). Next: review and PR to `main`. Gotcha: `pnpm lint` also lints the Task 14 worktree under `.claude/worktrees/` and fails there; use `--ignore-pattern '.claude/**'` until it's gone. **Implementer's choices, lead to confirm:** extra problem codes `unknown_status`, `duplicate_person`, `duplicate_allocation` (DB allows one allocation per person × item), `no_title`, and `ImportProblem.skipped`; unknown person → assignment keeps the item but skips the allocation, leave row skipped; unknown/blank Status → `in_progress` (On Hold → `not_started`), unknown/blank Approval → `pending`, Cancelled leave → `rejected`; Allocation % → % -formatted cells × 100, else ≤ 1 is a fraction and > 1 already a %; Leave Type containing "half" → half day on the last day, holiday name/notes "half" → half holiday; rows with the same ADO id (or same title when unlinked) merge into one item spanning all their dates, type `Assignment`; text dates are day-first (`10/11/2026`); a missing sheet or required column throws `TrackerFormatError`.
+- **Task 9:** reviewed 2026-12-01 (254 tests; import coverage 100% lines / 97.8% branches); PR open against `main`.
 
 ### Finished, reviewed and merged: Tasks 1–7 are all in `main` (PRs #7 and #8 merged 2026-12-01, CI green)
 | Task | Branch | PR | Tests after |
@@ -42,6 +45,8 @@ _Last updated: 2026-12-01 IST by Claude Code (Tasks 1–7 done; Task 8 next)_
 **Process from now on:** stacked PRs merge into their base branch, not `main` (the lead merged #2–#6 that way on 2026-12-01). Every task PR targets `main` from now on. Task 7: wait for PR #7 to merge, then open its PR against `main`.
 
 ### Notes later tasks need
+- **Git hooks and tests (2026-12-01):** inside a worktree, git hooks export `GIT_DIR` and related variables. During one pre-push from a worktree, `check-progress.test.ts` inherited them. It committed throwaway commits onto `task-14-snapshots` and pushed them; it also set `core.bare=true`, plus `user.name=Test`, `user.email=test@example.com` and `commit.gpgsign=false` in the shared `.git/config`. All are repaired. Fix: `tests/setup/strip-git-env.ts` (Vitest `setupFiles`, on PR #10 and the Task 9 branch). **Squash-merge PR #10**: two of its commits are authored "Test", and squashing gives them the lead's name. Task 15a's commits made before the repair are also "Test": reset their author when reviewing it. The junk branch `task-14-snapshots` on GitHub is for the lead to delete.
+- **ADO CSV import (Task 9):** `parseAdoCsv(text, { timezone, effortUnit, hoursPerDay, stateMap, people, projectUrl? })`; `commitImport(db, { orgId, teamId, markMissing? }, preview)`. `scoped` gains `upsert`, `updateWhere`, `removeWhere` and `excluded()`. **For Task 13:** reuse `src/import/ado-fields.ts`; call `commitImport` with `markMissing: false` for incremental syncs; reconcile needs its own flagging.
 - **Git hooks and tests:** inside a worktree, git hooks run with `GIT_DIR` and other variables pointing at the real repo. On 2026-12-01 the pre-push run of `check-progress.test.ts` committed its throwaway commits onto `task-14-snapshots` and pushed them. Fixed: `tests/setup/strip-git-env.ts` (Vitest `setupFiles`) drops every `GIT_*` variable before tests run. Task 14 is now on `task-14-nightly-snapshots`; the remote branch `task-14-snapshots` holds only junk and should be deleted (the lead's action).
 - **Snapshots (Task 14):** `src/db/period-source.ts` defines `LoadEngineInput`. The cron route `/api/cron/snapshot` (GET and POST, `CRON_SECRET`) uses a stand-in loader that always fails until **Task 10 swaps in `loadEngineInput`** (one line in the route). `src/lib/today.ts` (`getToday`, `previousDay`, honours `APP_TODAY`) exists already, so Task 10 reuses it. A past day without a snapshot falls back to live figures. Implementer's choices for the lead: snapshot date = "today" for effort rates; deactivated people still count on snapshotted days.
 - **Second hook leak (2026-12-01):** pushing `fix-audit-uuid` from a worktree branched off `main` (no `strip-git-env` fix yet) leaked again. It set `core.bare=true` and **`core.hookspath=.no-hooks`** (hooks off) plus the Test identity; all repaired. The local junk branch `fix-audit-uuid` in the Task 15a worktree can be deleted. **Until the fix is in `main`, push only from the main checkout or from branches that contain `tests/setup/strip-git-env.ts`, and check `git config --local --list` after every push.**
@@ -61,7 +66,7 @@ _Last updated: 2026-12-01 IST by Claude Code (Tasks 1–7 done; Task 8 next)_
 - **Health:** `not_started_near_end` = ≤ 2 working days after today up to the due date. Overdue items get `reasons: []`. Task 16 shows `overloaded_in_window` as the canvas "Overloaded" chip. All 14 November items match the canvas.
 
 ## Next actions
-1. Task 9 via a subagent; review Task 14 when it finishes; open a PR against `main` for each.
+1. Review Tasks 9, 14 and 15a as each finishes (all running); open a PR against `main` for each; then Task 10. Offer the lead a local preview page for the shared components.
 2. Lead: set branch protection on `main` (`docs/contributing.md`).
 3. Lead: Clerk keys (see open questions).
 
@@ -72,6 +77,7 @@ _Last updated: 2026-12-01 IST by Claude Code (Tasks 1–7 done; Task 8 next)_
 ## Open questions for the lead
 - **Clerk dashboard (by hand):** create a dev instance; enable Organizations; sign-up **Restricted**; Email + Microsoft sign-in; create a test user; put the keys in `.env.local`.
 - **Confirm the fixture's canvas guesses** (listed above).
+- **Task 9 implementer choices:** links null without `projectUrl`; blank Remaining Work falls back to Original Estimate; zone-less timestamps read as UTC and only ISO dates accepted; new problem codes `no_id` and `duplicate_item`; re-import keeps the app's own estimate, notes, pinned % and per-person dates; ADO allocations follow Assigned To (others removed); an empty preview marks nothing missing. OK?
 - **Task 8 implementer choices** (see the Task 8 line above): new problem codes `unknown_status`, `duplicate_person`, `duplicate_allocation`, `no_title`; unknown Status → in progress, On Hold → not started; unknown Approval → pending, Cancelled → rejected; "half" in a leave type = half day on the last day; text dates read day-first; rows for the same work item merge into one item. OK?
 - **Task 7 implementer choices** (flagged in decisions.md): OK?
 - **Pinned + effort on one item:** pinned assignees keep their % and don't take a share of the effort. OK?

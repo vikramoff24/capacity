@@ -3,7 +3,7 @@ import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
 import { resolve } from 'node:path';
 
-import { type Database,DB_CASING } from '@/db/client';
+import { type Database, DB_CASING } from '@/db/client';
 import * as schema from '@/db/schema';
 
 const MIGRATIONS_FOLDER = resolve(import.meta.dirname, '../../drizzle');
