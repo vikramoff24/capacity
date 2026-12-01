@@ -19,6 +19,7 @@ export default defineConfig({
     include: IS_BENCH_RUN ? [BENCH_FILES] : ['tests/**/*.test.{ts,tsx}'],
     exclude: IS_BENCH_RUN ? ['node_modules/**'] : ['tests/e2e/**', 'node_modules/**', BENCH_FILES],
     env: { SKIP_ENV_VALIDATION: '1' },
+    setupFiles: ['tests/setup/strip-git-env.ts'],
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}', 'scripts/**/*.ts'],
