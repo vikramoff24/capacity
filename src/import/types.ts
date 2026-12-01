@@ -71,6 +71,9 @@ export const newWorkItemSchema = z
     end: isoDate.nullable(),
     remainingDays: z.number().nonnegative().nullable(),
     estimateDays: z.number().nonnegative().nullable(),
+    /** The parent work item (e.g. the User Story of an Azure DevOps Task), when the source names it. */
+    parentTitle: z.string().nullable(),
+    parentUrl: z.string().nullable(),
     notes: z.string().nullable(),
     sourceRow,
   })
@@ -97,7 +100,8 @@ export type NewAllocation = z.infer<typeof newAllocationSchema>;
 /**
  * Problem codes. The plan's six, plus (implementer's choice, lead to confirm):
  * `unknown_status` (Status / Approval Status / ADO state not recognised), `duplicate_person`,
- * `duplicate_allocation` (one allocation per person × item in the database) and `no_title`.
+ * `duplicate_allocation` (one allocation per person × item in the database) and `no_title`; for the
+ * Azure DevOps CSV (Task 9) `no_id` and `duplicate_item` (the same ID twice; later rows are skipped).
  */
 export const IMPORT_PROBLEM_CODES = [
   'unknown_person',
@@ -110,6 +114,8 @@ export const IMPORT_PROBLEM_CODES = [
   'duplicate_person',
   'duplicate_allocation',
   'no_title',
+  'no_id',
+  'duplicate_item',
 ] as const;
 export type ImportProblemCode = (typeof IMPORT_PROBLEM_CODES)[number];
 
@@ -140,7 +146,12 @@ export interface ParseTrackerOptions {
   includeAssignments: boolean;
 }
 
-/** Thrown when the file is not the tracker's shape; the message is safe to show the user. */
-export class TrackerFormatError extends Error {
+/** Thrown when an import file is not the expected shape; the message is safe to show the user. */
+export class ImportFormatError extends Error {
+  override name = 'ImportFormatError';
+}
+
+/** Thrown when the file is not the Excel tracker's shape. */
+export class TrackerFormatError extends ImportFormatError {
   override name = 'TrackerFormatError';
 }
