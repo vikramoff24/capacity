@@ -52,13 +52,15 @@ const as = (orgId: string) => {
 
 /** Every row of every table, as text: what a leaked backup would contain. */
 async function databaseDump(): Promise<string> {
-  const tables = await db.execute<{ table_name: string }>(
-    sql`select table_name from information_schema.tables where table_schema = 'public'`,
+  const rowsOf = (result: unknown) => (result as { rows: Record<string, unknown>[] }).rows;
+  const tables = rowsOf(
+    await db.execute(sql`select table_name from information_schema.tables where table_schema = 'public'`),
   );
+  expect(tables.map((t) => t.table_name)).toContain('integration_connections');
   const rows = await Promise.all(
-    tables.rows.map((t) => db.execute(sql.raw(`select * from "${t.table_name}"`))),
+    tables.map(async (t) => rowsOf(await db.execute(sql.raw(`select * from "${String(t.table_name)}"`)))),
   );
-  return JSON.stringify(rows.map((r) => r.rows));
+  return JSON.stringify(rows);
 }
 
 beforeAll(async () => {
@@ -68,8 +70,8 @@ beforeAll(async () => {
   current.db = db;
   orgA = await ensureOrganisation(db, 'org_a', 'Alpha');
   orgB = await ensureOrganisation(db, 'org_b', 'Beta');
-  [{ id: teamA }] = (await scoped(orgA, db).insert(teams, [{ name: 'Frontend' }])) as [{ id: string }];
-  [{ id: teamB }] = (await scoped(orgB, db).insert(teams, [{ name: 'Backend' }])) as [{ id: string }];
+  teamA = (await scoped(orgA, db).insert(teams, [{ name: 'Frontend' }]))[0]!.id;
+  teamB = (await scoped(orgB, db).insert(teams, [{ name: 'Backend' }]))[0]!.id;
 });
 
 beforeEach(async () => {

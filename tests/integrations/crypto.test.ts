@@ -3,10 +3,12 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { decryptToken, encryptToken, tokenLast4 } from '@/integrations/crypto';
 
-const KEY = randomBytes(32).toString('base64');
 const PLAIN = 'pat-abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJK';
 
-vi.mock('@/env', () => ({ env: { TOKEN_ENCRYPTION_KEY: KEY } }));
+vi.mock('@/env', async () => {
+  const { randomBytes: bytes } = await import('node:crypto');
+  return { env: { TOKEN_ENCRYPTION_KEY: bytes(32).toString('base64') } };
+});
 
 /** Flips the first character of a base64 string to another valid base64 character. */
 const tamper = (value: string): string => `${value.startsWith('A') ? 'B' : 'A'}${value.slice(1)}`;

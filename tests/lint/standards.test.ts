@@ -23,7 +23,8 @@ describe('code standards lint', () => {
       cwd: ROOT,
       overrideConfig: {
         languageOptions: { parserOptions: { projectService: false, project: null } },
-        rules: { '@typescript-eslint/switch-exhaustiveness-check': 'off' },
+        // Both need the linted file on disk (import/no-cycle follows imports from it).
+        rules: { '@typescript-eslint/switch-exhaustiveness-check': 'off', 'import/no-cycle': 'off' },
       },
     });
   });
