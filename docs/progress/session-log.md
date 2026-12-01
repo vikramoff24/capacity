@@ -22,3 +22,4 @@ Append a new entry at the bottom at the end of every session.
 - **Later:** Task 3 (engine types, calendar, `nov2026` fixture matching the canvas totals) on `task-03-engine-calendar`; 72 tests, engine coverage 100%. Commits de2d4d7 … b682b57. Next: Task 4.
 - **Later:** Task 4 (availability, leave, tentative; half-day and overlapping leave) on `task-04-availability`; 87 tests. Commits 84cc805 … 7cb094c. Next: Task 5.
 - **Later:** Task 5 (load grid, effort-based, benchmark ~5 ms), plus the lead's decisions: flat % scales to the day, shared effort split by available days. 119 tests. Commits fb9f5dc … 46aaf0e. Next: Task 6.
+- **Later:** Task 6 (item health; all 14 November items match the canvas), 163 tests. Commits 33bf482 … dbbc7c0. Status.md condensed. Next: Task 7.

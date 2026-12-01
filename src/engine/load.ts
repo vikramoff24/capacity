@@ -27,7 +27,7 @@ export interface DateWindow {
 }
 
 /** Only these state categories count toward load. */
-const COUNTED_STATES: readonly StateCategory[] = ['not_started', 'in_progress'];
+export const COUNTED_STATES: readonly StateCategory[] = ['not_started', 'in_progress'];
 
 /**
  * The days an allocation covers: its own start/end where set, else the item's.
@@ -76,8 +76,12 @@ function memo<T>(fn: (d: ISODate) => T): (d: ISODate) => T {
   };
 }
 
-/** Sum of `available` over [max(today, start), end]; independent of the grid's range. */
-function availableDaysLeft(available: (d: ISODate) => number, window: DateWindow, today: ISODate): number {
+/** Sum of `available` over [max(today, start), end]; independent of the grid's range. Shared with health. */
+export function availableDaysLeft(
+  available: (d: ISODate) => number,
+  window: DateWindow,
+  today: ISODate,
+): number {
   const from = window.start > today ? window.start : today;
   return eachDay(from, window.end).reduce((sum, d) => sum + available(d), 0);
 }
