@@ -85,4 +85,20 @@ describe('code standards lint', () => {
     },
     LINT_TIMEOUT_MS,
   );
+
+  it(
+    'forbids importing the token crypto outside the integrations and the settings actions',
+    async () => {
+      const code = "import { decryptToken } from '@/integrations/crypto';\nexport const d = decryptToken;\n";
+      expect(await ruleIds(code, 'src/features/overview/api/load.ts')).toContain('no-restricted-imports');
+      expect(await ruleIds(code, 'src/engine/load-x.ts')).toContain('no-restricted-imports');
+      expect(await ruleIds(code, 'src/integrations/azure-devops/sync.ts')).not.toContain(
+        'no-restricted-imports',
+      );
+      expect(await ruleIds(code, 'src/features/settings/actions/x-actions.ts')).not.toContain(
+        'no-restricted-imports',
+      );
+    },
+    LINT_TIMEOUT_MS,
+  );
 });
