@@ -25,3 +25,6 @@ Append a new entry at the bottom at the end of every session.
 - **Later:** Task 6 (item health; all 14 November items match the canvas), 163 tests. Commits 33bf482 … dbbc7c0. Status.md condensed. Next: Task 7.
 - **Later:** the lead merged #1–#6, but #2–#6 merged only into their stacked base branches. Opened PR #7 (`task-06-item-health` → `main`) to bring Tasks 2–6 into `main`; future task PRs target `main`. Task 7 is in progress (subagent; step 1 committed as e97d6c1). Next: review Task 7.
 - **Later:** Task 7 (period summaries, November team figures match the canvas), 175 tests. PR #7 CI failed once: the load benchmark took 53 ms under coverage. Fixed with `pnpm test:bench` run separately (f502ca0, pushed to #7). Task 7 rebased on it. Next: Task 8.
+- **Later:** the lead merged PRs #7 and #8, so `main` now has Tasks 1–7. Task 8 is in progress (subagent; step 1 committed as 2f49f25). Next: review Task 8, open its PR against `main`, then Task 9.
+- **Later:** the lead asked for parallel agents. Task 14 (snapshots) is now running in its own worktree alongside Task 8. Decision recorded. Next: review Tasks 8 and 14 as they finish.
+- **Later:** Task 8 (Excel import, 213 tests, import coverage 100% lines / 99% branches) reviewed. Fixed: agent worktrees under `.claude/worktrees/` were being linted, blocking pushes, so they are now ignored. Next: Task 9.
