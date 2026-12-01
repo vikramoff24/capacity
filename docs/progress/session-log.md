@@ -28,3 +28,4 @@ Append a new entry at the bottom at the end of every session.
 - **Later:** the lead merged PRs #7 and #8, so `main` now has Tasks 1–7. Task 8 is in progress (subagent; step 1 committed as 2f49f25). Next: review Task 8, open its PR against `main`, then Task 9.
 - **Later:** the lead asked for parallel agents. Task 14 (snapshots) is now running in its own worktree alongside Task 8. Decision recorded. Next: review Tasks 8 and 14 as they finish.
 - **Later:** Task 8 (Excel import, 213 tests, import coverage 100% lines / 99% branches) reviewed. Fixed: agent worktrees under `.claude/worktrees/` were being linted, blocking pushes, so they are now ignored. Next: Task 9.
+- **Later:** the lead asked when the frontend starts. Task 15a (shared UI components) is now running as a third parallel agent; the screens still wait for Tasks 10–11. Running: Tasks 9, 14 and 15a.

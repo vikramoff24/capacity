@@ -21,9 +21,11 @@ _Last updated: 2026-12-01 IST by Claude Code (Tasks 1–7 done; Task 8 next)_
 ## In progress
 - **Parallel work (from 2026-12-01):** independent tasks run at the same time; parallel agents work in their own git worktrees and branch from `main`. Only the main session edits status.md, session-log.md and decisions.md.
 - **Task 14 (snapshots)** is running in a worktree on `task-14-snapshots` (from `main`), alongside Task 8. If the session dies: look for that branch (`git worktree list`, `git branch -a`), check its `wip:` commits and continue from the first unchecked Task 14 step.
+- **Task 15a (shared UI components)** is running in a worktree on `task-15a-shared-components` (from `main`): nav pills, count-up, bars, ring, confetti, query state, reduced-motion hook. Task 15 steps stay unticked until the screens are done. If the session dies: `git worktree list`, check its `wip:` commits, and continue.
 - **Dependency order from here:** 9 needs 8; 10 needs 2–9; 11 needs 10; then 12 ∥ 15; then 13 ∥ 16 ∥ 17 (13 needs 12; 17 needs 8–15); 18 last.
 
 - **Task 8:** done on `task-08-excel-import` (`parseTrackerWorkbook` in `src/import/excel.ts`; types/zod in `src/import/types.ts`; 39 import tests). Next: review and PR to `main`. Gotcha: `pnpm lint` also lints the Task 14 worktree under `.claude/worktrees/` and fails there; use `--ignore-pattern '.claude/**'` until it's gone. **Implementer's choices, lead to confirm:** extra problem codes `unknown_status`, `duplicate_person`, `duplicate_allocation` (DB allows one allocation per person × item), `no_title`, and `ImportProblem.skipped`; unknown person → assignment keeps the item but skips the allocation, leave row skipped; unknown/blank Status → `in_progress` (On Hold → `not_started`), unknown/blank Approval → `pending`, Cancelled leave → `rejected`; Allocation % → % -formatted cells × 100, else ≤ 1 is a fraction and > 1 already a %; Leave Type containing "half" → half day on the last day, holiday name/notes "half" → half holiday; rows with the same ADO id (or same title when unlinked) merge into one item spanning all their dates, type `Assignment`; text dates are day-first (`10/11/2026`); a missing sheet or required column throws `TrackerFormatError`.
+- **Task 9:** on `task-09-ado-csv-import` (from `task-08-excel-import`). Step 1 done (`tests/import/ado-csv.test.ts` fails: no `src/import/ado-csv.ts` yet). Next: Step 2, `tests/import/commit.test.ts`. Deps pinned: `papaparse` 5.5.3, `date-fns-tz` 3.2.0.
 
 ### Finished, reviewed and merged: Tasks 1–7 are all in `main` (PRs #7 and #8 merged 2026-12-01, CI green)
 | Task | Branch | PR | Tests after |
@@ -56,7 +58,7 @@ _Last updated: 2026-12-01 IST by Claude Code (Tasks 1–7 done; Task 8 next)_
 - **Health:** `not_started_near_end` = ≤ 2 working days after today up to the due date. Overdue items get `reasons: []`. Task 16 shows `overloaded_in_window` as the canvas "Overloaded" chip. All 14 November items match the canvas.
 
 ## Next actions
-1. Task 9 via a subagent; review Task 14 when it finishes; open a PR against `main` for each.
+1. Review Tasks 9, 14 and 15a as each finishes (all running); open a PR against `main` for each; then Task 10. Offer the lead a local preview page for the shared components.
 2. Lead: set branch protection on `main` (`docs/contributing.md`).
 3. Lead: Clerk keys (see open questions).
 
