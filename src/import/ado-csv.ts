@@ -10,8 +10,8 @@ import type { StateCategory } from '@/db/schema';
 
 import {
   ADO_DATE_WARNINGS,
-  adoWorkItemUrl,
   type AdoPersonRef,
+  adoWorkItemUrl,
   type EffortUnit,
   mapAdoState,
   matchPerson,

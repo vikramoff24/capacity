@@ -19,3 +19,7 @@ export const SETTINGS_MESSAGES = {
   TOKEN_EXPIRED: 'That expiry date has already passed. Create a new token.',
   UNEXPECTED: 'Something went wrong. Try again.',
 } as const;
+
+export const SYNC_MESSAGES = {
+  stopped: 'Syncing has stopped: Azure DevOps no longer accepts the token. Replace it in Settings.',
+} as const;
