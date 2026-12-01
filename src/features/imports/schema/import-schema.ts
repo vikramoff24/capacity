@@ -18,6 +18,8 @@ export const previewImportSchema = z.object({
     .refine((f) => f.size <= MAX_IMPORT_BYTES, FILE_TOO_LARGE_MESSAGE),
   /** Excel only: also import the Assignments sheet as work items. */
   includeAssignments: z.boolean().default(false),
+  /** Azure DevOps CSV only: the unit of Remaining Work / Original Estimate (ADO's default is hours). */
+  effortUnit: z.enum(['hours', 'days']).default('hours'),
 });
 
 export const confirmImportSchema = z.object({ previewId: z.uuid() });

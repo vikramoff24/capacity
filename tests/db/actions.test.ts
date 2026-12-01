@@ -261,7 +261,7 @@ describe('imports', () => {
     expect(await org().select(people)).toHaveLength(before.length);
   });
 
-  it('refuses a file over 5 MB, a non-tracker file and (for now) an Azure DevOps CSV', async () => {
+  it('refuses a file over 5 MB, a file of the wrong shape and a missing file', async () => {
     const big = new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'big.xlsx');
     expect(await previewImport(form({ kind: 'excel', file: big }))).toEqual({
       ok: false,
@@ -274,20 +274,23 @@ describe('imports', () => {
       code: 'INVALID_INPUT',
     });
     const csv = new File(['ID,Title'], 'ado.csv');
-    expect(await previewImport(form({ kind: 'azure_devops_csv', file: csv }))).toMatchObject({ ok: false });
+    expect(await previewImport(form({ kind: 'azure_devops_csv', file: csv }))).toMatchObject({
+      ok: false,
+      code: 'INVALID_INPUT',
+    });
     expect(await previewImport(form({ kind: 'excel' }))).toMatchObject({ ok: false, code: 'INVALID_INPUT' });
   });
 
-  it('confirm: unknown previews are NOT_FOUND; committing waits on Task 9', async () => {
+  it('confirms an Excel preview once: the people are written, a second confirm is NOT_FOUND', async () => {
     expect(await confirmImport({ previewId: crypto.randomUUID() })).toMatchObject({
       ok: false,
       code: 'NOT_FOUND',
     });
     const preview = await previewImport(form({ kind: 'excel', file: await xlsx() }));
     if (!preview.ok) throw new Error(preview.message);
-    expect(await confirmImport({ previewId: preview.data.previewId })).toMatchObject({
-      ok: false,
-      code: 'UNEXPECTED',
-    });
+    const committed = await confirmImport({ previewId: preview.data.previewId });
+    expect(committed).toMatchObject({ ok: true, data: { created: 1 } });
+    expect((await org().select(people)).map((p) => p.name)).toContain('Neha');
+    expect(await confirmImport({ previewId: preview.data.previewId })).toMatchObject({ code: 'NOT_FOUND' });
   });
 });

@@ -15,7 +15,7 @@ export interface StoredPreview {
 
 /*
  * In-process store between `previewImport` and `confirmImport`.
- * TODO(CAP-9): this only works on a single server instance (local, mock mode). Before hosting on several
+ * TODO(CAP-17): this only works on a single server instance (local, mock mode). Before hosting on several
  * instances, keep previews in the database (a table needs a migration) or re-parse the file on confirm.
  */
 const previews = new Map<string, StoredPreview>();
