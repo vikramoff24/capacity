@@ -19,7 +19,7 @@ _Last updated: 2026-12-01 IST by Claude Code (Task 1 implemented by a subagent; 
 - Session memory: `CLAUDE.md`, `docs/progress/`, and Claude Code hooks (`SessionStart` prints this file, the last session and decisions; `Stop` blocks ending a session until this file is updated), plus checkpoints after every plan step and an automatic snapshot (`auto-snapshot.md`) rewritten after every edit, before compaction and at session end, so a usage-limit cut-off loses at most the current step.
 
 ## In progress
-- **Task 4 on `task-04-availability` (subagent, 2026-12-01):** step 1 done (failing `tests/engine/availability.test.ts`, fails: module missing). Next action: implement `src/engine/availability.ts` (step 3).
+- **Task 4 on `task-04-availability` (subagent, 2026-12-01):** steps 1–4 done: `src/engine/availability.ts` (`leaveOn`, `availableOn`, `tentativeOn`, `roundDays`), 15 tests pass, engine coverage 100%. Next action: final commit (step 5).
 - **Task 3 complete on `task-03-engine-calendar` (subagent, 2026-12-01), awaiting review:** all 5 steps ticked; typecheck, lint and 72 tests pass (20 in `tests/engine/calendar.test.ts`); `src/engine` coverage 100%. Next action: review, then Task 4 on a branch stacked on this one.
   - Built: `src/engine/types.ts` (plan interfaces verbatim), `src/engine/constants.ts`, `src/engine/calendar.ts` (`eachDay`, `workingDayValue`, `workingDaysBetween`, plus `parseISODate`/`toISODate`; local-date parsing with date-fns, RangeError on non-ISO or impossible dates), `tests/fixtures/nov-2026.ts`.
   - Fixture reproduces the canvas: 120 working, 16 leave, 104 available, 63 days load (61%), 2 overloaded days (Aditiya 12–13 Nov); week 10–13 Nov = 17 available; Sanskar free 9 days 10–23 Nov.

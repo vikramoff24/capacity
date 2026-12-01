@@ -29,7 +29,7 @@ describe('availability (plan Task 4)', () => {
       ...nov2026,
       leaves: [...nov2026.leaves, { ...nov2026.leaves.find((l) => l.personId === 'vishok')!, id: 'dup' }],
     };
-    expect(leaveOn(dup.leaves, 'vishok', '2026-11-10', ['approved'])).toBe(1);
+    expect(leaveOn(dup.leaves, { personId: 'vishok', d: '2026-11-10', statuses: ['approved'] })).toBe(1);
     expect(availableOn(dup, 'vishok', '2026-11-10')).toBe(0);
   });
 
@@ -90,7 +90,7 @@ describe('availability edge cases', () => {
       { halfFirst: true, halfLast: true },
     ]) {
       const input = withLeaves([yasirLeave({ from: '2026-11-12', to: '2026-11-12', ...flags })]);
-      expect(leaveOn(input.leaves, 'yasir', '2026-11-12', ['approved'])).toBe(0.5);
+      expect(leaveOn(input.leaves, { personId: 'yasir', d: '2026-11-12', statuses: ['approved'] })).toBe(0.5);
       expect(availableOn(input, 'yasir', '2026-11-12')).toBe(0.5);
     }
   });
@@ -100,7 +100,7 @@ describe('availability edge cases', () => {
       yasirLeave({ id: 'a', from: '2026-11-12', to: '2026-11-12', halfFirst: true }),
       yasirLeave({ id: 'b', from: '2026-11-11', to: '2026-11-13' }),
     ]);
-    expect(leaveOn(input.leaves, 'yasir', '2026-11-12', ['approved'])).toBe(1);
+    expect(leaveOn(input.leaves, { personId: 'yasir', d: '2026-11-12', statuses: ['approved'] })).toBe(1);
   });
 
   it('clamps at 0 for leave on a half holiday', () => {
@@ -137,9 +137,9 @@ describe('availability edge cases', () => {
   });
 
   it("ignores other people's leave and days outside the range", () => {
-    expect(leaveOn(nov2026.leaves, 'yasir', '2026-11-10', ['approved'])).toBe(0);
-    expect(leaveOn(nov2026.leaves, 'shrey', '2026-11-09', ['approved'])).toBe(0);
-    expect(leaveOn(nov2026.leaves, 'shrey', '2026-11-21', ['approved'])).toBe(0);
+    expect(leaveOn(nov2026.leaves, { personId: 'yasir', d: '2026-11-10', statuses: ['approved'] })).toBe(0);
+    expect(leaveOn(nov2026.leaves, { personId: 'shrey', d: '2026-11-09', statuses: ['approved'] })).toBe(0);
+    expect(leaveOn(nov2026.leaves, { personId: 'shrey', d: '2026-11-21', statuses: ['approved'] })).toBe(0);
     expect(tentativeOn(nov2026, 'yasir', '2026-11-12')).toBe(false);
   });
 
