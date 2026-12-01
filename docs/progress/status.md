@@ -7,7 +7,7 @@ _Last updated: 2026-12-01 IST by Claude Code (first Claude Code session)_
 ## Where we are
 - **Stage:** 1a (single user; read-only Azure DevOps sync with the lead's PAT + 5-minute polling; runs fully in mock mode).
 - **Phase:** design and plan complete; **build not started**.
-- **Current task:** none. Next is **Task 1** of `docs/superpowers/plans/2026-11-30-stage-1a.md` (scaffold, shadcn/ui theme, Clerk sign-in, tokens pipeline, quality gates).
+- **Current task:** **Task 1** on branch `task-01-scaffold` (subagent-driven; started 2026-12-01). Plan:  of `docs/superpowers/plans/2026-11-30-stage-1a.md` (scaffold, shadcn/ui theme, Clerk sign-in, tokens pipeline, quality gates).
 
 ## Done
 - Excel tracker analysed (workbook bugs listed in the design doc §1).
@@ -19,17 +19,17 @@ _Last updated: 2026-12-01 IST by Claude Code (first Claude Code session)_
 - Session memory: `CLAUDE.md`, `docs/progress/`, and Claude Code hooks (`SessionStart` prints this file, the last session and decisions; `Stop` blocks ending a session until this file is updated), plus checkpoints after every plan step and an automatic snapshot (`auto-snapshot.md`) rewritten after every edit, before compaction and at session end, so a usage-limit cut-off loses at most the current step.
 
 ## In progress
-- Nothing.
+- Task 1 delegated to a subagent, Step 1 onward. It ticks steps and commits a `wip:` checkpoint after each one. Next action if the session dies: `git log` on `task-01-scaffold`, then continue from the first unchecked Task 1 step.
+- Clerk keys are not set up yet, so the live sign-in e2e (Step 7, `--project live`) is written but can't run until the lead adds a Clerk dev instance and test user.
 
 ## Next actions
-1. First Claude Code session: confirm the PROJECT MEMORY block loaded, then ask the lead to choose subagent-driven (recommended, at least for Tasks 3–13) or native, and record it in `decisions.md`.
-2. Check prerequisites with the lead: Node 20+, pnpm, Git remote on GitHub (for CI and later design sync); Clerk keys and Docker/Postgres only needed for live mode.
-3. Start Task 1 on branch `task-01-scaffold`.
+1. Finish Task 1 (review the subagent's work against the plan and standards).
+2. Lead: create a Clerk dev instance (Organizations on, sign-up Restricted, Email + Microsoft) and a test user; put the keys in `.env.local`.
+3. Task 2 on `task-02-db-schema`.
 
 ## Blockers
 - None for Tasks 1–16 in mock mode.
 - Using the real Azure DevOps (Tasks 12–13 work in mock mode without it) waits on IT approval of the token; see design doc §16.
 
 ## Open questions for the lead
-- Execution method (see Next actions).
 - Parked decisions in design doc §16 (product ownership/IP check first).
