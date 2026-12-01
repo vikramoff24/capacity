@@ -1,0 +1,102 @@
+/**
+ * Task 11: the app runs in mock mode (`pnpm dev:mock`, started by Playwright) with no database, Clerk, Azure
+ * DevOps or secrets: in-memory seeded November data, a mock user and MSW scenarios behind the "Mock data" pill.
+ * The Overview screen arrives in Task 15; its KPI and error-card checks are `test.fixme` until then.
+ */
+import AxeBuilder from '@axe-core/playwright';
+import { expect, type Page, test } from '@playwright/test';
+
+test.describe.configure({ mode: 'serial' });
+
+const SERIOUS = new Set(['serious', 'critical']);
+
+async function seriousViolations(page: Page) {
+  const results = await new AxeBuilder({ page }).analyze();
+  return results.violations.filter((v) => SERIOUS.has(v.impact ?? '')).map((v) => v.id);
+}
+
+interface WorkItemRow {
+  externalId: string | null;
+  start: string | null;
+  end: string | null;
+}
+
+async function datesOf98324(page: Page) {
+  const response = await page.request.get('/api/v1/work-items?tab=scheduled');
+  expect(response.ok()).toBe(true);
+  const body: { items: WorkItemRow[] } = await response.json();
+  const item = body.items.find((i) => i.externalId === '98324');
+  return { start: item?.start, end: item?.end };
+}
+
+/** Fetches through the page, so the MSW service worker (and the chosen scenario) answers. */
+const fetchInPage = (page: Page, path: string) =>
+  page.evaluate(async (url) => {
+    const response = await fetch(url);
+    return { status: response.status, body: await response.json() };
+  }, path);
+
+test.beforeEach(async ({ page }) => {
+  await page.request.post('/api/dev/reset');
+  await page.goto('/');
+  await page.evaluate(() => window.localStorage.removeItem('cp-mock-scenario'));
+});
+
+test('starts without secrets and shows the "Mock data" pill', async ({ page }) => {
+  await expect(page.getByRole('button', { name: /mock data/i })).toBeVisible();
+  expect(await seriousViolations(page)).toEqual([]);
+});
+
+test('serves the seeded November team from the in-memory database', async ({ page }) => {
+  const response = await page.request.get('/api/v1/overview');
+  expect(response.status()).toBe(200);
+  const body = await response.json();
+  expect(body.today).toBe('2026-11-10');
+  expect(body.kpis.teamSize).toBe(6);
+});
+
+test('a nudged work item keeps its new dates until /api/dev/reset', async ({ page }) => {
+  expect(await datesOf98324(page)).toEqual({ start: '2026-11-12', end: '2026-11-13' });
+
+  const nudge = await page.request.post('/api/dev/work-items/98324', {
+    data: { start: '2026-11-16', end: '2026-11-17' },
+  });
+  expect(nudge.status()).toBe(200);
+  await page.reload();
+  expect(await datesOf98324(page)).toEqual({ start: '2026-11-16', end: '2026-11-17' });
+
+  expect((await page.request.post('/api/dev/reset')).status()).toBe(200);
+  expect(await datesOf98324(page)).toEqual({ start: '2026-11-12', end: '2026-11-13' });
+});
+
+test('the banner switches the MSW scenario to error', async ({ page }) => {
+  expect((await fetchInPage(page, '/api/v1/overview')).status).toBe(200);
+
+  await page.getByRole('button', { name: /mock data/i }).click();
+  await page.getByRole('menuitemradio', { name: 'Error' }).click();
+  await expect(page.getByRole('button', { name: /mock data.*error/i })).toBeVisible();
+
+  const failed = await fetchInPage(page, '/api/v1/overview');
+  expect(failed.status).toBe(500);
+  expect(failed.body.error.code).toBe('UNEXPECTED');
+  expect(await seriousViolations(page)).toEqual([]);
+
+  // The choice survives a reload (localStorage), and Default hands requests back to the in-memory server.
+  await page.reload();
+  expect((await fetchInPage(page, '/api/v1/overview')).status).toBe(500);
+  await page.getByRole('button', { name: /mock data/i }).click();
+  await page.getByRole('menuitemradio', { name: 'Default' }).click();
+  expect((await fetchInPage(page, '/api/v1/overview')).status).toBe(200);
+});
+
+// TODO(Task 15): the Overview screen does not exist yet; turn these on when it does.
+test.fixme('Overview shows the KPIs 6, 3, 1, 6', async ({ page }) => {
+  for (const value of ['6', '3', '1', '6']) await expect(page.getByText(value).first()).toBeVisible();
+});
+
+test.fixme('scenario error shows "Couldn\'t load the overview." with Retry', async ({ page }) => {
+  await page.getByRole('button', { name: /mock data/i }).click();
+  await page.getByRole('menuitemradio', { name: 'Error' }).click();
+  await expect(page.getByText("Couldn't load the overview.")).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
+});
