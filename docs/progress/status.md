@@ -19,7 +19,7 @@ _Last updated: 2026-12-01 IST by Claude Code (Tasks 1–6 done; Task 7 next)_
 - Session memory: `CLAUDE.md`, `docs/progress/`, and Claude Code hooks (`SessionStart` prints this file, the last session and decisions; `Stop` blocks ending a session until this file is updated), plus checkpoints after every plan step and an automatic snapshot (`auto-snapshot.md`) rewritten after every edit, before compaction and at session end, so a usage-limit cut-off loses at most the current step.
 
 ## In progress
-- **Task 7 delegated to a subagent** (2026-12-01). If the session dies: `git log task-06-item-health..task-07-period-summaries`, then continue from the first unchecked Task 7 step.
+- **Task 7** (subagent, 2026-12-01): step 1 done (failing tests `tests/engine/period.test.ts`). Next: implement `src/engine/period.ts` (sum `loadGrid` cells, active people only; part-time leave capped at working × capacity so working − leave = available).
 
 ### Finished, reviewed, PR open (none merged yet)
 | Task | Branch | PR | Tests after |
