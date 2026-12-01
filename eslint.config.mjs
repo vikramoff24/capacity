@@ -59,6 +59,7 @@ const APP_ROUTER_CASE = `@(${KEBAB}|\\[${KEBAB}\\]|\\[...${KEBAB}\\]|\\[\\[...${
 export default tseslint.config(
   {
     ignores: [
+      '.claude/worktrees/**',
       'node_modules/**',
       '.next/**',
       'out/**',
