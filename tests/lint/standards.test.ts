@@ -1,6 +1,5 @@
-import { resolve } from 'node:path';
-
 import { ESLint } from 'eslint';
+import { resolve } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 const ROOT = resolve(import.meta.dirname, '../..');

@@ -5,6 +5,8 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import tseslint from 'typescript-eslint';
 
+import styleCustomPropsOnly from './eslint/rules/style-custom-props-only.js';
+
 const compat = new FlatCompat({ baseDirectory: dirname(fileURLToPath(import.meta.url)) });
 
 const MAX_COMPONENT_LINES = 300;
@@ -42,7 +44,13 @@ export default tseslint.config(
     ],
   },
   ...compat.extends('next/core-web-vitals', 'next/typescript'),
-  { plugins: { 'check-file': checkFile, 'simple-import-sort': simpleImportSort } },
+  {
+    plugins: {
+      'check-file': checkFile,
+      'simple-import-sort': simpleImportSort,
+      local: { rules: { 'style-custom-props-only': styleCustomPropsOnly } },
+    },
+  },
   {
     // Non-JS files: lint only their names (the processor hands ESLint an empty file).
     files: ['**/*.{md,json,css,yml,yaml,sql,html,sh}'],
@@ -56,6 +64,7 @@ export default tseslint.config(
       'no-console': 'error',
       'check-file/filename-naming-convention': ['error', { '**/*': KEBAB }, { ignoreMiddleExtensions: true }],
       'check-file/folder-naming-convention': ['error', { '**/': FOLDER_CASE }],
+      'local/style-custom-props-only': 'error',
       'simple-import-sort/imports': [
         'error',
         { groups: [['^react'], ['^@?\\w'], ['^@/'], ['^\\.'], ['\\.css$']] },
