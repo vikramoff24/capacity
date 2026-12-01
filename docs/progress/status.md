@@ -30,6 +30,7 @@ _Last updated: 2026-12-01 IST by Claude Code (first Claude Code session)_
 - Task 1 Step 6 done: `tests/e2e/live/sign-in.spec.ts` + `global.setup.ts` (`clerkSetup`), Playwright projects `live-setup` → `live`; `playwright.config.ts` loads `.env.local`. Added `ThemeToggle` (aria-label "Toggle theme") on `/`. Next: Step 7 run `pnpm vitest` (live e2e can't run until Clerk keys exist).
 - Task 1 Step 7: `pnpm vitest` PASS (11 tests). **Live e2e pending Clerk keys** — `pnpm playwright test --project live sign-in` not run; run it once the lead adds the keys + test user to `.env.local`. Next: Step 8 ESLint standards tooling, QueryProvider, query-client.
 - Task 1 Step 8 done: `eslint.config.mjs` (Next compat + max-lines/no-any/no-console/check-file/simple-import-sort), `QueryProvider` + `src/lib/query-client.ts`. Gotchas: check-file's built-in KEBAB_CASE rejects names starting with a digit (`2026-11-30-…md`) and its NEXT_JS_APP_ROUTER_CASE rejects `[[...sign-in]]`, so the config uses custom globs (`KEBAB`, `APP_ROUTER_CASE`, dot-folders `.claude`/`.github` allowed). Non-JS files (md/json/css/yml/sql/html/sh) are name-checked via check-file's processor. Next: Step 9 lint test.
+- Task 1 Step 9 done: `tests/lint/standards.test.ts` (ESLint `lintText` on virtual paths; custom rule id `local/style-custom-props-only`). Next: Step 10 run (FAIL), add `eslint/rules/style-custom-props-only.js`, run (PASS), `pnpm lint` clean.
 
 ## Next actions
 1. Finish Task 1 (review the subagent's work against the plan and standards).
