@@ -1,0 +1,56 @@
+/** Overview view builder (Task 10) over the November fixture: the canvas KPIs and panels. */
+import { describe, expect, it } from 'vitest';
+
+import { buildOverviewView, overviewViewSchema } from '@/features/overview';
+import { teamDataFromInput } from '@/lib/team-data';
+
+import { nov2026 } from '../fixtures/nov-2026';
+
+const TEAM = { id: 'team-1', name: 'Frontend', timezone: 'Asia/Kolkata' };
+const view = buildOverviewView(teamDataFromInput(nov2026, TEAM));
+
+describe('buildOverviewView(nov2026)', () => {
+  it('passes its schema', () => {
+    expect(overviewViewSchema.parse(view)).toEqual(view);
+  });
+
+  it('has the canvas KPIs 6, 3, 1, 6', () => {
+    expect(view.kpis).toEqual({ teamSize: 6, onLeaveToday: 3, overloadedThisWeek: 1, needAttention: 6 });
+  });
+
+  it('lists overdue 80021 first and Aditiya once as overloaded', () => {
+    const first = view.needsAttention[0];
+    expect(first).toMatchObject({ kind: 'overdue', workItemId: '80021' });
+    const overloaded = view.needsAttention.filter((e) => e.kind === 'overloaded');
+    expect(overloaded).toEqual([
+      { kind: 'overloaded', personId: 'aditiya', name: 'Aditiya', days: ['2026-11-12', '2026-11-13'] },
+    ]);
+    const ids = view.needsAttention.flatMap((e) => ('workItemId' in e ? [e.workItemId] : []));
+    expect(ids).not.toContain('98324');
+  });
+
+  it('shows team load 61% for November and the week 9–15 Nov', () => {
+    expect(Math.round(view.teamLoad.utilisation * 100)).toBe(61);
+    expect(view.teamLoad.people).toHaveLength(6);
+    expect(view.capacityThisWeek).toMatchObject({ from: '2026-11-09', to: '2026-11-15' });
+    expect(Math.round(view.capacityThisWeek.utilisation * 100)).toBe(94);
+    expect(view.week).toHaveLength(7);
+    expect(view.week[0]).toMatchObject({ date: '2026-11-09', holiday: 'Deepavali', isWorkingDay: false });
+    expect(view.week[1]).toMatchObject({ date: '2026-11-10', isToday: true, peopleOnLeave: 3 });
+  });
+
+  it('sorts free next two weeks most-free first and lists who is away this week', () => {
+    const free = view.freeNextTwoWeeks.people.map((p) => p.free);
+    expect(free).toEqual([...free].sort((a, b) => b - a));
+    expect(view.freeNextTwoWeeks).toMatchObject({ from: '2026-11-10', to: '2026-11-23' });
+    expect(view.awayThisWeek.map((a) => a.name).sort()).toEqual(['Sanskar', 'Shrey', 'Vishok']);
+  });
+
+  it('handles an empty team', () => {
+    const empty = buildOverviewView(
+      teamDataFromInput({ ...nov2026, people: [], leaves: [], workItems: [], allocations: [] }, TEAM),
+    );
+    expect(empty.kpis).toEqual({ teamSize: 0, onLeaveToday: 0, overloadedThisWeek: 0, needAttention: 0 });
+    expect(overviewViewSchema.parse(empty).teamLoad.utilisation).toBe(0);
+  });
+});

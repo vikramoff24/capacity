@@ -1,0 +1,110 @@
+'use server';
+
+import { and, eq } from 'drizzle-orm';
+
+import type { Database } from '@/db/client';
+import { resolveTeam } from '@/db/load-input';
+import { allocations, people, workItems } from '@/db/schema';
+import { scoped } from '@/db/scoped';
+import { RAW_STATE_FOR } from '@/lib/domain';
+import { type ActionResult, AppError, MESSAGES, notFound } from '@/lib/errors';
+import { runAction } from '@/server/run-action';
+
+import {
+  type CreateWorkItemInput,
+  createWorkItemSchema,
+  type RemoveAllocationInput,
+  removeAllocationSchema,
+  type SetAllocationInput,
+  setAllocationSchema,
+  type UpdateWorkItemInput,
+  updateWorkItemSchema,
+} from '../schema/work-item-schema';
+
+type Saved = ActionResult<{ id: string }>;
+
+/** Throws `END_BEFORE_START` (422) when both dates are set and the end is before the start. */
+function assertOrdered(start: string | null, end: string | null): void {
+  if (start !== null && end !== null && end < start)
+    throw new AppError('END_BEFORE_START', MESSAGES.endBeforeStart);
+}
+
+async function findOwn<T extends typeof workItems | typeof people>(
+  { db, orgId }: { db: Database; orgId: string },
+  table: T,
+  id: string,
+): Promise<T['$inferSelect']> {
+  const [row] = await scoped(orgId, db).select(table, eq(table.id, id));
+  if (!row) throw notFound(table === people ? 'Person' : 'Work item');
+  return row;
+}
+
+/** Adds a manual work item to the team. */
+export async function createWorkItem(input: CreateWorkItemInput): Promise<Saved> {
+  return runAction(createWorkItemSchema, input, async ({ db, orgId }, { teamId, start, end, ...item }) => {
+    assertOrdered(start, end);
+    const team = await resolveTeam(db, orgId, teamId);
+    const [row] = await scoped(orgId, db).insert(workItems, [
+      {
+        ...item,
+        teamId: team.id,
+        startDate: start,
+        endDate: end,
+        source: 'manual',
+        rawState: RAW_STATE_FOR[item.stateCategory],
+      },
+    ]);
+    if (!row) throw notFound('Work item');
+    return { id: row.id };
+  });
+}
+
+/** Changes a work item's dates, title, state, estimate or notes; the merged dates must stay in order. */
+export async function updateWorkItem(input: UpdateWorkItemInput): Promise<Saved> {
+  return runAction(updateWorkItemSchema, input, async ({ db, orgId }, { id, start, end, ...patch }) => {
+    const current = await findOwn({ db, orgId }, workItems, id);
+    const startDate = start === undefined ? current.startDate : start;
+    const endDate = end === undefined ? current.endDate : end;
+    assertOrdered(startDate, endDate);
+    const rawState =
+      patch.stateCategory !== undefined && current.source !== 'azure_devops'
+        ? { rawState: RAW_STATE_FOR[patch.stateCategory] }
+        : {};
+    const [row] = await scoped(orgId, db).update(workItems, id, {
+      ...patch,
+      ...rawState,
+      startDate,
+      endDate,
+    });
+    if (!row) throw notFound('Work item');
+    return { id: row.id };
+  });
+}
+
+/** Assigns a person to a work item, or changes their pinned %; one allocation per person and item. */
+export async function setAllocation(input: SetAllocationInput): Promise<Saved> {
+  return runAction(setAllocationSchema, input, async ({ db, orgId }, { workItemId, personId, pinnedPct }) => {
+    const item = await findOwn({ db, orgId }, workItems, workItemId);
+    const person = await findOwn({ db, orgId }, people, personId);
+    if (person.teamId !== item.teamId) throw notFound('Person');
+    const org = scoped(orgId, db);
+    const [existing] = await org.select(
+      allocations,
+      and(eq(allocations.workItemId, workItemId), eq(allocations.personId, personId)),
+    );
+    const [row] = existing
+      ? await org.update(allocations, existing.id, { pinnedPct })
+      : await org.insert(allocations, [{ workItemId, personId, pinnedPct }]);
+    if (!row) throw notFound('Allocation');
+    return { id: row.id };
+  });
+}
+
+/** Unassigns a person from a work item (by allocation id). */
+export async function removeAllocation(input: RemoveAllocationInput): Promise<Saved> {
+  return runAction(removeAllocationSchema, input, async ({ db, orgId }, { id }) => {
+    const removed = await scoped(orgId, db).remove(allocations, id);
+    if (removed === 0) throw notFound('Allocation');
+    return { id };
+  });
+}

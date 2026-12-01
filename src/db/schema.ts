@@ -15,24 +15,32 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 
+import {
+  DEFAULT_HOURS_PER_DAY,
+  DEFAULT_TIMEZONE,
+  FULL_CAPACITY_PCT,
+  LEAVE_STATUSES,
+  STATE_CATEGORIES,
+  WORK_ITEM_SOURCES,
+} from '@/lib/domain';
+
 /**
  * The database schema. Column names are camelCase here and snake_case in Postgres (`casing: 'snake_case'`).
  * Every table except `organisations` carries `organisation_id`; read and write them through `scoped(orgId)`.
+ * The enumerations live in `@/lib/domain` (browser-safe) and are re-exported here.
  */
-
-export const WORK_ITEM_SOURCES = ['manual', 'azure_devops', 'excel'] as const;
-export type WorkItemSource = (typeof WORK_ITEM_SOURCES)[number];
-
-export const STATE_CATEGORIES = ['not_started', 'in_progress', 'done', 'removed'] as const;
-export type StateCategory = (typeof STATE_CATEGORIES)[number];
-
-export const LEAVE_STATUSES = ['pending', 'approved', 'rejected'] as const;
-export type LeaveStatus = (typeof LEAVE_STATUSES)[number];
-
-export const DEFAULT_TIMEZONE = 'Asia/Kolkata';
-export const DEFAULT_WORKING_WEEKDAYS = [1, 2, 3, 4, 5];
-export const DEFAULT_HOURS_PER_DAY = 8;
-export const FULL_CAPACITY_PCT = 100;
+export {
+  DEFAULT_HOURS_PER_DAY,
+  DEFAULT_TIMEZONE,
+  DEFAULT_WORKING_WEEKDAYS,
+  FULL_CAPACITY_PCT,
+  LEAVE_STATUSES,
+  type LeaveStatus,
+  STATE_CATEGORIES,
+  type StateCategory,
+  WORK_ITEM_SOURCES,
+  type WorkItemSource,
+} from '@/lib/domain';
 
 export const workItemSource = pgEnum('work_item_source', WORK_ITEM_SOURCES);
 export const stateCategory = pgEnum('state_category', STATE_CATEGORIES);
