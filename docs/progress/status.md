@@ -20,6 +20,8 @@ _Last updated: 2026-12-01 IST by Claude Code (Tasks 1–7 done; Task 8 next)_
 
 ## In progress
 
+- **Task 8:** step 1 done (failing tests `tests/import/excel.test.ts`, fixture `tests/fixtures/make-tracker.ts`, `exceljs` 4.4.0 added). Next: implement `src/import/` (types, dates, cells, status map, per-sheet parsers, `excel.ts`). Gotcha: DB allows one allocation per person × item, so repeats are flagged `duplicate_allocation`.
+
 ### Finished and reviewed (#1 is in `main`; #2–#6 merged only into their base branches, so PR #7 brings Tasks 2–6 into `main`)
 | Task | Branch | PR | Tests after |
 |---|---|---|---|
