@@ -41,6 +41,7 @@ _Last updated: 2026-12-01 IST by Claude Code (Tasks 1–7 done; Task 8 next)_
 **Process from now on:** stacked PRs merge into their base branch, not `main` (the lead merged #2–#6 that way on 2026-12-01). Every task PR targets `main` from now on. Task 7: wait for PR #7 to merge, then open its PR against `main`.
 
 ### Notes later tasks need
+- **Audit override (2026-12-01):** `pnpm.overrides` forces `uuid` 11.1.1, because `exceljs` 4.4.0 (its latest release) pulls `uuid` 8.3.2 (GHSA-w5hq-g745-h8pq, moderate), which failed `pnpm audit --prod` in CI on every PR. Remove the override when exceljs updates.
 - **Worktrees:** parallel agents live in `.claude/worktrees/` (ignored by git, eslint and tsc). Remove each one with `git worktree remove` after its PR is open.
 - **Import types (Task 8, for Task 9):** `src/import/types.ts` has zod schemas. `New*` rows carry no ids and link by keys: person = `matchKey(name)`; work item = `id:<externalId>` or `title:<matchKey(title)>`. Every row has `sourceRow`; `ImportProblem.skipped`. A bad file throws `TrackerFormatError`.
 - **Period API:** `periodSummary(input, { from, to }, grid?)` and `freeDays(input, personId, { from, to })` take a range object (max-params 3). November team: working 120, leave 16, available 104, load 63, free 43, utilisation 61%, 2 overload days. Implementer's choices waiting for the lead: part-time leave capped at that day's working value; utilisation 0 when nothing is available; free summed per day.
