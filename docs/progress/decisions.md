@@ -32,3 +32,4 @@ Every decision the lead makes, newest at the bottom. Format: date · decision ·
 | 2026-11-30 | Guard against losing progress when context or usage limits end a session | Checkpoint after every step; automatic snapshot hooks; branch per task | `CLAUDE.md`, `scripts/claude-hooks/snapshot.sh` |
 | 2026-11-30 | Azure DevOps PAT + polling moves into stage 1a (read-only); write-back, conflicts, webhooks stay in 1b | Synced items' dates/state/assignee read-only in the app until 1b | Plan Tasks 12–13, 16–17; Design §2, §8.1 |
 | 2026-11-30 | Design canvas and the reference video always available to every session | Reference video, key frames and a visual/motion spec in `design/reference/`; read before any UI work | `CLAUDE.md`, SessionStart hook |
+| 2026-12-01 | Execution method: subagent-driven (fresh subagent per task, reviewed and checkpointed by the main session) | Keeps the main context lean across 18 tasks; plan recommends it | Stage 1a plan, all tasks |
