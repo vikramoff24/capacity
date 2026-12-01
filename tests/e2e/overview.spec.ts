@@ -1,0 +1,84 @@
+/**
+ * Task 15 e2e: the Overview in mock mode (seeded November data, today 10 Nov).
+ * TODO: enable once Task 11 mock mode is merged (`pnpm dev:mock`, the `mock` Playwright project and the
+ * MSW scenario switch do not exist yet). Until then the panels are covered by component tests in
+ * tests/components/overview-*.test.tsx.
+ */
+import AxeBuilder from '@axe-core/playwright';
+import { expect, type Page, test } from '@playwright/test';
+
+const PHONE = { width: 390, height: 844 };
+const BLOCKING_IMPACTS = new Set(['serious', 'critical']);
+/** localStorage key the mock banner's scenario menu writes (Task 11). */
+const SCENARIO_KEY = 'cp-mock-scenario';
+
+const kpiValues = (page: Page) =>
+  page
+    .getByRole('list', { name: 'Key figures' })
+    .getByRole('listitem')
+    .filter({ visible: true })
+    .locator('.tabular-nums')
+    .allInnerTexts();
+
+async function expectNoBlockingAxeViolations(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  const blocking = violations.filter((v) => v.impact && BLOCKING_IMPACTS.has(v.impact));
+  expect(blocking.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+}
+
+// enable once Task 11 mock mode is merged
+test.describe.fixme('Overview (mock mode)', () => {
+  test('shows the November KPIs 6, 3, 1, 6', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await expect.poll(() => kpiValues(page)).toEqual(['6', '3', '1', '6']);
+  });
+
+  test('lists 80021 first in Needs attention and 61% on Team load', async ({ page }) => {
+    await page.goto('/');
+    const attention = page.getByRole('region', { name: 'Needs attention' });
+    await expect(attention.getByRole('listitem').first()).toContainText('80021');
+    await expect(page.getByRole('region', { name: 'Team load' })).toContainText('61%');
+  });
+
+  test('theme toggle adds dark to <html> and survives a reload', async ({ page }) => {
+    await page.goto('/');
+    const html = page.locator('html');
+    const wasDark = await html.evaluate((el) => el.classList.contains('dark'));
+    await page.getByRole('button', { name: 'Toggle theme' }).click();
+    if (wasDark) await page.getByRole('button', { name: 'Toggle theme' }).click();
+    await expect(html).toHaveClass(/\bdark\b/);
+    await page.reload();
+    await expect(html).toHaveClass(/\bdark\b/);
+  });
+
+  test('at 390 × 844 the bottom nav shows and the top nav does not', async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto('/');
+    const navs = page.getByRole('navigation', { name: 'Main' });
+    await expect(navs.filter({ hasText: 'More' })).toBeVisible();
+    await expect(navs.filter({ hasText: 'Reports' })).toBeHidden();
+  });
+
+  test('with reduced motion the KPI shows its final value at once', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    expect(await kpiValues(page)).toEqual(['6', '3', '1', '6']);
+  });
+
+  for (const scheme of ['light', 'dark'] as const) {
+    test(`axe finds no serious or critical violations in ${scheme} mode`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+      await page.goto('/');
+      await expect(page.getByRole('region', { name: 'Team load' })).toBeVisible();
+      await expectNoBlockingAxeViolations(page);
+    });
+  }
+
+  test('with scenario error it shows “Couldn’t load the overview.” and Retry', async ({ page }) => {
+    await page.addInitScript((key) => window.localStorage.setItem(key, 'error'), SCENARIO_KEY);
+    await page.goto('/');
+    await expect(page.getByRole('alert')).toContainText(/Couldn.t load the overview\./);
+    await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
+  });
+});

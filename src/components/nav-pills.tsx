@@ -2,14 +2,24 @@
 
 import { cva } from 'class-variance-authority';
 import { SettingsIcon } from 'lucide-react';
-import { motion } from 'motion/react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
-import { useReducedMotion } from '@/hooks/use-reduced-motion';
-import { DURATION_POP, EASE_POP_POINTS, toSeconds } from '@/lib/motion';
+
+/** The solid ink pill behind the active nav item. */
+const NAV_PILL_CLASS = 'absolute inset-0 -z-10 rounded-pill bg-foreground';
+
+/**
+ * The sliding pill loads after first paint (it needs the animation engine, which would push every page
+ * over its first-load budget); until then the same pill is drawn without motion.
+ */
+const NavPillIndicator = dynamic(() => import('./nav-pill-indicator').then((mod) => mod.NavPillIndicator), {
+  ssr: false,
+  loading: () => <span className={NAV_PILL_CLASS} />,
+});
 
 export interface NavItem {
   href: string;
@@ -72,9 +82,6 @@ interface PillListProps {
 
 /** The links of one nav; the solid ink pill slides to the active item with a slight overshoot. */
 function PillList({ items, place, pathname }: PillListProps) {
-  const reduced = useReducedMotion();
-  const transition = reduced ? { duration: 0 } : { duration: toSeconds(DURATION_POP), ease: EASE_POP_POINTS };
-
   return items.map((item) => {
     const active = isNavItemActive(item, pathname);
     return (
@@ -84,13 +91,7 @@ function PillList({ items, place, pathname }: PillListProps) {
         aria-current={active ? 'page' : undefined}
         className={pillVariants({ place, active })}
       >
-        {active && (
-          <motion.span
-            layoutId={`nav-pill-${place}`}
-            transition={transition}
-            className="absolute inset-0 -z-10 rounded-pill bg-foreground"
-          />
-        )}
+        {active && <NavPillIndicator place={place} className={NAV_PILL_CLASS} />}
         {item.label}
       </Link>
     );

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import type { z } from 'zod';
 
 import { ERROR_CODES, MESSAGES, RequestError } from './errors';
 import { logger } from './logger';
@@ -7,9 +7,14 @@ import { CURRENT_TEAM } from './query-keys';
 /** Base path of the read API (engineering standards § 1). */
 export const API_BASE = '/api/v1';
 
-const errorBodySchema = z.object({
-  error: z.object({ code: z.enum(ERROR_CODES), message: z.string() }),
-});
+/**
+ * The `{ error: { code, message } }` body, built on first use: zod is loaded lazily so it stays out of every
+ * page's first-load JS (docs/engineering-standards.md § 5). Views do the same with their own schemas.
+ */
+async function errorBodySchema() {
+  const { z: zod } = await import('zod');
+  return zod.object({ error: zod.object({ code: zod.enum(ERROR_CODES), message: zod.string() }) });
+}
 
 export type QueryParams = Record<string, string | null | undefined>;
 
@@ -26,7 +31,7 @@ function viewUrl(path: string, params: QueryParams): URL {
 }
 
 async function errorFrom(response: Response): Promise<RequestError> {
-  const body = errorBodySchema.safeParse(await response.json().catch(() => null));
+  const body = (await errorBodySchema()).safeParse(await response.json().catch(() => null));
   if (body.success) return new RequestError(body.data.error.code, body.data.error.message);
   return new RequestError('UNEXPECTED', MESSAGES.unexpected);
 }

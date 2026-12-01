@@ -23,7 +23,13 @@ describe('buildOverviewView(nov2026)', () => {
     expect(first).toMatchObject({ kind: 'overdue', workItemId: '80021' });
     const overloaded = view.needsAttention.filter((e) => e.kind === 'overloaded');
     expect(overloaded).toEqual([
-      { kind: 'overloaded', personId: 'aditiya', name: 'Aditiya', days: ['2026-11-12', '2026-11-13'] },
+      {
+        kind: 'overloaded',
+        personId: 'aditiya',
+        name: 'Aditiya',
+        days: ['2026-11-12', '2026-11-13'],
+        peak: 2,
+      },
     ]);
     const ids = view.needsAttention.flatMap((e) => ('workItemId' in e ? [e.workItemId] : []));
     expect(ids).not.toContain('98324');
@@ -32,6 +38,13 @@ describe('buildOverviewView(nov2026)', () => {
   it('shows team load 61% for November and the week 9–15 Nov', () => {
     expect(Math.round(view.teamLoad.utilisation * 100)).toBe(61);
     expect(view.teamLoad.people).toHaveLength(6);
+    expect(view.teamLoad.figures).toMatchObject({
+      working: 120,
+      leave: 16,
+      available: 104,
+      load: 63,
+      free: 43,
+    });
     expect(view.capacityThisWeek).toMatchObject({ from: '2026-11-09', to: '2026-11-15' });
     expect(Math.round(view.capacityThisWeek.utilisation * 100)).toBe(94);
     expect(view.week).toHaveLength(7);
