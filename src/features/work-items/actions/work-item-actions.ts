@@ -29,6 +29,23 @@ function assertOrdered(start: string | null, end: string | null): void {
     throw new AppError('END_BEFORE_START', MESSAGES.endBeforeStart);
 }
 
+type WorkItemRow = typeof workItems.$inferSelect;
+
+/** Azure DevOps owns a synced item's title, dates, state and assignee (read-only sync, stage 1a). */
+const ownedByAzureDevOps = () => new AppError('OWNED_BY_AZURE_DEVOPS', MESSAGES.ownedByAzureDevOps);
+
+/** Throws `OWNED_BY_AZURE_DEVOPS` when the update changes a field the ticket owns; resending a value is fine. */
+function assertNotOwned(
+  current: WorkItemRow,
+  next: Pick<WorkItemRow, 'title' | 'stateCategory' | 'startDate' | 'endDate'>,
+): void {
+  if (current.source !== 'azure_devops') return;
+  const changed = (['title', 'stateCategory', 'startDate', 'endDate'] as const).some(
+    (field) => next[field] !== current[field],
+  );
+  if (changed) throw ownedByAzureDevOps();
+}
+
 async function findOwn<T extends typeof workItems | typeof people>(
   { db, orgId }: { db: Database; orgId: string },
   table: T,
@@ -65,6 +82,12 @@ export async function updateWorkItem(input: UpdateWorkItemInput): Promise<Saved>
     const current = await findOwn({ db, orgId }, workItems, id);
     const startDate = start === undefined ? current.startDate : start;
     const endDate = end === undefined ? current.endDate : end;
+    assertNotOwned(current, {
+      title: patch.title ?? current.title,
+      stateCategory: patch.stateCategory ?? current.stateCategory,
+      startDate,
+      endDate,
+    });
     assertOrdered(startDate, endDate);
     const rawState =
       patch.stateCategory !== undefined && current.source !== 'azure_devops'
@@ -81,7 +104,10 @@ export async function updateWorkItem(input: UpdateWorkItemInput): Promise<Saved>
   });
 }
 
-/** Assigns a person to a work item, or changes their pinned %; one allocation per person and item. */
+/**
+ * Assigns a person to a work item, or changes their pinned %; one allocation per person and item. On a synced
+ * item only the pinned % of its assignee may change: Azure DevOps owns who it is assigned to.
+ */
 export async function setAllocation(input: SetAllocationInput): Promise<Saved> {
   return runAction(setAllocationSchema, input, async ({ db, orgId }, { workItemId, personId, pinnedPct }) => {
     const item = await findOwn({ db, orgId }, workItems, workItemId);
@@ -92,6 +118,7 @@ export async function setAllocation(input: SetAllocationInput): Promise<Saved> {
       allocations,
       and(eq(allocations.workItemId, workItemId), eq(allocations.personId, personId)),
     );
+    if (!existing && item.source === 'azure_devops') throw ownedByAzureDevOps();
     const [row] = existing
       ? await org.update(allocations, existing.id, { pinnedPct })
       : await org.insert(allocations, [{ workItemId, personId, pinnedPct }]);
@@ -100,10 +127,15 @@ export async function setAllocation(input: SetAllocationInput): Promise<Saved> {
   });
 }
 
-/** Unassigns a person from a work item (by allocation id). */
+/** Unassigns a person from a work item (by allocation id); not on a synced item, whose assignee Azure DevOps owns. */
 export async function removeAllocation(input: RemoveAllocationInput): Promise<Saved> {
   return runAction(removeAllocationSchema, input, async ({ db, orgId }, { id }) => {
-    const removed = await scoped(orgId, db).remove(allocations, id);
+    const org = scoped(orgId, db);
+    const [allocation] = await org.select(allocations, eq(allocations.id, id));
+    if (!allocation) throw notFound('Allocation');
+    const item = await findOwn({ db, orgId }, workItems, allocation.workItemId);
+    if (item.source === 'azure_devops') throw ownedByAzureDevOps();
+    const removed = await org.remove(allocations, id);
     if (removed === 0) throw notFound('Allocation');
     return { id };
   });

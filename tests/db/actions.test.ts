@@ -45,7 +45,8 @@ afterAll(async () => {
 
 describe('updateWorkItem', () => {
   it('refuses an end before the start with END_BEFORE_START', async () => {
-    const result = await updateWorkItem({ id: a.item('98324'), start: '2026-11-13', end: '2026-11-12' });
+    // A manual item: a synced item's dates belong to Azure DevOps (tests/integrations/sync.test.ts).
+    const result = await updateWorkItem({ id: a.item('Referral'), start: '2026-11-13', end: '2026-11-12' });
     expect(result).toEqual({
       ok: false,
       code: 'END_BEFORE_START',
@@ -54,7 +55,9 @@ describe('updateWorkItem', () => {
   });
 
   it('checks the merged dates when only one is sent', async () => {
-    const result = await updateWorkItem({ id: a.item('98324'), end: '2026-11-01' });
+    const id = a.item('Referral');
+    expect(await updateWorkItem({ id, start: '2026-11-12', end: '2026-11-13' })).toMatchObject({ ok: true });
+    const result = await updateWorkItem({ id, end: '2026-11-01' });
     expect(result).toMatchObject({ ok: false, code: 'END_BEFORE_START' });
   });
 
