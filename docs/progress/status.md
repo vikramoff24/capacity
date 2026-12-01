@@ -19,7 +19,7 @@ _Last updated: 2026-12-01 IST by Claude Code (Task 1 implemented by a subagent; 
 - Session memory: `CLAUDE.md`, `docs/progress/`, and Claude Code hooks (`SessionStart` prints this file, the last session and decisions; `Stop` blocks ending a session until this file is updated), plus checkpoints after every plan step and an automatic snapshot (`auto-snapshot.md`) rewritten after every edit, before compaction and at session end, so a usage-limit cut-off loses at most the current step.
 
 ## In progress
-- **Task 5 in progress on `task-05-load-grid` (subagent, 2026-12-01):** step 1 done (failing tests `tests/engine/load.test.ts`, `tests/engine/load.bench.test.ts`). Next action: run them (FAIL), then implement `src/engine/load.ts`.
+- **Task 5 in progress on `task-05-load-grid` (subagent, 2026-12-01):** steps 1–4 done: `src/engine/load.ts` implemented, 30 load tests + benchmark pass (median ~5 ms vs 50 ms budget). `availability.ts` gained `personAvailableOn`/`personTentativeOn` (person pre-resolved). Next action: step 5, final `feat:` commit.
 - **Task 4 complete on `task-04-availability` (subagent, 2026-12-01), awaiting review:** all steps ticked; typecheck, lint and 87 tests pass (15 in `tests/engine/availability.test.ts`); `src/engine` coverage 100%. Next action: review, then Task 5 on a branch stacked on this one.
   - Built: `src/engine/availability.ts` — `leaveOn`, `availableOn`, `tentativeOn`, `roundDays`; constants `DAY_DECIMALS = 2`, `PERCENT = 100`.
   - **Deviation:** `leaveOn(leaves, { personId, d, statuses })` takes a query object (`LeaveQuery`), not 4 positional params: `max-params` is 3 and the standards say "pass an object beyond that". Plan Task 4 interface and test updated.
