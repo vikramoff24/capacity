@@ -167,7 +167,7 @@ describe('parseTrackerWorkbook: workbook shape', () => {
     const buf = await makeTracker({});
     const ExcelJS = (await import('exceljs')).default;
     const wb = new ExcelJS.Workbook();
-    await wb.xlsx.load(Buffer.from(buf));
+    await wb.xlsx.load(buf);
     const ws = wb.getWorksheet('Holidays');
     if (!ws) throw new Error('fixture has no Holidays sheet');
     ws.getCell(3, 1).value = 'Date';

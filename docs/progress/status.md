@@ -23,7 +23,7 @@ _Last updated: 2026-12-01 IST by Claude Code (Tasks 1–7 done; Task 8 next)_
 - **Task 14 (snapshots)** is running in a worktree on `task-14-snapshots` (from `main`), alongside Task 8. If the session dies: look for that branch (`git worktree list`, `git branch -a`), check its `wip:` commits and continue from the first unchecked Task 14 step.
 - **Dependency order from here:** 9 needs 8; 10 needs 2–9; 11 needs 10; then 12 ∥ 15; then 13 ∥ 16 ∥ 17 (13 needs 12; 17 needs 8–15); 18 last.
 
-- **Task 8:** step 1 done (failing tests `tests/import/excel.test.ts`, fixture `tests/fixtures/make-tracker.ts`, `exceljs` 4.4.0 added). Next: implement `src/import/` (types, dates, cells, status map, per-sheet parsers, `excel.ts`). Gotcha: DB allows one allocation per person × item, so repeats are flagged `duplicate_allocation`.
+- **Task 8:** steps 1–4 done (`src/import/*`, 39 import tests pass, coverage ≥ 95%). Next: step 5, final commit `feat: import the Excel tracker with a problem preview`. Gotcha: `pnpm lint` also lints the Task 14 worktree under `.claude/worktrees/` and fails there; use `--ignore-pattern '.claude/**'` until it's gone.
 
 ### Finished, reviewed and merged: Tasks 1–7 are all in `main` (PRs #7 and #8 merged 2026-12-01, CI green)
 | Task | Branch | PR | Tests after |
