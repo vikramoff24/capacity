@@ -7,7 +7,7 @@ _Last updated: 2026-12-01 IST by Claude Code (Tasks 1–7 done; Task 8 next)_
 ## Where we are
 - **Stage:** 1a (single user; read-only Azure DevOps sync with the lead's PAT + 5-minute polling; runs fully in mock mode).
 - **Phase:** build. Subagent-driven (decisions.md). Each task is on its own branch, **stacked** on the previous one, with a PR targeting the previous branch.
-- **Current task:** **Task 8** (Excel tracker import) on `task-08-excel-import`, branched from `task-07-period-summaries` (Tasks 1–7 are in `main`; PRs now target `main`).
+- **Current task:** **Task 9** (Azure DevOps CSV import and commit) on `task-09-ado-csv-import`, branched from `task-08-excel-import`. **Task 14** runs in parallel in a worktree.
 
 ## Done
 - Excel tracker analysed (workbook bugs listed in the design doc §1).
@@ -35,11 +35,14 @@ _Last updated: 2026-12-01 IST by Claude Code (Tasks 1–7 done; Task 8 next)_
 | 5 Load grid | `task-05-load-grid` | #5 → task-04 | 119 |
 | 6 Item health | `task-06-item-health` | #6 → task-05 | 163 |
 | 2–6 into `main` (+ benchmark CI fix) | `task-06-item-health` | **#7 → main** | 163 |
-| 7 Period summaries | `task-07-period-summaries` | #8 → main (merge #7 first) | 175 |
+| 7 Period summaries | `task-07-period-summaries` | #8 → main | 175 |
+| 8 Excel import | `task-08-excel-import` | #9 → main | 213 |
 
 **Process from now on:** stacked PRs merge into their base branch, not `main` (the lead merged #2–#6 that way on 2026-12-01). Every task PR targets `main` from now on. Task 7: wait for PR #7 to merge, then open its PR against `main`.
 
 ### Notes later tasks need
+- **Worktrees:** parallel agents live in `.claude/worktrees/` (ignored by git, eslint and tsc). Remove each one with `git worktree remove` after its PR is open.
+- **Import types (Task 8, for Task 9):** `src/import/types.ts` has zod schemas. `New*` rows carry no ids and link by keys: person = `matchKey(name)`; work item = `id:<externalId>` or `title:<matchKey(title)>`. Every row has `sourceRow`; `ImportProblem.skipped`. A bad file throws `TrackerFormatError`.
 - **Period API:** `periodSummary(input, { from, to }, grid?)` and `freeDays(input, personId, { from, to })` take a range object (max-params 3). November team: working 120, leave 16, available 104, load 63, free 43, utilisation 61%, 2 overload days. Implementer's choices waiting for the lead: part-time leave capped at that day's working value; utilisation 0 when nothing is available; free summed per day.
 - **Benchmarks** (`*.bench.test.ts`) run only via `pnpm test:bench` (pre-push and CI), never under coverage. Coverage slowed the load grid to 53 ms in CI and failed PR #7 once.
 - **Commands:** `pnpm test` = `vitest run`; coverage `pnpm run test --coverage`. `SKIP_ENV_VALIDATION=1` skips env checks (vitest and CI set it).
@@ -53,7 +56,7 @@ _Last updated: 2026-12-01 IST by Claude Code (Tasks 1–7 done; Task 8 next)_
 - **Health:** `not_started_near_end` = ≤ 2 working days after today up to the due date. Overdue items get `reasons: []`. Task 16 shows `overloaded_in_window` as the canvas "Overloaded" chip. All 14 November items match the canvas.
 
 ## Next actions
-1. Review Task 8 and Task 14 as they finish; open a PR for each against `main`; then Task 9.
+1. Task 9 via a subagent; review Task 14 when it finishes; open a PR against `main` for each.
 2. Lead: set branch protection on `main` (`docs/contributing.md`).
 3. Lead: Clerk keys (see open questions).
 
@@ -64,6 +67,7 @@ _Last updated: 2026-12-01 IST by Claude Code (Tasks 1–7 done; Task 8 next)_
 ## Open questions for the lead
 - **Clerk dashboard (by hand):** create a dev instance; enable Organizations; sign-up **Restricted**; Email + Microsoft sign-in; create a test user; put the keys in `.env.local`.
 - **Confirm the fixture's canvas guesses** (listed above).
+- **Task 8 implementer choices** (see the Task 8 line above): new problem codes `unknown_status`, `duplicate_person`, `duplicate_allocation`, `no_title`; unknown Status → in progress, On Hold → not started; unknown Approval → pending, Cancelled → rejected; "half" in a leave type = half day on the last day; text dates read day-first; rows for the same work item merge into one item. OK?
 - **Task 7 implementer choices** (flagged in decisions.md): OK?
 - **Pinned + effort on one item:** pinned assignees keep their % and don't take a share of the effort. OK?
 - Parked decisions in design doc §16 (product ownership/IP check first).
