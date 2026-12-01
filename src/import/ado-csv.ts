@@ -9,6 +9,8 @@ import Papa from 'papaparse';
 import type { StateCategory } from '@/db/schema';
 
 import {
+  ADO_DATE_WARNINGS,
+  adoWorkItemUrl,
   type AdoPersonRef,
   type EffortUnit,
   mapAdoState,
@@ -17,6 +19,8 @@ import {
   readAdoRange,
   readEffort,
   readIdentity,
+  unknownPersonMessage,
+  unknownStateMessage,
 } from './ado-fields';
 import { collapseSpaces, matchKey } from './normalise';
 import { type ProblemLog, problemLog } from './problems';
@@ -71,11 +75,6 @@ const FIRST_DATA_ROW = 2;
 const BOM = /^﻿/;
 const WORK_ITEM_ID = /^\d+$/;
 
-const DATE_WARNINGS = {
-  no_dates: 'No start or finish date; the task goes to the backlog.',
-  bad_dates: 'Only one date, an unreadable date or a finish before the start; the task goes to the backlog.',
-} as const;
-
 interface CsvRow {
   row: number;
   get: (column: string) => string;
@@ -109,22 +108,16 @@ function readRows(text: string): CsvRow[] {
   }));
 }
 
-const itemUrl = (projectUrl: string | null | undefined, id: string): string | null =>
-  projectUrl ? `${projectUrl.replace(/\/+$/, '')}/_workitems/edit/${id}` : null;
-
 function readParent(c: Context, r: CsvRow): Pick<NewWorkItem, 'parentTitle' | 'parentUrl'> {
   const id = r.get(ADO_CSV.parent);
   if (!WORK_ITEM_ID.test(id)) return { parentTitle: null, parentUrl: null };
-  return { parentTitle: c.titles.get(id) ?? null, parentUrl: itemUrl(c.opts.projectUrl, id) };
+  return { parentTitle: c.titles.get(id) ?? null, parentUrl: adoWorkItemUrl(c.opts.projectUrl, id) };
 }
 
 function readState(c: Context, r: CsvRow): Pick<NewWorkItem, 'rawState' | 'stateCategory'> {
   const rawState = r.get(ADO_CSV.state);
   const { stateCategory, known } = mapAdoState(rawState, c.opts.stateMap);
-  if (!known) {
-    const what = rawState === '' ? 'No State' : `State "${rawState}" is not in the state mapping`;
-    c.log.warn(r.row, 'unknown_status', `${what}; counted as in progress.`);
-  }
+  if (!known) c.log.warn(r.row, 'unknown_status', unknownStateMessage(rawState));
   return { rawState, stateCategory };
 }
 
@@ -135,7 +128,7 @@ function readDates(c: Context, r: CsvRow): Pick<NewWorkItem, 'start' | 'end'> {
     readAdoDate(r.get(ADO_CSV.end), timezone),
   );
   if (range.kind === 'range') return { start: range.start, end: range.end };
-  c.log.warn(r.row, range.kind, DATE_WARNINGS[range.kind]);
+  c.log.warn(r.row, range.kind, ADO_DATE_WARNINGS[range.kind]);
   return { start: null, end: null };
 }
 
@@ -149,7 +142,7 @@ function addAllocation(c: Context, r: CsvRow, workItemKey: string): void {
   if (assignedTo === '') return;
   const person = matchPerson(readIdentity(assignedTo), c.opts.people);
   if (!person) {
-    c.log.skip(r.row, 'unknown_person', `"${assignedTo}" is not in the team; the task is kept unassigned.`);
+    c.log.skip(r.row, 'unknown_person', unknownPersonMessage(assignedTo));
     return;
   }
   c.allocations.push({
@@ -182,7 +175,7 @@ function readTask(c: Context, r: CsvRow): void {
     key,
     source: 'azure_devops',
     externalId: ids.id,
-    url: itemUrl(c.opts.projectUrl, ids.id),
+    url: adoWorkItemUrl(c.opts.projectUrl, ids.id),
     title: ids.title,
     type: r.get(ADO_CSV.type),
     ...readState(c, r),
