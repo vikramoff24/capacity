@@ -45,6 +45,7 @@ _Last updated: 2026-12-02 IST by Claude Code (Tasks 1–10, 12, 14 and 15a merge
 **Process from now on:** stacked PRs merge into their base branch, not `main` (the lead merged #2–#6 that way on 2026-12-01). Every task PR targets `main` from now on. Task 7: wait for PR #7 to merge, then open its PR against `main`.
 
 ### Notes later tasks need
+- **ADO sync (Task 13):** `runAzureDevOpsSync(db, { orgId, teamId }, { trigger, now, createClient?, log? })` uses the `sync_runs` lock and reconciles on the first successful run each clock hour. Cron `/api/cron/azure-devops-sync` (`CRON_SECRET`); `syncNow()` + `useSyncNow()`; `pnpm sync:dev`. The read-only rule (`OWNED_BY_AZURE_DEVOPS`) blocks real changes to the title, dates, state or assignee of synced items. **For Task 11:** run the sync against the mock store in mock mode. **For Task 17:** a "Sync now" button in Settings. Implementer's choices for the lead: `datesFromSprint` isn't stored (no column); the sync never sends an estimate.
 - **Data layer (Task 10):**
   - `loadEngineInput({ db, orgId, teamId, today })` and `loadTeamData` read a team in 6 queries.
   - View builders take `TeamData` (`teamDataFromInput(nov2026, team)` builds one).
