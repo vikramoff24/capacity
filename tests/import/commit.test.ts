@@ -257,6 +257,28 @@ describe('commitImport: Excel tracker', () => {
   });
 });
 
+describe('commitImport: keys', () => {
+  it('matches title-keyed items only within the team, and keeps the first of repeated rows', async () => {
+    const s = await seedOrg('keys');
+    const [other] = await s.org.insert(teams, [{ name: 'Other team' }]);
+    const renewals = excelPreview.workItems[1]!;
+    await commitImport(db, { orgId: s.orgId, teamId: other!.id }, { ...EMPTY, workItems: [renewals] });
+    const vishok = excelPreview.people[1]!;
+    const twice: ImportPreview = {
+      ...EMPTY,
+      people: [vishok, { ...vishok, role: 'Dev' }],
+      workItems: [renewals, { ...renewals, title: 'Second' }],
+    };
+    await expect(commitImport(db, { orgId: s.orgId, teamId: s.teamId }, twice)).resolves.toEqual({
+      created: 2,
+      updated: 0,
+      markedMissing: 0,
+    });
+    expect((await s.org.select(people, eq(people.name, 'Vishok'))).map((p) => p.role)).toEqual(['QA']);
+    expect((await s.org.select(workItems)).map((w) => w.title)).toEqual(['Renewals', 'Renewals']);
+  });
+});
+
 describe('commitImport: organisation isolation', () => {
   it('never reads or writes another organisation’s rows', async () => {
     const a = await seedOrg('alpha');

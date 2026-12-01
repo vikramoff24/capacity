@@ -88,9 +88,10 @@ describe('parseAdoCsv: dates', () => {
       task({ ID: '2', 'Start Date': 'next week' }),
       task({ ID: '3', 'Start Date': '2026-02-31' }),
       task({ ID: '4', 'Start Date': '2026-13-01T00:00:00Z' }),
+      task({ ID: '5', 'Start Date': '2026-11-10T25:00:00Z' }),
     ]);
     expect(p.workItems.every((w) => w.start === null && w.end === null)).toBe(true);
-    expect(codes(p)).toEqual(['bad_dates', 'bad_dates', 'bad_dates', 'bad_dates']);
+    expect(codes(p)).toEqual(['bad_dates', 'bad_dates', 'bad_dates', 'bad_dates', 'bad_dates']);
   });
 
   it('keeps an undated item in the backlog with no_dates', () => {
@@ -247,6 +248,7 @@ describe('parseAdoCsv: Assigned To', () => {
   it('falls back to the name, trimmed and case-insensitive (Review Focus 4)', () => {
     expect(assigned('  shrey  <shrey@other.test>').allocations.map((a) => a.personKey)).toEqual(['shrey']);
     expect(assigned('SHREY ').allocations.map((a) => a.personKey)).toEqual(['shrey']);
+    expect(assigned('Shrey <>').allocations.map((a) => a.personKey)).toEqual(['shrey']);
   });
 
   it('keeps an unmatched assignee’s item unassigned and reports unknown_person', () => {
@@ -277,7 +279,7 @@ describe('parseAdoCsv: file format', () => {
   it('handles a BOM, CRLF line ends, quoted fields and blank lines', () => {
     const text = `﻿${csv([task({ Title: 'Fix "claims", then\nretry' })]).replace(/\n(?!retry)/g, '\r\n')}\r\n\r\n`;
     const p = parseAdoCsv(text, OPTS);
-    expect(only(p).title).toBe('Fix "claims", then\nretry');
+    expect(only(p).title).toBe('Fix "claims", then retry'); // whitespace in titles is collapsed
     expect(only(p).end).toBe('2026-11-06');
   });
 

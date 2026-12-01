@@ -1,4 +1,5 @@
-import { and, eq, type SQL } from 'drizzle-orm';
+import { and, eq, type SQL, sql } from 'drizzle-orm';
+import { toSnakeCase } from 'drizzle-orm/casing';
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import { z } from 'zod';
 
@@ -68,6 +69,70 @@ function updateRow(scope: Scope, table: OrgTable, change: { id: string; patch: o
     .returning();
 }
 
+/** Rows to upsert may carry their own `id`, so the caller can link rows before they are written. */
+export type ScopedUpsert<T extends OrgTable> = ScopedInsert<T> & { id?: string };
+/** The SET of `ON CONFLICT DO UPDATE`: column → expression, usually `excluded(column)`. */
+export type ScopedConflictSet<T extends OrgTable> = Partial<Record<keyof ScopedInsert<T>, SQL>>;
+
+/** In `ON CONFLICT DO UPDATE`, the value the insert proposed for `column` (Postgres `excluded.<column>`). */
+export const excluded = (column: PgColumn): SQL => sql.raw(`excluded."${toSnakeCase(column.name)}"`);
+
+interface Upsert<T extends OrgTable> {
+  rows: ScopedUpsert<T>[];
+  /** The unique columns that identify an existing row. */
+  target: PgColumn[];
+  set: ScopedConflictSet<T>;
+}
+
+function upsertRows<T extends OrgTable>(scope: Scope, table: T, spec: Upsert<T>): Promise<Row<T>[]>;
+async function upsertRows(
+  scope: Scope,
+  table: OrgTable,
+  spec: { rows: object[]; target: PgColumn[]; set: Record<string, SQL | undefined> },
+): Promise<Values[]> {
+  if (spec.rows.length === 0) return [];
+  const values = spec.rows.map((row) => ({
+    ...withoutManaged(row),
+    ...('id' in row ? { id: row.id } : {}),
+    organisationId: scope.organisationId,
+  }));
+  return scope.db
+    .insert(table)
+    .values(values)
+    .onConflictDoUpdate({
+      target: spec.target,
+      set: withoutManaged(spec.set),
+      // A conflicting row of another organisation is never updated.
+      setWhere: eq(table.organisationId, scope.organisationId),
+    })
+    .returning();
+}
+
+function updateWhere<T extends OrgTable>(
+  scope: Scope,
+  table: T,
+  change: { where: SQL | undefined; patch: ScopedPatch<T> },
+): Promise<Row<T>[]>;
+function updateWhere(
+  scope: Scope,
+  table: OrgTable,
+  change: { where: SQL | undefined; patch: object },
+): Promise<Values[]> {
+  return scope.db
+    .update(table)
+    .set(withoutManaged(change.patch))
+    .where(and(own(scope, table), change.where))
+    .returning();
+}
+
+async function removeWhere(scope: Scope, table: OrgTable, where: SQL | undefined): Promise<number> {
+  const deleted = await scope.db
+    .delete(table)
+    .where(and(own(scope, table), where))
+    .returning({ id: table.id });
+  return deleted.length;
+}
+
 async function removeRow(scope: Scope, table: OrgTable, id: string): Promise<number> {
   const deleted = await scope.db
     .delete(table)
@@ -92,6 +157,16 @@ export function scoped(orgId: string, db: Database = getDb()) {
       updateRow(scope, table, { id, patch }),
     /** Deletes one row by id within this organisation; returns the number of rows deleted (0 or 1). */
     remove: (table: OrgTable, id: string) => removeRow(scope, table, id),
+    /**
+     * Inserts rows owned by this organisation in one statement; a row conflicting on `target` is updated
+     * with `set` instead, but only when it is this organisation's. Returns the inserted and updated rows.
+     */
+    upsert: <T extends OrgTable>(table: T, spec: Upsert<T>) => upsertRows(scope, table, spec),
+    /** Updates every row of this organisation matching `where` in one statement; returns them. */
+    updateWhere: <T extends OrgTable>(table: T, where: SQL | undefined, patch: ScopedPatch<T>) =>
+      updateWhere(scope, table, { where, patch }),
+    /** Deletes every row of this organisation matching `where`; returns the number deleted. */
+    removeWhere: (table: OrgTable, where: SQL | undefined) => removeWhere(scope, table, where),
   };
 }
 
