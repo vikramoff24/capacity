@@ -7,7 +7,7 @@ _Last updated: 2026-12-01 IST by Claude Code (Tasks 1–7 done; Task 8 next)_
 ## Where we are
 - **Stage:** 1a (single user; read-only Azure DevOps sync with the lead's PAT + 5-minute polling; runs fully in mock mode).
 - **Phase:** build. Subagent-driven (decisions.md). Each task is on its own branch, **stacked** on the previous one, with a PR targeting the previous branch.
-- **Current task:** **Task 9** (Azure DevOps CSV import and commit) on `task-09-ado-csv-import`, branched from `task-08-excel-import`. **Task 14** runs in parallel in a worktree.
+- **Current tasks (parallel, 2026-12-01):** Task 9 (main checkout, `task-09-ado-csv-import`); Task 10 (worktree, `task-10-data-layer`, from `task-14-nightly-snapshots`); Task 12 core (worktree, `task-12-ado-connection`, from `main`; mock-mode wiring left for Task 11); Task 15a shared UI (worktree, `task-15a-shared-components`). Task 14 is in PR #10.
 
 ## Done
 - Excel tracker analysed (workbook bugs listed in the design doc §1).
@@ -19,6 +19,7 @@ _Last updated: 2026-12-01 IST by Claude Code (Tasks 1–7 done; Task 8 next)_
 - Session memory: `CLAUDE.md`, `docs/progress/`, and Claude Code hooks (`SessionStart` prints this file, the last session and decisions; `Stop` blocks ending a session until this file is updated), plus checkpoints after every plan step and an automatic snapshot (`auto-snapshot.md`) rewritten after every edit, before compaction and at session end, so a usage-limit cut-off loses at most the current step.
 
 ## In progress
+- **Recovery after a cut-off:** `git worktree list` and `git branch -a` show every agent's branch. Each agent commits `wip:` after every step and never pushes; the main session reviews, pushes and opens one PR per task against `main`. Next in line: Task 11 (mock mode) once Task 10 is reviewed; then the Overview screen (Task 15) and the mock-mode wiring for Task 12; then 13 ∥ 16 ∥ 17; then 18.
 - **Parallel work (from 2026-12-01):** independent tasks run at the same time; parallel agents work in their own git worktrees and branch from `main`. Only the main session edits status.md, session-log.md and decisions.md.
 - **Task 14 (snapshots)** is running in a worktree on `task-14-snapshots` (from `main`), alongside Task 8. If the session dies: look for that branch (`git worktree list`, `git branch -a`), check its `wip:` commits and continue from the first unchecked Task 14 step.
 - **Dependency order from here:** 9 needs 8; 10 needs 2–9; 11 needs 10; then 12 ∥ 15; then 13 ∥ 16 ∥ 17 (13 needs 12; 17 needs 8–15); 18 last.
