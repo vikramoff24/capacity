@@ -1,0 +1,41 @@
+import { cache } from 'react';
+
+import { auth, clerkClient } from '@clerk/nextjs/server';
+import { redirect } from 'next/navigation';
+
+import { ensureOrganisation } from '@/db/organisations';
+
+export const SIGN_IN_PATH = '/sign-in';
+export const ONBOARDING_PATH = '/onboarding';
+const DEFAULT_ORG_NAME = 'My team';
+
+export interface OrgContext {
+  clerkUserId: string;
+  /** Our `organisations.id`, not the Clerk organisation id. */
+  orgId: string;
+}
+
+/** Returns the organisation's display name, or "My team" when there is none. */
+export function toOrgName(clerkOrg: { name: string } | null): string {
+  const name = clerkOrg?.name.trim();
+  return name ? name : DEFAULT_ORG_NAME;
+}
+
+async function loadClerkOrgName(clerkOrgId: string): Promise<string> {
+  const client = await clerkClient();
+  const organisation = await client.organizations.getOrganization({ organizationId: clerkOrgId });
+  return toOrgName(organisation);
+}
+
+/**
+ * Resolves the signed-in user's active organisation to our organisation id.
+ * Redirects to /sign-in when signed out and to /onboarding when no organisation is active.
+ */
+export const requireOrg = cache(async (): Promise<OrgContext> => {
+  const { userId, orgId: clerkOrgId } = await auth();
+  if (!userId) redirect(SIGN_IN_PATH);
+  if (!clerkOrgId) redirect(ONBOARDING_PATH);
+
+  const orgId = await ensureOrganisation(clerkOrgId, await loadClerkOrgName(clerkOrgId));
+  return { clerkUserId: userId, orgId };
+});
