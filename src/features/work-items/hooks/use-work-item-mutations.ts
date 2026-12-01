@@ -1,3 +1,5 @@
+'use client';
+
 import { useActionMutation } from '@/hooks/use-action-mutation';
 import { useTeamId } from '@/hooks/use-team-id';
 import { LOAD_VIEWS, teamInput } from '@/lib/query-keys';

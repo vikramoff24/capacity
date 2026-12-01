@@ -1,3 +1,5 @@
+'use client';
+
 import { createContext } from 'react';
 
 import { CURRENT_TEAM } from './query-keys';

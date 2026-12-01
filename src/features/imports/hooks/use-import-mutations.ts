@@ -1,3 +1,5 @@
+'use client';
+
 import { useActionMutation } from '@/hooks/use-action-mutation';
 import { ALL_VIEWS } from '@/lib/query-keys';
 
