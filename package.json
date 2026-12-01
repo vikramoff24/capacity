@@ -14,7 +14,9 @@
     "lint": "eslint .",
     "test": "vitest",
     "e2e": "playwright test --project mock",
-    "e2e:live": "playwright test --project live"
+    "e2e:live": "playwright test --project live",
+    "tokens": "tsx scripts/build-tokens.ts",
+    "tokens:check": "tsx scripts/build-tokens.ts --check"
   },
   "dependencies": {
     "class-variance-authority": "0.7.1",
@@ -28,7 +30,8 @@
     "react-day-picker": "10.0.2",
     "react-dom": "19.2.9",
     "sonner": "2.0.8",
-    "tailwind-merge": "3.7.2"
+    "tailwind-merge": "3.7.2",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",

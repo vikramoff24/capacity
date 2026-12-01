@@ -22,6 +22,7 @@ _Last updated: 2026-12-01 IST by Claude Code (first Claude Code session)_
 - Task 1 delegated to a subagent, Step 1 onward. It ticks steps and commits a `wip:` checkpoint after each one. Next action if the session dies: `git log` on `task-01-scaffold`, then continue from the first unchecked Task 1 step.
 - Clerk keys are not set up yet, so the live sign-in e2e (Step 7, `--project live`) is written but can't run until the lead adds a Clerk dev instance and test user.
 - Task 1 Step 1 done (Next 15.5.29, React 19.2.9, Tailwind 4.1, shadcn new-york components, next-themes, Outfit, Vitest 5, Playwright). Next: Step 1b tokens pipeline. Gotcha: shadcn 4 CLI wrote `from "cn"` for the `@/lib/cn` utils alias; fixed by sed, re-check after any `shadcn add`.
+- Task 1 Step 1b done: `scripts/build-tokens.ts` (pnpm tokens / tokens:check) generates `src/styles/tokens.generated.css` (colours unprefixed as shadcn names, other tokens as `--token-*`) and `src/lib/tokens.generated.ts`; `globals.css` maps shadcn vars onto them. Generated files are in `.prettierignore` so formatting never makes tokens:check fail. Next: Step 2 Clerk.
 
 ## Next actions
 1. Finish Task 1 (review the subagent's work against the plan and standards).

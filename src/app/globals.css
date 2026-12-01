@@ -1,36 +1,10 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "../styles/tokens.generated.css";
 
 @custom-variant dark (&:is(.dark *));
 
-:root {
-  --background: #f3f0e6;
-  --foreground: #1b1a17;
-  --card: #fbfaf5;
-  --muted: #ece7da;
-  --muted-foreground: #66625a;
-  --border: #e6e0d2;
-  --brand: #f2b824;
-  --over: #e46f3c;
-  --hero: #1d1c19;
-  --hero-foreground: #f4f1e8;
-  --hero-muted: #a8a396;
-}
-
-.dark {
-  --background: #121110;
-  --foreground: #f3efe4;
-  --card: #1c1a17;
-  --muted: #28251f;
-  --muted-foreground: #a6a194;
-  --border: #2e2b26;
-  --brand: #f2b824;
-  --over: #e46f3c;
-  --hero: #f4f1e8;
-  --hero-foreground: #1b1a17;
-  --hero-muted: #5e5a51;
-}
-
+/* shadcn variables mapped onto the generated design tokens (design/tokens.json). */
 :root,
 .dark {
   --card-foreground: var(--foreground);
@@ -44,7 +18,7 @@
   --accent-foreground: var(--foreground);
   --destructive: var(--over);
   --input: var(--border);
-  --ring: #f2b824;
+  --ring: var(--brand);
   --radius: 1.5rem;
 }
 
@@ -77,6 +51,19 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --radius-card: var(--token-radius-card);
+  --radius-card-mobile: var(--token-radius-card-mobile);
+  --radius-control: var(--token-radius-control);
+  --radius-pill: var(--token-radius-pill);
+  --shadow-card: var(--token-shadow-card);
+  --spacing-page: var(--token-space-page);
+  --spacing-gap: var(--token-space-gap);
+  --spacing-card: var(--token-space-card-padding);
+  --ease-brand: var(--token-motion-ease-out);
+  --ease-pop: var(--token-motion-ease-pop);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-success: var(--success);
+  --color-glow: var(--glow);
 }
 
 @layer base {
@@ -84,6 +71,8 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground min-h-dvh;
+    background-image: radial-gradient(60rem 40rem at 100% 100%, var(--glow), transparent 70%);
+    background-attachment: fixed;
   }
 }
