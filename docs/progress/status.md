@@ -19,7 +19,7 @@ _Last updated: 2026-12-01 IST by Claude Code (Tasks 1–6 done; Task 7 next)_
 - Session memory: `CLAUDE.md`, `docs/progress/`, and Claude Code hooks (`SessionStart` prints this file, the last session and decisions; `Stop` blocks ending a session until this file is updated), plus checkpoints after every plan step and an automatic snapshot (`auto-snapshot.md`) rewritten after every edit, before compaction and at session end, so a usage-limit cut-off loses at most the current step.
 
 ## In progress
-- **Task 7** (subagent, 2026-12-01): step 1 done (failing tests `tests/engine/period.test.ts`). Next: implement `src/engine/period.ts` (sum `loadGrid` cells, active people only; part-time leave capped at working × capacity so working − leave = available).
+- **Task 7** (subagent, 2026-12-01): steps 1–4 done, `src/engine/period.ts` implemented, all gates pass. Next: step 5, final commit `feat: period summaries for overview and reports`.
 
 ### Finished and reviewed (#1 is in `main`; #2–#6 merged only into their base branches, so PR #7 brings Tasks 2–6 into `main`)
 | Task | Branch | PR | Tests after |
