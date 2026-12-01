@@ -27,7 +27,8 @@ export const emptyView = buildOverviewView(
 
 export type OverviewState = 'success' | 'empty' | 'error' | 'loading';
 
-const server = setupServer();
+export const overviewServer = setupServer();
+const server = overviewServer;
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 beforeEach(() => setMediaQuery(REDUCED_MOTION_MEDIA_QUERY, true));
