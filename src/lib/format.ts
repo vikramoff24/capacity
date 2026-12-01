@@ -1,3 +1,6 @@
+/** A ratio times this is a percentage. */
+export const PERCENT = 100;
+
 /** Team locale for every number and date shown to users (docs/engineering-standards.md § 6). */
 export const DEFAULT_LOCALE = 'en-IN';
 

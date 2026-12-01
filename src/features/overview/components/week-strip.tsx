@@ -1,0 +1,129 @@
+'use client';
+
+import { cva } from 'class-variance-authority';
+import { motion } from 'motion/react';
+
+import { QueryState } from '@/components/query-state';
+import { useReducedMotion } from '@/hooks/use-reduced-motion';
+import { formatDayRange } from '@/lib/format';
+import { DURATION_POP, EASE_POP_POINTS, toSeconds } from '@/lib/motion';
+
+import { OVERVIEW_COPY, WEEK_CHIP_STAGGER_MS } from '../constants/overview-copy';
+import { useOverview } from '../hooks/use-overview';
+import type { OverviewView } from '../types/overview-view';
+import { weekColumns, type WeekEvent, weekEvents } from '../utils/overview-display';
+import { PanelCard, PanelSkeleton } from './panel-card';
+
+const COPY = OVERVIEW_COPY.week;
+const POP_FROM_SCALE = 0.4;
+/** The chips start popping in after the cards have entered (canvas: first chip at 0.5 s). */
+const CHIPS_START_MS = 500;
+
+const dayVariants = cva('mx-auto mt-1 grid size-7 place-items-center rounded-full text-sm', {
+  variants: { today: { true: 'bg-foreground text-background', false: 'text-foreground' } },
+});
+
+const chipVariants = cva(
+  'col-span-(--span) col-start-(--start) mx-1 min-w-0 truncate rounded-control px-2.5 py-1.5 text-xs',
+  {
+    variants: {
+      tone: {
+        holiday: 'bg-brand text-brand-foreground',
+        leave: 'bg-hero text-hero-foreground',
+        pending: 'border border-border bg-card text-card-foreground',
+        over: 'bg-over text-brand-foreground',
+      },
+    },
+  },
+);
+
+const detailVariants = cva('truncate text-xs', {
+  variants: {
+    tone: {
+      holiday: 'opacity-80',
+      leave: 'text-hero-muted',
+      pending: 'text-muted-foreground',
+      over: 'opacity-80',
+    },
+  },
+});
+
+/** One chip on the strip, placed on its columns; chips pop in one after another (motion spec #6). */
+function Chip({ event, order }: { event: WeekEvent; order: number }) {
+  const reduced = useReducedMotion();
+  return (
+    <motion.li
+      className={chipVariants({ tone: event.tone })}
+      style={{ '--start': event.start, '--span': event.span }}
+      initial={reduced ? false : { scale: POP_FROM_SCALE, opacity: 0 }}
+      animate={{ scale: 1, opacity: 1 }}
+      transition={{
+        duration: toSeconds(DURATION_POP),
+        ease: EASE_POP_POINTS,
+        delay: toSeconds(CHIPS_START_MS + order * WEEK_CHIP_STAGGER_MS),
+      }}
+    >
+      <span className="block truncate">{event.title}</span>
+      <span className={detailVariants({ tone: event.tone })}>{event.detail}</span>
+    </motion.li>
+  );
+}
+
+function Strip({ view }: { view: OverviewView }) {
+  const columns = weekColumns(view);
+  const events = weekEvents(view);
+  return (
+    <>
+      <ol
+        aria-label={COPY.days}
+        className="grid grid-cols-[repeat(var(--cols),minmax(0,1fr))] text-center text-xs text-muted-foreground"
+        style={{ '--cols': columns.length }}
+      >
+        {columns.map((c) => (
+          <li key={c.date} aria-current={c.isToday ? 'date' : undefined}>
+            {c.weekday}
+            <span className={dayVariants({ today: c.isToday })}>{c.day}</span>
+          </li>
+        ))}
+      </ol>
+      {events.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{COPY.empty}</p>
+      ) : (
+        <ul
+          aria-label={COPY.listLabel}
+          className="grid grid-flow-row-dense grid-cols-[repeat(var(--cols),minmax(0,1fr))] gap-y-1.5"
+          style={{ '--cols': columns.length }}
+        >
+          {events.map((event, i) => (
+            <Chip key={event.id} event={event} order={i} />
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+/** The week strip (canvas, bottom of the Overview): the working days with holidays, leave and overloads. */
+export function WeekStrip({ index, className }: { index?: number; className?: string }) {
+  const query = useOverview();
+
+  return (
+    <QueryState
+      query={query}
+      errorMessage={OVERVIEW_COPY.loadError}
+      isEmpty={() => false}
+      empty={null}
+      skeleton={<PanelSkeleton className={className} />}
+    >
+      {(view) => (
+        <PanelCard
+          title={formatDayRange(view.capacityThisWeek, Number(view.today.slice(0, 4)))}
+          index={index}
+          className={className}
+        >
+          <Strip view={view} />
+        </PanelCard>
+      )}
+    </QueryState>
+  );
+}

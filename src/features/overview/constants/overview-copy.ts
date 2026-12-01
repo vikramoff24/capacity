@@ -75,11 +75,19 @@ export const OVERVIEW_COPY = {
     onLeave: (names: string) => `${names} on leave`,
     pending: 'Pending',
     empty: 'Nothing planned this week.',
+    days: 'Days',
+    listLabel: 'This week',
   },
 } as const;
 
 /** Card entry stagger (motion spec #1: cards fade up, staggered 80 ms). */
 export const CARD_STAGGER_MS = 80;
+
+/** Week strip chips pop in 100 ms apart (motion spec #6). */
+export const WEEK_CHIP_STAGGER_MS = 100;
+
+/** The greeting types in at 45 ms a letter (motion spec #1). */
+export const TYPE_MS_PER_CHAR = 45;
 
 /** Utilisation from which "Capacity this week" reads "Tight". */
 export const TIGHT_UTILISATION = 0.85;
