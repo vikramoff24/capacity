@@ -19,7 +19,7 @@ _Last updated: 2026-12-01 IST by Claude Code (Tasks 1–6 done; Task 7 next)_
 - Session memory: `CLAUDE.md`, `docs/progress/`, and Claude Code hooks (`SessionStart` prints this file, the last session and decisions; `Stop` blocks ending a session until this file is updated), plus checkpoints after every plan step and an automatic snapshot (`auto-snapshot.md`) rewritten after every edit, before compaction and at session end, so a usage-limit cut-off loses at most the current step.
 
 ## In progress
-- **Task 7** (subagent, 2026-12-01): steps 1–4 done, `src/engine/period.ts` implemented, all gates pass. Next: step 5, final commit `feat: period summaries for overview and reports`.
+- **Task 7** (subagent, 2026-12-01): all steps done on `task-07-period-summaries` (175 tests). Next: main session reviews, opens PR → `task-06-item-health`. API: `periodSummary(input, { from, to }, grid?)`, `freeDays(input, personId, { from, to })` (range object because max-params 3); part-time leave capped at working × capacity; utilisation 0 when available 0.
 
 ### Finished and reviewed (#1 is in `main`; #2–#6 merged only into their base branches, so PR #7 brings Tasks 2–6 into `main`)
 | Task | Branch | PR | Tests after |
