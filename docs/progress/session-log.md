@@ -20,3 +20,4 @@ Append a new entry at the bottom at the end of every session.
 - **Next:** merge the Task 1 PR, then start Task 2.
 - **Later the same day:** Task 2 (schema with 11 tables, Postgres enums, `scoped()`, concurrent-safe `ensureOrganisation`, PGlite test helper `tests/db/test-db.ts`) built by a subagent on `task-02-db-schema` (stacked on Task 1) and reviewed; 52 tests pass. Commits dd2e27f … ed90437. Next: Task 3.
 - **Later:** Task 3 (engine types, calendar, `nov2026` fixture matching the canvas totals) on `task-03-engine-calendar`; 72 tests, engine coverage 100%. Commits de2d4d7 … b682b57. Next: Task 4.
+- **Later:** Task 4 (availability, leave, tentative; half-day and overlapping leave) on `task-04-availability`; 87 tests. Commits 84cc805 … 7cb094c. Next: Task 5.
