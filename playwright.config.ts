@@ -1,4 +1,10 @@
+import { existsSync } from 'node:fs';
+
 import { defineConfig, devices } from '@playwright/test';
+
+// The live project needs the Clerk keys and test user from .env.local (Next.js loads it for the app itself).
+const LOCAL_ENV_FILE = '.env.local';
+if (existsSync(LOCAL_ENV_FILE)) process.loadEnvFile(LOCAL_ENV_FILE);
 
 const PORT = 3100;
 const BASE_URL = `http://localhost:${PORT}`;

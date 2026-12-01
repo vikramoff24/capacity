@@ -27,6 +27,7 @@ _Last updated: 2026-12-01 IST by Claude Code (first Claude Code session)_
 - Task 1 Step 3 done: `tests/server/auth.test.ts` written (mocks `@clerk/nextjs/server`, `next/navigation`, `@/db/organisations`). Next: Step 4 run it (expect FAIL).
 - Task 1 Step 4 done: auth test fails (no `src/server/auth.ts` yet). Next: Step 5 implement requireOrg, toOrgName, onboarding page, ensureOrganisation stub.
 - Task 1 Step 5 done: `requireOrg`/`toOrgName` in `src/server/auth.ts` (org name via `clerkClient().organizations.getOrganization`, wrapped in React `cache` so once per request), `/onboarding` with `<CreateOrganization afterCreateOrganizationUrl="/">`. `src/db/organisations.ts` is a **stub** that throws until Task 2 (Task 2 should look the org up before calling Clerk for the name, if that saves a call). `/` does not call `requireOrg()` yet (it would hit the stub). Next: Step 6 live e2e.
+- Task 1 Step 6 done: `tests/e2e/live/sign-in.spec.ts` + `global.setup.ts` (`clerkSetup`), Playwright projects `live-setup` → `live`; `playwright.config.ts` loads `.env.local`. Added `ThemeToggle` (aria-label "Toggle theme") on `/`. Next: Step 7 run `pnpm vitest` (live e2e can't run until Clerk keys exist).
 
 ## Next actions
 1. Finish Task 1 (review the subagent's work against the plan and standards).
