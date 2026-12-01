@@ -59,13 +59,21 @@ test('serves the seeded November team from the in-memory database', async ({ pag
   expect(body.kpis.teamSize).toBe(6);
 });
 
+/** Matches `MOCK_CRON_SECRET` in src/mocks/mode.ts (mock mode's cron secret when CRON_SECRET is unset). */
+const MOCK_CRON_SECRET = 'mock-cron-secret-not-a-secret';
+
 test('a nudged work item keeps its new dates until /api/dev/reset', async ({ page }) => {
   expect(await datesOf98324(page)).toEqual({ start: '2026-11-12', end: '2026-11-13' });
 
-  const nudge = await page.request.post('/api/dev/work-items/98324', {
+  // 98324 is owned by Azure DevOps (read-only in the app): change it there, then let the sync bring it in.
+  const nudge = await page.request.post('/api/dev/azure-devops/tasks/98324', {
     data: { start: '2026-11-16', end: '2026-11-17' },
   });
   expect(nudge.status()).toBe(200);
+  const sync = await page.request.post('/api/cron/azure-devops-sync', {
+    headers: { authorization: `Bearer ${MOCK_CRON_SECRET}` },
+  });
+  expect(sync.status()).toBe(200);
   await page.reload();
   expect(await datesOf98324(page)).toEqual({ start: '2026-11-16', end: '2026-11-17' });
 

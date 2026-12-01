@@ -183,56 +183,35 @@ describe('dev routes', MOCK_DB_TIMEOUT, () => {
     expect(response.status).toBe(404);
   });
 
-  it('POST /api/dev/work-items/:id is 404 in live mode', async () => {
-    useMode('live');
-    const { POST } = await import('@/app/api/dev/work-items/[id]/route');
-    const response = await POST(
-      post('/api/dev/work-items/98324', { start: '2026-11-16' }),
-      routeParams('98324'),
-    );
-    expect(response.status).toBe(404);
-  });
-
-  it('in mock mode a nudged work item keeps its dates until /api/dev/reset reseeds', async () => {
+  it('in mock mode /api/dev/reset reseeds the database and the simulated Azure DevOps', async () => {
     useMode('mock');
     withoutSecrets();
-    const nudge = (await import('@/app/api/dev/work-items/[id]/route')).POST;
     const reset = (await import('@/app/api/dev/reset/route')).POST;
     const { requireOrg } = await import('@/server/auth');
-    const [{ getDb }, { scoped }, { workItems }] = await Promise.all([
+    const [{ getDb }, { scoped }, { workItems }, { getMockAdo }] = await Promise.all([
       import('@/db/client'),
       import('@/db/scoped'),
       import('@/db/schema'),
+      import('@/mocks/mock-ado'),
     ]);
     const item98324 = async () => {
       const { orgId } = await requireOrg();
       const [row] = await scoped(orgId, getDb()).select(workItems, eq(workItems.externalId, '98324'));
-      return { start: row?.startDate, end: row?.endDate };
+      return row;
     };
 
-    const nudged = await nudge(
-      post('/api/dev/work-items/98324', { start: '2026-11-16', end: '2026-11-17' }),
-      routeParams('98324'),
-    );
-    expect(nudged.status).toBe(200);
-    expect(await item98324()).toEqual({ start: '2026-11-16', end: '2026-11-17' });
+    const { orgId } = await requireOrg();
+    const before = await item98324();
+    await scoped(orgId, getDb()).update(workItems, before?.id ?? '', {
+      startDate: '2026-11-16',
+      endDate: '2026-11-17',
+    });
+    getMockAdo().store.update(98324, { 'System.State': 'Active' });
+    expect((await item98324())?.startDate).toBe('2026-11-16');
 
     expect((await reset()).status).toBe(200);
-    expect(await item98324()).toEqual({ start: '2026-11-12', end: '2026-11-13' });
-  });
-
-  it('in mock mode POST /api/dev/work-items/:id rejects end before start and unknown items', async () => {
-    useMode('mock');
-    withoutSecrets();
-    const { POST } = await import('@/app/api/dev/work-items/[id]/route');
-    const backwards = await POST(
-      post('/api/dev/work-items/98324', { start: '2026-11-17', end: '2026-11-16' }),
-      routeParams('98324'),
-    );
-    expect(backwards.status).toBe(422);
-    expect(await backwards.json()).toMatchObject({ error: { code: 'END_BEFORE_START' } });
-    const unknown = await POST(post('/api/dev/work-items/1', { start: '2026-11-16' }), routeParams('1'));
-    expect(unknown.status).toBe(404);
+    expect(await item98324()).toMatchObject({ startDate: '2026-11-12', endDate: '2026-11-13' });
+    expect(getMockAdo().store.get(98324)?.rev).toBe(1);
   });
 
   it('in mock mode POST /api/dev/azure-devops/tasks/:id edits the simulated ticket', async () => {

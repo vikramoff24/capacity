@@ -16,6 +16,12 @@ export const MOCK_TODAY = '2026-11-10';
  */
 export const MOCK_TOKEN_ENCRYPTION_KEY = 'Y2FwYWNpdHktcGxhbm5lci1tb2NrLW1vZGUta2V5ISE=';
 
+/**
+ * The cron secret in mock mode when `CRON_SECRET` is unset, so the cron routes (snapshot, Azure DevOps sync) can
+ * be called locally: `Authorization: Bearer mock-cron-secret-not-a-secret`. Not a secret.
+ */
+export const MOCK_CRON_SECRET = 'mock-cron-secret-not-a-secret';
+
 /** What the user menu shows in mock mode (Task 15 renders the menu). */
 export const MOCK_USER_NAME = 'Mock user';
 
