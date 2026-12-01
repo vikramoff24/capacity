@@ -23,6 +23,7 @@ _Last updated: 2026-12-01 IST by Claude Code (first Claude Code session)_
 - Clerk keys are not set up yet, so the live sign-in e2e (Step 7, `--project live`) is written but can't run until the lead adds a Clerk dev instance and test user.
 - Task 1 Step 1 done (Next 15.5.29, React 19.2.9, Tailwind 4.1, shadcn new-york components, next-themes, Outfit, Vitest 5, Playwright). Next: Step 1b tokens pipeline. Gotcha: shadcn 4 CLI wrote `from "cn"` for the `@/lib/cn` utils alias; fixed by sed, re-check after any `shadcn add`.
 - Task 1 Step 1b done: `scripts/build-tokens.ts` (pnpm tokens / tokens:check) generates `src/styles/tokens.generated.css` (colours unprefixed as shadcn names, other tokens as `--token-*`) and `src/lib/tokens.generated.ts`; `globals.css` maps shadcn vars onto them. Generated files are in `.prettierignore` so formatting never makes tokens:check fail. Next: Step 2 Clerk.
+- Task 1 Step 2 done (code part): Clerk v7 (`@clerk/nextjs` 7.10.11). Deviation: Clerk Core 3 moved themes to `@clerk/ui/themes` and renamed `baseTheme` → `theme`, so `@clerk/ui` is used instead of `@clerk/themes`. `ClerkProvider` (server, root layout) gets the light appearance; the dark base theme is applied per Clerk component through `useClerkAppearance()` (needs the client-resolved theme). Dashboard settings are listed under Open questions. Next: Step 3 auth unit test.
 
 ## Next actions
 1. Finish Task 1 (review the subagent's work against the plan and standards).
@@ -34,4 +35,5 @@ _Last updated: 2026-12-01 IST by Claude Code (first Claude Code session)_
 - Using the real Azure DevOps (Tasks 12–13 work in mock mode without it) waits on IT approval of the token; see design doc §16.
 
 ## Open questions for the lead
+- **Clerk dashboard (Task 1 Step 2, by hand):** create a Clerk dev instance; enable Organizations; set sign-up to **Restricted** (invited emails only); enable Email + Microsoft sign-in; create a test user; put `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `CLERK_TEST_USER_EMAIL`, `CLERK_TEST_USER_PASSWORD` in `.env.local` (and later as CI/Vercel secrets).
 - Parked decisions in design doc §16 (product ownership/IP check first).

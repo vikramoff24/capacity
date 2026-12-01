@@ -19,6 +19,8 @@
     "tokens:check": "tsx scripts/build-tokens.ts --check"
   },
   "dependencies": {
+    "@clerk/nextjs": "7.10.11",
+    "@clerk/ui": "1.46.0",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "date-fns": "4.4.0",
@@ -34,6 +36,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@clerk/testing": "2.3.10",
     "@playwright/test": "1.65.1",
     "@tailwindcss/postcss": "4.1.17",
     "@testing-library/jest-dom": "8.0.0",

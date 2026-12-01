@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { Outfit } from 'next/font/google';
+import { ClerkProvider } from '@clerk/nextjs';
 
 import { ThemeProvider } from '@/components/theme-provider';
+import { clerkAppearance } from '@/lib/clerk-appearance';
 
 import './globals.css';
 
@@ -19,12 +21,14 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={outfit.variable} suppressHydrationWarning>
-      <body className="bg-background text-foreground font-sans antialiased">
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-          {children}
-        </ThemeProvider>
-      </body>
-    </html>
+    <ClerkProvider appearance={clerkAppearance('light')}>
+      <html lang="en" className={outfit.variable} suppressHydrationWarning>
+        <body className="bg-background text-foreground font-sans antialiased">
+          <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+            {children}
+          </ThemeProvider>
+        </body>
+      </html>
+    </ClerkProvider>
   );
 }
