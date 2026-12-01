@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
+    "test:bench": "VITEST_BENCH=1 vitest run",
     "e2e": "playwright test --project mock",
     "e2e:live": "playwright test --project live",
     "tokens": "tsx scripts/build-tokens.ts",

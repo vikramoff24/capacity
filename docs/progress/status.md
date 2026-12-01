@@ -34,6 +34,7 @@ _Last updated: 2026-12-01 IST by Claude Code (Tasks 1–6 done; Task 7 next)_
 When PR #1 is squash-merged, rebase each branch in turn onto `main` and retarget its PR.
 
 ### Notes later tasks need
+- **Benchmarks** (`*.bench.test.ts`) run only via `pnpm test:bench` (pre-push and CI), never under coverage. Coverage slowed the load grid to 53 ms in CI and failed PR #7 once.
 - **Commands:** `pnpm test` = `vitest run`; coverage `pnpm run test --coverage`. `SKIP_ENV_VALIDATION=1` skips env checks (vitest and CI set it).
 - **CI:** e2e switches on when `src/mocks/mode.ts` exists (Task 11); Lighthouse when `src/app/(app)/work/page.tsx` exists.
 - **Clerk v7:** themes from `@clerk/ui/themes`, option `theme`.
