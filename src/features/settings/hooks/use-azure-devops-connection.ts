@@ -2,7 +2,9 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import { useTeamId } from '@/hooks/use-team-id';
 import { unwrapAction } from '@/lib/action-result';
+import { queryKeys } from '@/lib/query-keys';
 
 import {
   disconnectAzureDevOps,
@@ -10,7 +12,6 @@ import {
   saveAzureDevOpsConnection,
   testAzureDevOpsConnection,
 } from '../actions/azure-devops-actions';
-import { SETTINGS_QUERY_KEY } from '../constants/azure-devops';
 import type {
   DisconnectInput,
   ReplaceTokenInput,
@@ -24,7 +25,8 @@ import type {
  */
 export function useAzureDevOpsConnection() {
   const queryClient = useQueryClient();
-  const invalidateSettings = () => queryClient.invalidateQueries({ queryKey: SETTINGS_QUERY_KEY });
+  const teamId = useTeamId();
+  const invalidateSettings = () => queryClient.invalidateQueries({ queryKey: queryKeys.settings(teamId) });
 
   const test = useMutation({
     mutationFn: async (input: TestConnectionInput) => unwrapAction(await testAzureDevOpsConnection(input)),

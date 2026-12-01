@@ -12,7 +12,7 @@
  */
 import { z } from 'zod';
 
-import { LEAVE_STATUSES, STATE_CATEGORIES, WORK_ITEM_SOURCES } from '@/db/schema';
+import { LEAVE_STATUSES, STATE_CATEGORIES, WORK_ITEM_SOURCES } from '@/lib/domain';
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const isoDate = z.string().regex(ISO_DATE);

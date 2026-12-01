@@ -23,7 +23,8 @@
     "test:watch": "vitest",
     "size": "size-limit",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "db:seed": "SKIP_ENV_VALIDATION=1 tsx scripts/db-seed.ts"
   },
   "dependencies": {
     "@clerk/nextjs": "7.10.11",

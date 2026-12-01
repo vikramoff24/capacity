@@ -1,0 +1,213 @@
+import { sql } from 'drizzle-orm';
+import {
+  boolean,
+  check,
+  date,
+  index,
+  integer,
+  jsonb,
+  pgEnum,
+  pgTable,
+  text,
+  unique,
+  uuid,
+} from 'drizzle-orm/pg-core';
+
+import {
+  DEFAULT_HOURS_PER_DAY,
+  DEFAULT_TIMEZONE,
+  FULL_CAPACITY_PCT,
+  LEAVE_STATUSES,
+  STATE_CATEGORIES,
+  WORK_ITEM_SOURCES,
+} from '@/lib/domain';
+
+import { dayUnits, emptyTextArray, orgOwned } from './schema-base';
+
+/** The planning tables: teams, people, work items, allocations, leave, snapshots and settings. */
+
+export const workItemSource = pgEnum('work_item_source', WORK_ITEM_SOURCES);
+export const stateCategory = pgEnum('state_category', STATE_CATEGORIES);
+export const leaveStatus = pgEnum('leave_status', LEAVE_STATUSES);
+
+export const holidayCalendars = pgTable(
+  'holiday_calendars',
+  { ...orgOwned(), name: text().notNull() },
+  (t) => [index().on(t.organisationId)],
+);
+
+export const holidays = pgTable(
+  'holidays',
+  {
+    ...orgOwned(),
+    calendarId: uuid()
+      .notNull()
+      .references(() => holidayCalendars.id, { onDelete: 'cascade' }),
+    date: date({ mode: 'string' }).notNull(),
+    name: text().notNull(),
+    isHalfDay: boolean().notNull().default(false),
+  },
+  (t) => [
+    unique('holidays_calendar_id_date_unique').on(t.calendarId, t.date),
+    index().on(t.organisationId, t.calendarId, t.date),
+  ],
+);
+
+export const teams = pgTable(
+  'teams',
+  {
+    ...orgOwned(),
+    name: text().notNull(),
+    timezone: text().notNull().default(DEFAULT_TIMEZONE),
+    workingWeekdays: integer()
+      .array()
+      .notNull()
+      .default(sql`'{1,2,3,4,5}'::integer[]`),
+    hoursPerDay: dayUnits().notNull().default(DEFAULT_HOURS_PER_DAY),
+    holidayCalendarId: uuid().references(() => holidayCalendars.id, { onDelete: 'set null' }),
+    skills: emptyTextArray(),
+  },
+  (t) => [
+    index().on(t.organisationId),
+    index().on(t.holidayCalendarId),
+    check('teams_hours_per_day_positive', sql`${t.hoursPerDay} > 0`),
+    check('teams_working_weekdays_range', sql`${t.workingWeekdays} <@ '{0,1,2,3,4,5,6}'::integer[]`),
+  ],
+);
+
+export const people = pgTable(
+  'people',
+  {
+    ...orgOwned(),
+    teamId: uuid()
+      .notNull()
+      .references(() => teams.id, { onDelete: 'restrict' }),
+    name: text().notNull(),
+    email: text(),
+    role: text(),
+    skills: emptyTextArray(),
+    capacityPct: integer().notNull().default(FULL_CAPACITY_PCT),
+    isActive: boolean().notNull().default(true),
+    adoIdentity: text(),
+  },
+  (t) => [
+    index().on(t.organisationId, t.teamId),
+    index().on(t.teamId),
+    check('people_capacity_pct_range', sql`${t.capacityPct} between 0 and 100`),
+  ],
+);
+
+export const workItems = pgTable(
+  'work_items',
+  {
+    ...orgOwned(),
+    teamId: uuid()
+      .notNull()
+      .references(() => teams.id, { onDelete: 'restrict' }),
+    source: workItemSource().notNull().default('manual'),
+    externalId: text(),
+    url: text(),
+    title: text().notNull(),
+    type: text().notNull(),
+    rawState: text().notNull(),
+    stateCategory: stateCategory().notNull(),
+    startDate: date({ mode: 'string' }),
+    endDate: date({ mode: 'string' }),
+    remainingDays: dayUnits(),
+    estimateDays: dayUnits(),
+    parentTitle: text(),
+    parentUrl: text(),
+    notes: text(),
+    isMissingFromLastImport: boolean().notNull().default(false),
+  },
+  (t) => [
+    unique('work_items_organisation_id_source_external_id_unique').on(
+      t.organisationId,
+      t.source,
+      t.externalId,
+    ),
+    index().on(t.organisationId, t.teamId, t.endDate),
+    index().on(t.teamId),
+    check('work_items_dates_ordered', sql`${t.endDate} >= ${t.startDate}`),
+    check('work_items_remaining_days_non_negative', sql`${t.remainingDays} >= 0`),
+    check('work_items_estimate_days_non_negative', sql`${t.estimateDays} >= 0`),
+  ],
+);
+
+export const allocations = pgTable(
+  'allocations',
+  {
+    ...orgOwned(),
+    workItemId: uuid()
+      .notNull()
+      .references(() => workItems.id, { onDelete: 'cascade' }),
+    personId: uuid()
+      .notNull()
+      .references(() => people.id, { onDelete: 'cascade' }),
+    pinnedPct: dayUnits(),
+    startDate: date({ mode: 'string' }),
+    endDate: date({ mode: 'string' }),
+  },
+  (t) => [
+    unique('allocations_work_item_id_person_id_unique').on(t.workItemId, t.personId),
+    index().on(t.organisationId, t.personId),
+    index().on(t.personId),
+    check('allocations_dates_ordered', sql`${t.endDate} >= ${t.startDate}`),
+    check('allocations_pinned_pct_non_negative', sql`${t.pinnedPct} >= 0`),
+  ],
+);
+
+export const leaves = pgTable(
+  'leaves',
+  {
+    ...orgOwned(),
+    personId: uuid()
+      .notNull()
+      .references(() => people.id, { onDelete: 'restrict' }),
+    fromDate: date({ mode: 'string' }).notNull(),
+    toDate: date({ mode: 'string' }).notNull(),
+    isHalfFirstDay: boolean().notNull().default(false),
+    isHalfLastDay: boolean().notNull().default(false),
+    type: text().notNull(),
+    status: leaveStatus().notNull(),
+    note: text(),
+  },
+  (t) => [
+    index().on(t.organisationId, t.personId, t.fromDate),
+    index().on(t.personId),
+    check('leaves_dates_ordered', sql`${t.toDate} >= ${t.fromDate}`),
+  ],
+);
+
+export const stateMappings = pgTable(
+  'state_mappings',
+  { ...orgOwned(), rawState: text().notNull(), category: stateCategory().notNull() },
+  (t) => [unique('state_mappings_organisation_id_raw_state_unique').on(t.organisationId, t.rawState)],
+);
+
+export const dailySnapshots = pgTable(
+  'daily_snapshots',
+  {
+    ...orgOwned(),
+    personId: uuid()
+      .notNull()
+      .references(() => people.id, { onDelete: 'restrict' }),
+    date: date({ mode: 'string' }).notNull(),
+    available: dayUnits().notNull(),
+    load: dayUnits().notNull(),
+    leave: dayUnits().notNull(),
+    isOverloaded: boolean().notNull(),
+    /** Per-item breakdown; its shape is defined (and parsed with zod) by the snapshot job. */
+    items: jsonb().$type<unknown>().notNull().default([]),
+  },
+  (t) => [
+    unique('daily_snapshots_person_id_date_unique').on(t.personId, t.date),
+    index().on(t.organisationId, t.personId, t.date),
+  ],
+);
+
+export const userSettings = pgTable(
+  'user_settings',
+  { ...orgOwned(), clerkUserId: text().notNull(), isReducedMotion: boolean().notNull().default(false) },
+  (t) => [unique('user_settings_organisation_id_clerk_user_id_unique').on(t.organisationId, t.clerkUserId)],
+);

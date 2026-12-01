@@ -3,7 +3,7 @@
  * case-insensitive. Unrecognised values return null; the caller applies the conservative default
  * (`in_progress`, which counts toward load; `pending` leave, which is shown as tentative) and reports it.
  */
-import type { LeaveStatus, StateCategory } from '@/db/schema';
+import type { LeaveStatus, StateCategory } from '@/lib/domain';
 
 import { matchKey } from './normalise';
 

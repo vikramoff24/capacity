@@ -1,16 +1,22 @@
+import type { ActionResult, ErrorCode } from './errors';
+
 /**
- * What every server action returns (engineering standards § 1): the data, or a stable `code` and a `message`
- * that is safe to show. Actions never throw to the client.
+ * Helpers around the server-action result. The types (`ActionResult`, `ErrorCode`) are defined once, in
+ * `./errors`; this module only builds and unwraps results.
  */
-export type ActionResult<T> = { ok: true; data: T } | { ok: false; code: string; message: string };
+export type { ActionResult, ErrorCode } from './errors';
 export type ActionFailure = Extract<ActionResult<never>, { ok: false }>;
 
 export const actionOk = <T>(data: T): ActionResult<T> => ({ ok: true, data });
-export const actionFailure = (code: string, message: string): ActionFailure => ({ ok: false, code, message });
+export const actionFailure = (code: ErrorCode, message: string): ActionFailure => ({
+  ok: false,
+  code,
+  message,
+});
 
 /** A failed action surfaced to react-query, so `useMutation` reaches its error state with the code and message. */
 export class ActionError extends Error {
-  readonly code: string;
+  readonly code: ErrorCode;
 
   constructor(failure: ActionFailure) {
     super(failure.message);

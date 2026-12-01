@@ -19,6 +19,3 @@ export const SETTINGS_MESSAGES = {
   TOKEN_EXPIRED: 'That expiry date has already passed. Create a new token.',
   UNEXPECTED: 'Something went wrong. Try again.',
 } as const;
-
-/** Invalidated after a connection change; replace with `queryKeys.settings` once `src/lib/query-keys.ts` exists. */
-export const SETTINGS_QUERY_KEY = ['settings'] as const;

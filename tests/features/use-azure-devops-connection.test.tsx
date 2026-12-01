@@ -62,6 +62,6 @@ describe('useAzureDevOpsConnection', () => {
     await waitFor(() => expect(result.current.disconnect.isSuccess).toBe(true));
     expect(result.current.save.data).toEqual({ tokenLast4: 'Q7xZ' });
     expect(invalidate).toHaveBeenCalledTimes(3);
-    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['settings'] });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['settings', 'current'] });
   });
 });

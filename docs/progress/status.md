@@ -7,7 +7,7 @@ _Last updated: 2026-12-01 IST by Claude Code (Tasks 1–7 done; Task 8 next)_
 ## Where we are
 - **Stage:** 1a (single user; read-only Azure DevOps sync with the lead's PAT + 5-minute polling; runs fully in mock mode).
 - **Phase:** build. Subagent-driven (decisions.md). Each task is on its own branch, **stacked** on the previous one, with a PR targeting the previous branch.
-- **Current tasks (parallel):** Task 10 (worktree, `task-10-data-layer`), Task 12 core (worktree, `task-12-ado-connection`), Task 15a shared UI (worktree, `task-15a-shared-components`). In PRs: #10 (Task 14), Task 9.
+- **Current tasks:** Tasks 1–10, 12, 14 and 15a are in `main`. **Next, in parallel:** Task 11 (mock mode) and Task 13 (ADO sync); then the screens 15 → 16 ∥ 17; then 18.
 - **Current tasks (parallel, 2026-12-01):** Task 9 (main checkout, `task-09-ado-csv-import`); Task 10 (worktree, `task-10-data-layer`, from `task-14-nightly-snapshots`); Task 12 core (worktree, `task-12-ado-connection`, from `main`; mock-mode wiring left for Task 11); Task 15a shared UI (worktree, `task-15a-shared-components`). Task 14 is in PR #10.
 
 ## Done
@@ -45,6 +45,17 @@ _Last updated: 2026-12-01 IST by Claude Code (Tasks 1–7 done; Task 8 next)_
 **Process from now on:** stacked PRs merge into their base branch, not `main` (the lead merged #2–#6 that way on 2026-12-01). Every task PR targets `main` from now on. Task 7: wait for PR #7 to merge, then open its PR against `main`.
 
 ### Notes later tasks need
+- **Data layer (Task 10):**
+  - `loadEngineInput({ db, orgId, teamId, today })` and `loadTeamData` read a team in 6 queries.
+  - View builders take `TeamData` (`teamDataFromInput(nov2026, team)` builds one).
+  - 7 GET routes `/api/v1/*` (optional `?team=`; hooks get the team from `<TeamProvider>`, default `current`), 14 actions, `queryKeys`, one hook per view and per action.
+  - `pnpm db:seed` writes Vidal International / Frontend / Vikram. The fixture lives in `src/db/nov-2026.ts`; the test path re-exports it. The snapshot cron uses `loadEngineInput`.
+  - **Results:** `src/lib/errors.ts` is the single source of `ActionResult` and `ErrorCode`, including `OWNED_BY_AZURE_DEVOPS` (409). `src/lib/action-result.ts` keeps the helpers.
+  - **Schema** is split into `schema-base.ts`, `schema-core.ts` and `schema-integrations.ts`; `schema.ts` only re-exports.
+  - **For Task 11:** MSW handlers = `teamDataFromInput` + `build*View`; mock auth uses `SEED` from `src/db/seed.ts`.
+  - **For 15–17:** prefetch with `src/server/view-loaders.ts`.
+  - Import previews are held in one server's memory for 30 min; they need a table before running on more than one server (`TODO(CAP-17)`).
+  - Signed-out API calls get `requireOrg`'s redirect, not a 401.
 - **ADO connection (Task 12):** tables `integration_connections` and `sync_runs` (`drizzle/0001_azure-devops-connection.sql`). `src/integrations/crypto.ts` uses AES-256-GCM, and lint stops imports from outside `src/integrations/**` and the settings actions. The client has a timeout, 3 retries with backoff and `Retry-After`, typed `AdoError`, and zod checks. `connectionStatus` and 4 settings actions. MSW: `createAzureDevOpsHandlers(store, scenario)` and `createAzureDevOpsStore()` in `src/mocks/azure-devops/`. **Left for Task 11:** run the handlers through `src/mocks/node.ts`, seed a mock connection, and add `POST /api/dev/azure-devops/tasks/:id`. **For Task 13:** use `ADO_TASK_FIELDS`, `findConnection` and `toConnectionView`; the store has 11 Tasks (100803 and 97407 are not Tasks). `src/lib/action-result.ts` may overlap with Task 10's version. Implementer's choice for the lead: only `dev.azure.com` and `*.visualstudio.com` URLs are accepted (no on-premises servers). `msw` is 2.15.0.
 - **Shared UI (Task 15a):** `NavPills` (top at ≥ 820px, bottom below; More → `/settings`), `CountUp {value, suffix?, decimals?}`, `Bars {items: {id,label,name?,value 0..1,highlight?,tip}[]}`, `Ring {value 0..1,label}`, `Confetti {trigger}`, `QueryState {query, empty, children(data), isEmpty?, skeleton?, errorMessage?}`, `useMediaQuery`, `useReducedMotion(setting?)` + `ReducedMotionProvider`. Motion durations were added to `design/tokens.json` (design sync, Task 18, must carry them to the canvas). The token build writes `--breakpoint-app`. The `(app)` layout must pad the bottom on phones for the fixed bottom nav. Component tests run in jsdom via `tests/components/dom-setup.ts`.
 - **Git hooks in worktrees:** tests drop `GIT_*` variables (`tests/setup/strip-git-env.ts`, also in PRs #10 and #11).
