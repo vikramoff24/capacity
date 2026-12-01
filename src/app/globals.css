@@ -39,6 +39,28 @@
   --text-kpi: var(--token-font-kpi-size);
   --animate-caret: caret 1s steps(1) infinite;
 
+  --animate-card-in: card-in var(--token-motion-duration-slow) var(--token-motion-ease-out) var(--delay, 0ms)
+    both;
+  --animate-pop-in: pop-in var(--token-motion-duration-pop) var(--token-motion-ease-pop) var(--delay, 0ms)
+    both;
+
+  /* Motion spec #1: cards fade up 14px from a blur. */
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+      filter: blur(8px);
+    }
+  }
+
+  /* Motion spec #5 and #6: checks and chips pop in. */
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+  }
+
   @keyframes caret {
     50% {
       opacity: 0;

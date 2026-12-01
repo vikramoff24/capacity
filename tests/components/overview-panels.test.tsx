@@ -98,7 +98,7 @@ describe('TeamLoadCard', () => {
     const card = await screen.findByRole('region', { name: 'Team load' });
     expect(card).toHaveTextContent('61%');
     expect(card).toHaveTextContent('November');
-    expect(within(card).getByRole('button', { name: 'Aditiya, 55%' })).toBeInTheDocument();
+    expect(await within(card).findByRole('button', { name: 'Aditiya, 55%' })).toBeInTheDocument();
     expect(within(card).getAllByRole('button')).toHaveLength(6);
     expect(within(card).getByRole('link', { name: 'Open timeline' })).toHaveAttribute('href', '/timeline');
   });
@@ -114,7 +114,7 @@ describe('CapacityWeekCard', () => {
     renderOverview(<CapacityWeekCard />);
     const card = await screen.findByRole('region', { name: 'Capacity this week' });
     expect(card).toHaveTextContent('9–15 Nov');
-    expect(within(card).getByRole('img')).toHaveAccessibleName(
+    expect(await within(card).findByRole('img')).toHaveAccessibleName(
       '16 of 17 available days assigned this week (Tight)',
     );
     expect(card).toHaveTextContent('Tight · 16 / 17 days');

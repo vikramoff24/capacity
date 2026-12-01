@@ -3,18 +3,12 @@
 import { type ReactNode, useId } from 'react';
 
 import { cva } from 'class-variance-authority';
-import { motion } from 'motion/react';
 
 import { Skeleton } from '@/components/ui/skeleton';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { cn } from '@/lib/cn';
-import { DURATION_SLOW, EASE_OUT_POINTS, toSeconds } from '@/lib/motion';
 
 import { CARD_STAGGER_MS } from '../constants/overview-copy';
-
-/** Cards fade up 14px from a blur (motion spec #1). */
-const ENTRY_OFFSET_PX = 14;
-const ENTRY_BLUR = 'blur(8px)';
 
 const cardVariants = cva(
   'relative flex flex-col gap-3 rounded-card-mobile p-card shadow-card app:rounded-card',
@@ -47,16 +41,10 @@ export function PanelCard({ title, aside, index = 0, tone, className, children }
   const headingId = useId();
 
   return (
-    <motion.section
+    <section
       aria-labelledby={headingId}
-      className={cn(cardVariants({ tone }), className)}
-      initial={reduced ? false : { opacity: 0, y: ENTRY_OFFSET_PX, filter: ENTRY_BLUR }}
-      animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-      transition={{
-        duration: toSeconds(DURATION_SLOW),
-        ease: EASE_OUT_POINTS,
-        delay: toSeconds(index * CARD_STAGGER_MS),
-      }}
+      className={cn(cardVariants({ tone }), !reduced && 'animate-card-in', className)}
+      style={{ '--delay': `${index * CARD_STAGGER_MS}ms` }}
     >
       <div className="flex items-baseline justify-between gap-3">
         <h2 id={headingId} className="text-base font-medium">
@@ -69,7 +57,7 @@ export function PanelCard({ title, aside, index = 0, tone, className, children }
         )}
       </div>
       {children}
-    </motion.section>
+    </section>
   );
 }
 

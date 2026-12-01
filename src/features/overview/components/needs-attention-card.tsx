@@ -4,14 +4,12 @@ import { useState } from 'react';
 
 import { cva } from 'class-variance-authority';
 import { CheckIcon } from 'lucide-react';
-import { motion } from 'motion/react';
 import Link from 'next/link';
 
-import { Confetti } from '@/components/confetti';
+import { LazyConfetti } from '@/components/lazy-charts';
 import { QueryState } from '@/components/query-state';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { cn } from '@/lib/cn';
-import { DURATION_POP, EASE_POP_POINTS, toSeconds } from '@/lib/motion';
 
 import { MOBILE_ATTENTION_LIMIT, OVERVIEW_COPY, OVERVIEW_LINKS } from '../constants/overview-copy';
 import { useOverview } from '../hooks/use-overview';
@@ -85,17 +83,17 @@ function Row({ row, resolved, burst, onToggle, phoneHidden }: RowProps) {
       >
         <span className="grid size-6 place-items-center rounded-full border border-hero-muted">
           {resolved && (
-            <motion.span
-              className="grid size-6 place-items-center rounded-full bg-brand text-brand-foreground"
-              initial={reduced ? false : { scale: 0.4, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: toSeconds(DURATION_POP), ease: EASE_POP_POINTS }}
+            <span
+              className={cn(
+                'grid size-6 place-items-center rounded-full bg-brand text-brand-foreground',
+                !reduced && 'animate-pop-in',
+              )}
             >
               <CheckIcon className="size-3.5" aria-hidden />
-            </motion.span>
+            </span>
           )}
         </span>
-        <Confetti trigger={burst && resolved ? row.id : null} />
+        <LazyConfetti trigger={burst && resolved ? row.id : null} />
       </button>
     </li>
   );

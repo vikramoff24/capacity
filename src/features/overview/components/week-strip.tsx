@@ -1,12 +1,11 @@
 'use client';
 
 import { cva } from 'class-variance-authority';
-import { motion } from 'motion/react';
 
 import { QueryState } from '@/components/query-state';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
+import { cn } from '@/lib/cn';
 import { formatDayRange } from '@/lib/format';
-import { DURATION_POP, EASE_POP_POINTS, toSeconds } from '@/lib/motion';
 
 import { OVERVIEW_COPY, WEEK_CHIP_STAGGER_MS } from '../constants/overview-copy';
 import { useOverview } from '../hooks/use-overview';
@@ -15,7 +14,6 @@ import { weekColumns, type WeekEvent, weekEvents } from '../utils/overview-displ
 import { PanelCard, PanelSkeleton } from './panel-card';
 
 const COPY = OVERVIEW_COPY.week;
-const POP_FROM_SCALE = 0.4;
 /** The chips start popping in after the cards have entered (canvas: first chip at 0.5 s). */
 const CHIPS_START_MS = 500;
 
@@ -52,20 +50,17 @@ const detailVariants = cva('truncate text-xs', {
 function Chip({ event, order }: { event: WeekEvent; order: number }) {
   const reduced = useReducedMotion();
   return (
-    <motion.li
-      className={chipVariants({ tone: event.tone })}
-      style={{ '--start': event.start, '--span': event.span }}
-      initial={reduced ? false : { scale: POP_FROM_SCALE, opacity: 0 }}
-      animate={{ scale: 1, opacity: 1 }}
-      transition={{
-        duration: toSeconds(DURATION_POP),
-        ease: EASE_POP_POINTS,
-        delay: toSeconds(CHIPS_START_MS + order * WEEK_CHIP_STAGGER_MS),
+    <li
+      className={cn(chipVariants({ tone: event.tone }), !reduced && 'animate-pop-in')}
+      style={{
+        '--start': event.start,
+        '--span': event.span,
+        '--delay': `${CHIPS_START_MS + order * WEEK_CHIP_STAGGER_MS}ms`,
       }}
     >
       <span className="block truncate">{event.title}</span>
       <span className={detailVariants({ tone: event.tone })}>{event.detail}</span>
-    </motion.li>
+    </li>
   );
 }
 

@@ -3,8 +3,8 @@
 import { ArrowUpRightIcon } from 'lucide-react';
 import Link from 'next/link';
 
-import { Bars } from '@/components/bars';
 import { CountUp } from '@/components/count-up';
+import { LazyBars } from '@/components/lazy-charts';
 import { QueryState } from '@/components/query-state';
 import { formatMonthName, PERCENT } from '@/lib/format';
 
@@ -58,7 +58,7 @@ export function TeamLoadCard({ index, className }: { index?: number; className?:
               {formatMonthName(view.teamLoad.month)}
             </span>
           </div>
-          <Bars items={loadBars(view)} />
+          <LazyBars items={loadBars(view)} />
         </PanelCard>
       )}
     </QueryState>

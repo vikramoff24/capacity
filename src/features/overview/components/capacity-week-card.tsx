@@ -1,7 +1,7 @@
 'use client';
 
+import { LazyRing } from '@/components/lazy-charts';
 import { QueryState } from '@/components/query-state';
-import { Ring } from '@/components/ring';
 import { DEFAULT_LOCALE, formatDayRange } from '@/lib/format';
 
 import { OVERVIEW_COPY } from '../constants/overview-copy';
@@ -42,7 +42,7 @@ export function CapacityWeekCard({ index, className }: { index?: number; classNa
             index={index}
             className={className}
           >
-            <Ring
+            <LazyRing
               value={week.utilisation}
               label={label}
               aria-label={`${COPY.aria(days(week.load), days(week.available))} (${status})`}

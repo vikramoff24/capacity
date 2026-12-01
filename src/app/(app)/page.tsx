@@ -6,8 +6,8 @@ import { OverviewScreen } from '@/features/overview';
 import { getServerQueryClient } from '@/lib/query-client';
 import { CURRENT_TEAM, queryKeys } from '@/lib/query-keys';
 import { requireOrg } from '@/server/auth';
+import { loadOverviewView } from '@/server/overview-loader';
 import { currentUserFirstName } from '@/server/user-name';
-import { loadOverviewView } from '@/server/view-loaders';
 
 export const metadata: Metadata = { title: 'Overview · Capacity Planner' };
 
