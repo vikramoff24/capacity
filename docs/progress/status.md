@@ -25,6 +25,7 @@ _Last updated: 2026-12-01 IST by Claude Code (first Claude Code session)_
 - Task 1 Step 1b done: `scripts/build-tokens.ts` (pnpm tokens / tokens:check) generates `src/styles/tokens.generated.css` (colours unprefixed as shadcn names, other tokens as `--token-*`) and `src/lib/tokens.generated.ts`; `globals.css` maps shadcn vars onto them. Generated files are in `.prettierignore` so formatting never makes tokens:check fail. Next: Step 2 Clerk.
 - Task 1 Step 2 done (code part): Clerk v7 (`@clerk/nextjs` 7.10.11). Deviation: Clerk Core 3 moved themes to `@clerk/ui/themes` and renamed `baseTheme` → `theme`, so `@clerk/ui` is used instead of `@clerk/themes`. `ClerkProvider` (server, root layout) gets the light appearance; the dark base theme is applied per Clerk component through `useClerkAppearance()` (needs the client-resolved theme). Dashboard settings are listed under Open questions. Next: Step 3 auth unit test.
 - Task 1 Step 3 done: `tests/server/auth.test.ts` written (mocks `@clerk/nextjs/server`, `next/navigation`, `@/db/organisations`). Next: Step 4 run it (expect FAIL).
+- Task 1 Step 4 done: auth test fails (no `src/server/auth.ts` yet). Next: Step 5 implement requireOrg, toOrgName, onboarding page, ensureOrganisation stub.
 
 ## Next actions
 1. Finish Task 1 (review the subagent's work against the plan and standards).
