@@ -56,8 +56,7 @@ export function Bars({ items, className }: BarsProps) {
   const reduced = useReducedMotion();
   const [activeId, setActiveId] = useState<string | null>(null);
 
-  const isOpen = (item: BarItem) =>
-    activeId === item.id || (activeId === null && item.highlight === true);
+  const isOpen = (item: BarItem) => activeId === item.id || (activeId === null && item.highlight === true);
   const handleOpenChange = (id: string) => (open: boolean) =>
     setActiveId((current) => (open ? id : current === id ? null : current));
 
@@ -86,7 +85,10 @@ export function Bars({ items, className }: BarsProps) {
             <TooltipContent
               side="top"
               sideOffset={4}
-              className="rounded-pill bg-brand px-2 py-0.5 text-xs font-semibold text-brand-foreground [&_svg]:hidden"
+              className={cn(
+                'rounded-pill bg-brand px-2 py-0.5 text-xs font-semibold text-brand-foreground [&_svg]:hidden',
+                reduced ? 'animate-none' : 'duration-(--token-motion-duration-pop) ease-pop',
+              )}
             >
               {item.tip}
             </TooltipContent>
