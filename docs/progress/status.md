@@ -19,6 +19,7 @@ _Last updated: 2026-12-01 IST by Claude Code (Task 1 implemented by a subagent; 
 - Session memory: `CLAUDE.md`, `docs/progress/`, and Claude Code hooks (`SessionStart` prints this file, the last session and decisions; `Stop` blocks ending a session until this file is updated), plus checkpoints after every plan step and an automatic snapshot (`auto-snapshot.md`) rewritten after every edit, before compaction and at session end, so a usage-limit cut-off loses at most the current step.
 
 ## In progress
+- **Task 2 delegated to a subagent** (2026-12-01). If the session dies: `git log task-01-scaffold..task-02-db-schema`, then continue from the first unchecked Task 2 step. Once PR #1 is merged, rebase onto `main` before opening the Task 2 PR.
 - **Task 1 complete and reviewed** (2026-12-01: typecheck, lint, 34/34 tests and tokens check pass; auth/middleware match the plan). PR open from `task-01-scaffold`. Next action: lead squash-merges once CI is green, then Task 2 on `task-02-db-schema` (subagent-driven).
 - **Live e2e pending Clerk keys:** `tests/e2e/live/sign-in.spec.ts` is written but has never run. Once `.env.local` has the keys and test user: `pnpm e2e:live` (= `playwright test --project live`).
 - **Stub for Task 2:** `src/db/organisations.ts` `ensureOrganisation()` throws "not implemented until Task 2"; `requireOrg()` calls it, so nothing calls `requireOrg()` yet (`/` doesn't). Task 2 replaces the stub (tip: look the org up before asking Clerk for its name).
