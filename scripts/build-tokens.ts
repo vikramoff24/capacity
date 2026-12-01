@@ -65,11 +65,18 @@ function scalarLines(tokens: Tokens): string[] {
 const block = (selector: string, lines: string[]): string =>
   `${selector} {\n${lines.map((line) => INDENT + line).join('\n')}\n}\n`;
 
+/** Tailwind needs breakpoints as literal values in `@theme` (media queries can't read var()). */
+function themeBlock(tokens: Tokens): string[] {
+  const lines = sortedEntries(tokens.breakpoint).map(([key, value]) => `--breakpoint-${key}: ${value};`);
+  return lines.length > 0 ? [block('@theme', lines)] : [];
+}
+
 function buildCss(tokens: Tokens): string {
   return [
     `/* ${HEADER} */\n`,
     block(':root', [...themedLines(tokens, 'light'), ...scalarLines(tokens)]),
     block('.dark', themedLines(tokens, 'dark')),
+    ...themeBlock(tokens),
   ].join('\n');
 }
 
