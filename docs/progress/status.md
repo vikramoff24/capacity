@@ -19,7 +19,7 @@ _Last updated: 2026-12-01 IST by Claude Code (Task 1 implemented by a subagent; 
 - Session memory: `CLAUDE.md`, `docs/progress/`, and Claude Code hooks (`SessionStart` prints this file, the last session and decisions; `Stop` blocks ending a session until this file is updated), plus checkpoints after every plan step and an automatic snapshot (`auto-snapshot.md`) rewritten after every edit, before compaction and at session end, so a usage-limit cut-off loses at most the current step.
 
 ## In progress
-- **Task 1 complete, awaiting review.** Next action: review `git log main..task-01-scaffold` against the plan and standards, then merge (squash) and start Task 2 on `task-02-db-schema`.
+- **Task 1 complete and reviewed** (2026-12-01: typecheck, lint, 34/34 tests and tokens check pass; auth/middleware match the plan). PR open from `task-01-scaffold`. Next action: lead squash-merges once CI is green, then Task 2 on `task-02-db-schema` (subagent-driven).
 - **Live e2e pending Clerk keys:** `tests/e2e/live/sign-in.spec.ts` is written but has never run. Once `.env.local` has the keys and test user: `pnpm e2e:live` (= `playwright test --project live`).
 - **Stub for Task 2:** `src/db/organisations.ts` `ensureOrganisation()` throws "not implemented until Task 2"; `requireOrg()` calls it, so nothing calls `requireOrg()` yet (`/` doesn't). Task 2 replaces the stub (tip: look the org up before asking Clerk for its name).
 - **Deviations from the plan (Task 1):**
@@ -35,7 +35,7 @@ _Last updated: 2026-12-01 IST by Claude Code (Task 1 implemented by a subagent; 
 - Step-by-step checkpoint notes for Task 1 are in the `wip:` commit messages and history of this file.
 
 ## Next actions
-1. Review Task 1 (`git log main..task-01-scaffold`), push the branch, open the PR, merge when CI is green.
+1. Lead: squash-merge the Task 1 PR when CI is green; set branch protection on `main` as `docs/contributing.md` describes.
 2. Lead: create a Clerk dev instance (Organizations on, sign-up Restricted, Email + Microsoft) and a test user; put the keys in `.env.local`.
 3. Task 2 on `task-02-db-schema`.
 
