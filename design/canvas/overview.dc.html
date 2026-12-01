@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Overview — Capacity Planner</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t{--bg:#F3F0E6;--card:#FBFAF5;--ink:#1B1A17;--mute:#66625A;--line:#E6E0D2;--hero:#1D1C19;--heroInk:#F4F1E8;--heroMute:#A8A396;--acc:#F2B824;--pill:#ECE7DA;--glow:rgba(246,200,70,.55);--sh:0 1px 2px rgba(40,30,10,.04),0 12px 32px rgba(60,45,10,.07)}
+.t.dark{--bg:#121110;--card:#1C1A17;--ink:#F3EFE4;--mute:#A6A194;--line:#2E2B26;--hero:#F4F1E8;--heroInk:#1B1A17;--heroMute:#5E5A51;--pill:#28251F;--glow:rgba(242,184,36,.16);--sh:0 1px 2px rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.35)}
+.t,.t *{transition:background-color .5s ease,color .5s ease,border-color .5s ease}
+@keyframes up{from{opacity:0;transform:translateY(14px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+.in{animation:up .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .35s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes conf{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+.cf{position:absolute;width:6px;height:6px;border-radius:50%;background:#F2B824;animation:conf .7s ease-out forwards}
+@keyframes tk{0%,100%{opacity:.35}50%{opacity:1;stroke-width:3}}
+.wv{animation:tk 1.4s ease-in-out infinite}
+@keyframes caret{50%{opacity:0}}
+.caret{display:inline-block;width:2px;height:.9em;background:var(--ink);margin-left:2px;vertical-align:-2px;animation:caret 1s steps(1) infinite}
+.navp{transition:all .35s cubic-bezier(.3,1.3,.5,1)}
+.bar{transition:height .9s cubic-bezier(.2,.8,.2,1),background-color .25s}
+.acc{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}.acc.open{grid-template-rows:1fr}
+@media(max-width:820px){.bento{grid-template-columns:1fr!important}.s2,.r2{grid-column:auto!important;grid-row:auto!important}.topnav{position:fixed;left:12px;right:12px;bottom:12px;z-index:5;justify-content:space-between;overflow-x:auto}.kpis{flex-wrap:wrap}.big{font-size:40px!important}}
+</style>
+</helmet>
+<div class="t {{themeCls}}" style="min-height: 100vh; background: radial-gradient(900px 600px at 100% 100%, var(--glow), transparent 70%), var(--bg); color: var(--ink); font-family: Outfit, Inter, system-ui, sans-serif; box-sizing: border-box; padding: 20px 20px 96px">
+<div style="max-width: 1360px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px">
+
+<header style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+<div style="display: flex; align-items: center; gap: 8px; background: var(--card); border-radius: 999px; padding: 8px 14px 8px 10px; box-shadow: var(--sh); font-weight: 500; font-size: 14px">
+<span style="width: 14px; height: 14px; border-radius: 50%; background: linear-gradient(90deg, var(--ink) 50%, var(--acc) 50%)"></span>Capacity</div>
+<nav class="topnav" aria-label="Main" style="display: flex; gap: 4px; background: var(--card); border-radius: 999px; padding: 4px; box-shadow: var(--sh)">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="6">
+<a href="{{n.href}}" class="navp" style="{{n.style}}">{{n.label}}</a>
+</sc-for>
+</nav>
+<div style="display: flex; align-items: center; gap: 8px; position: relative">
+<a href="settings.dc.html" style="display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 999px; background: var(--card); color: var(--ink); box-shadow: var(--sh); font: 500 13px Outfit, sans-serif; text-decoration: none">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"></path></svg>Settings</a>
+<button type="button" onClick="{{toggleTheme}}" aria-label="Switch light or dark mode" style="width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--card); color: var(--ink); box-shadow: var(--sh); cursor: pointer; display: grid; place-items: center">
+<sc-if value="{{dark}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2"></path></svg></sc-if>
+<sc-if value="{{light}}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"></path></svg></sc-if>
+</button>
+<button type="button" onClick="{{toggleBell}}" aria-label="Notifications" style="position: relative; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--card); color: var(--ink); box-shadow: var(--sh); cursor: pointer; display: grid; place-items: center">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"></path></svg>
+<span style="position: absolute; top: 4px; right: 4px; width: 14px; height: 14px; border-radius: 50%; background: var(--acc); color: #1B1A17; font-size: 9px; font-weight: 600; display: grid; place-items: center">3</span></button>
+<div style="width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-size: 13px; font-weight: 500">VK</div>
+<sc-if value="{{bellOpen}}" hint-placeholder-val="{{ false }}">
+<div class="pop" style="position: absolute; top: 46px; right: 0; width: 300px; z-index: 9; background: #1D1C19; color: #F4F1E8; border-radius: 20px; padding: 16px; box-shadow: 0 20px 50px rgba(0,0,0,.3); transform-origin: top right">
+<div style="display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 10px"><span>Notifications</span><button type="button" onClick="{{toggleBell}}" aria-label="Close" style="background: none; border: 0; color: #A8A396; cursor: pointer; font-size: 16px">×</button></div>
+<sc-for list="{{notes}}" as="m" hint-placeholder-count="3">
+<div style="display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid #2E2B26"><span style="width: 28px; height: 28px; flex: none; border-radius: 50%; background: #F2B824; color: #1B1A17; display: grid; place-items: center; font-size: 11px; font-weight: 600">{{m.i}}</span><div style="font-size: 12px; line-height: 1.4">{{m.t}}<div style="color: #A8A396">{{m.w}}</div></div></div>
+</sc-for></div></sc-if>
+</div>
+</header>
+
+<section class="in" style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap">
+<div style="flex: 1 1 520px; min-width: 0">
+<h1 style="margin: 0 0 14px; font-size: 34px; font-weight: 400; letter-spacing: -.5px">{{greeting}}<span class="caret"></span></h1>
+<div style="display: grid; grid-template-columns: 53fr 13fr 34fr; gap: 6px; font-size: 11px; color: var(--mute)">
+<div>Assigned<div style="margin-top: 6px; height: 26px; border-radius: 999px; background: var(--ink); color: var(--bg); display: flex; align-items: center; padding-left: 12px; width: {{pctW}}">53%</div></div>
+<div>Leave<div style="margin-top: 6px; height: 26px; border-radius: 999px; background: var(--acc); color: #1B1A17; display: flex; align-items: center; padding-left: 10px">13%</div></div>
+<div>Free capacity<div style="margin-top: 6px; height: 26px; border-radius: 999px; background: repeating-linear-gradient(-45deg, var(--line) 0 2px, transparent 2px 7px); border: 1px solid var(--line); box-sizing: border-box; display: flex; align-items: center; padding-left: 10px; color: var(--ink)">34%</div></div>
+</div></div>
+<div class="kpis" style="display: flex; gap: 28px">
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="4">
+<div><div class="big" style="font-size: 52px; font-weight: 300; line-height: 1; letter-spacing: -1px">{{k.v}}</div><div style="font-size: 11px; color: var(--mute); margin-top: 4px">{{k.l}}</div></div>
+</sc-for></div>
+</section>
+
+<div class="bento" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px">
+
+<article class="in" style="animation-delay: .08s; background: var(--card); border-radius: 26px; padding: 20px; box-shadow: var(--sh)">
+<div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 16px; font-weight: 500">Free next 2 weeks</h2><span style="font-size: 11px; color: var(--mute)">10–23 Nov</span></div>
+<div style="font-size: 34px; font-weight: 300; margin: 8px 0 14px">{{kFree}}<span style="font-size: 14px; color: var(--mute)">&nbsp;person-days</span></div>
+<sc-for list="{{free}}" as="f" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; gap: 10px; padding: 6px 0"><span style="width: 26px; height: 26px; border-radius: 50%; background: var(--pill); display: grid; place-items: center; font-size: 11px; font-weight: 500">{{f.i}}</span><span style="flex: 1; font-size: 13px">{{f.n}}<span style="color: var(--mute); font-size: 11px">&nbsp;·&nbsp;{{f.note}}</span></span><span style="font-size: 12px; font-weight: 500; background: var(--acc); color: #1B1A17; border-radius: 999px; padding: 2px 9px">{{f.d}}d</span></div>
+</sc-for></article>
+
+<article class="in" style="animation-delay: .16s; background: var(--card); border-radius: 26px; padding: 20px; box-shadow: var(--sh); position: relative">
+<div style="display: flex; justify-content: space-between"><h2 style="margin: 0; font-size: 16px; font-weight: 500">Team load</h2><a href="#" aria-label="Open timeline" style="width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; color: var(--ink); text-decoration: none">↗</a></div>
+<div style="display: flex; align-items: baseline; gap: 8px; margin: 6px 0 4px"><span style="font-size: 34px; font-weight: 300">{{kAssigned}}%</span><span style="font-size: 11px; color: var(--mute); line-height: 1.3">avg. utilisation<br>November</span></div>
+<div style="display: flex; align-items: flex-end; justify-content: space-between; height: 150px; padding-top: 26px; position: relative">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="11">
+<button type="button" onMouseEnter="{{b.hover}}" onFocus="{{b.hover}}" onMouseLeave="{{unhover}}" aria-label="{{b.aria}}" style="flex: 1; height: 100%; background: none; border: 0; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; position: relative">
+<sc-if value="{{b.show}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: -24px; display: flex; {{b.tipPos}}"><span class="pop" style="white-space: nowrap; background: var(--acc); color: #1B1A17; font-size: 10px; font-weight: 600; border-radius: 999px; padding: 2px 7px">{{b.tip}}</span></span></sc-if>
+<span class="bar" style="{{b.style}}"></span>
+<span style="font-size: 10px; color: var(--mute)">{{b.i}}</span>
+</button>
+</sc-for></div></article>
+
+<article class="in" style="animation-delay: .24s; background: var(--card); border-radius: 26px; padding: 20px; box-shadow: var(--sh)">
+<div style="display: flex; justify-content: space-between"><h2 style="margin: 0; font-size: 16px; font-weight: 500">Capacity this week</h2><span style="font-size: 11px; color: var(--mute)">10–13 Nov</span></div>
+<div style="position: relative; width: 100%; max-width: 200px; aspect-ratio: 1; margin: 8px auto 0">
+<svg viewBox="0 0 200 200" style="width: 100%; height: 100%; display: block" role="img" aria-label="16 of 17 available days assigned this week">
+<sc-for list="{{ticks}}" as="tk" hint-placeholder-count="60"><line x1="{{tk.x1}}" y1="{{tk.y1}}" x2="{{tk.x2}}" y2="{{tk.y2}}" stroke="currentColor" stroke-width="1.5" class="{{tk.cls}}" style="{{tk.style}}"></line></sc-for>
+<circle cx="100" cy="100" r="66" fill="none" stroke-width="14" style="stroke: var(--pill)"></circle>
+<circle cx="100" cy="100" r="66" fill="none" stroke="#F2B824" stroke-width="14" stroke-linecap="round" stroke-dasharray="{{dash}}" transform="rotate(-90 100 100)"></circle>
+</svg>
+<div style="position: absolute; inset: 0; display: grid; place-items: center; text-align: center"><div><div style="font-size: 38px; font-weight: 300; letter-spacing: -1px">{{kWeek}}%</div><div style="font-size: 11px; color: #9A5B00; font-weight: 500">Tight · 16 / 17 days</div></div></div>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--mute); margin-top: 6px"><span>24 working</span><span>7 leave</span><span>1 free</span></div>
+</article>
+
+<article class="in r2" style="animation-delay: .32s; grid-row: span 2; background: var(--hero); color: var(--heroInk); border-radius: 26px; padding: 20px; box-shadow: var(--sh); position: relative">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 16px; font-weight: 500">Needs attention</h2><span style="font-size: 30px; font-weight: 300">{{doneCount}}/6</span></div>
+<div style="display: grid; grid-template-columns: 3fr 2fr 1fr; gap: 4px; margin: 12px 0 6px; font-size: 10px; color: var(--heroMute)"><span>Overdue</span><span>At risk</span><span>Over</span></div>
+<div style="display: grid; grid-template-columns: 3fr 2fr 1fr; gap: 4px; margin-bottom: 14px">
+<span style="height: 8px; border-radius: 99px; background: #F2B824"></span><span style="height: 8px; border-radius: 99px; background: var(--heroMute)"></span><span style="height: 8px; border-radius: 99px; background: #E46F3C"></span></div>
+<sc-for list="{{risks}}" as="r" hint-placeholder-count="7">
+<div style="display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid rgba(128,120,100,.25)">
+<span style="width: 30px; height: 30px; flex: none; border-radius: 50%; background: rgba(128,120,100,.22); display: grid; place-items: center; font-size: 10px; font-weight: 600">{{r.i}}</span>
+<div style="flex: 1; min-width: 0"><div style="font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; {{r.strike}}">{{r.t}}</div><div style="font-size: 11px; color: var(--heroMute)">{{r.tag}}&nbsp;·&nbsp;{{r.s}}</div></div>
+<button type="button" onClick="{{r.toggle}}" aria-label="{{r.aria}}" style="position: relative; width: 22px; height: 22px; flex: none; border-radius: 50%; border: 1.5px solid var(--heroMute); background: transparent; cursor: pointer; padding: 0">
+<sc-if value="{{r.done}}" hint-placeholder-val="{{ false }}"><span class="pop" style="position: absolute; inset: -1.5px; border-radius: 50%; background: #F2B824; color: #1B1A17; display: grid; place-items: center; font-size: 12px; font-weight: 700">✓</span>
+<sc-for list="{{r.dots}}" as="d" hint-placeholder-count="8"><span class="cf" style="{{d}}"></span></sc-for></sc-if>
+</button></div>
+</sc-for></article>
+
+<article class="in" style="animation-delay: .4s; background: var(--card); border-radius: 26px; padding: 16px 20px; box-shadow: var(--sh)">
+<h2 style="margin: 0 0 6px; font-size: 16px; font-weight: 500">Away this week</h2>
+<sc-for list="{{away}}" as="a" hint-placeholder-count="3">
+<div style="border-top: 1px solid var(--line)">
+<button type="button" onClick="{{a.toggle}}" aria-expanded="{{a.open}}" style="width: 100%; display: flex; justify-content: space-between; align-items: center; background: none; border: 0; padding: 12px 0; color: var(--ink); font: 400 14px Outfit, sans-serif; cursor: pointer">{{a.h}}<span style="color: var(--mute); font-size: 12px">{{a.n}}&nbsp;⌄</span></button>
+<div class="{{a.cls}}"><div style="overflow: hidden"><sc-for list="{{a.rows}}" as="x" hint-placeholder-count="2"><div style="display: flex; justify-content: space-between; font-size: 12px; padding: 0 0 8px"><span>{{x.a}}</span><span style="color: var(--mute)">{{x.b}}</span></div></sc-for></div></div>
+</div></sc-for></article>
+
+<article class="in s2" style="animation-delay: .48s; grid-column: span 2; background: var(--card); border-radius: 26px; padding: 18px 20px; box-shadow: var(--sh); overflow: hidden">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px">
+<button type="button" style="border: 1px solid var(--line); background: none; color: var(--ink); border-radius: 999px; padding: 5px 12px; font: 400 12px Outfit, sans-serif">‹ 2 Nov</button>
+<h2 style="margin: 0; font-size: 16px; font-weight: 500">9 – 13 Nov</h2>
+<button type="button" style="border: 1px solid var(--line); background: none; color: var(--ink); border-radius: 999px; padding: 5px 12px; font: 400 12px Outfit, sans-serif">16 Nov ›</button></div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); text-align: center; font-size: 11px; color: var(--mute); margin-bottom: 10px">
+<sc-for list="{{days}}" as="dy" hint-placeholder-count="5"><div>{{dy.w}}<div style="{{dy.style}}">{{dy.d}}</div></div></sc-for></div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: 44px; row-gap: 8px; column-gap: 0; background-image: linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 20% 100%">
+<div class="pop" style="margin: 0 4px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; grid-column: 1; background: var(--acc); color: #1B1A17; border-radius: 14px; padding: 6px 10px; font-size: 12px">Deepavali<div style="font-size: 10px">Holiday</div></div>
+<div class="pop" style="margin: 0 4px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; grid-column: 2 / span 4; animation-delay: .6s; background: var(--hero); color: var(--heroInk); border-radius: 14px; padding: 6px 10px; font-size: 12px; display: flex; justify-content: space-between; align-items: center"><span>Shrey · Annual leave<div style="font-size: 10px; color: var(--heroMute)">28143 due 11 Nov — reassign?</div></span><span style="font-size: 10px; background: #F2B824; color: #1B1A17; border-radius: 99px; padding: 2px 8px">At risk</span></div>
+<div class="pop" style="margin: 0 4px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; grid-column: 2 / span 2; animation-delay: .7s; border: 1px solid var(--line); background: var(--card); border-radius: 14px; padding: 6px 10px; font-size: 12px">Vishok, Sanskar on leave<div style="font-size: 10px; color: var(--mute)">Vishok back Thu, Sanskar Wed</div></div>
+<div class="pop" style="margin: 0 4px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; grid-column: 4 / span 2; animation-delay: .8s; background: #E46F3C; color: #1B1A17; border-radius: 14px; padding: 6px 10px; font-size: 12px">Aditiya · 200%<div style="font-size: 10px">97810 + 98324 overlap</div></div>
+</div></article>
+
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+  constructor(p){super(p);this.state={p:0,n:0,dark:null,bell:false,hov:-1,done:{},open:{0:true},page:0};}
+  componentDidMount(){
+    const t0=performance.now();
+    const step=(t)=>{const k=Math.min(1,(t-t0)/1300);this.setState({p:1-Math.pow(1-k,3)});if(k<1)this.raf=requestAnimationFrame(step);};
+    this.raf=requestAnimationFrame(step);
+    this.iv=setInterval(()=>{if(this.state.n>=40){clearInterval(this.iv);return;}this.setState({n:this.state.n+1});},45);
+  }
+  componentWillUnmount(){cancelAnimationFrame(this.raf);clearInterval(this.iv);}
+  renderVals(){
+    const s=this.state,p=s.p,dark=s.dark==null?!!this.props.dark:s.dark;
+    const full='Good morning, Vikram';
+    const tabs=['Overview','Timeline','Work','People','Leave','Reports'];
+    const hrefs=['overview.dc.html','timeline.dc.html','work-items.dc.html','people.dc.html','leave.dc.html','reports.dc.html'];
+    const nav=tabs.map((l,i)=>({label:l,href:hrefs[i],go:(e)=>{e&&e.preventDefault&&e.preventDefault();this.setState({page:i});},
+      style:'text-decoration:none;font-size:13px;padding:7px 14px;border-radius:999px;'+(s.page===i?'background:var(--ink);color:var(--bg)':'color:var(--mute)')}));
+    const ppl=[['Vaibhav','VA',94.7],['Shrey','SH',45.5],['Vishok','VI',66.7],['Aditiya','AD',55],['Yasir','YA',65],['Sanskar','SA',25]];
+    const bars=ppl.map((x,i)=>{const h=Math.max(4,x[2]*p);const on=s.hov===i;const over=x[0]==='Aditiya';
+      return {i:x[1],tipPos:i===0?'left:0':i===ppl.length-1?'right:0':'left:-60px;right:-60px;justify-content:center',show:on||(s.hov<0&&over&&p>=1),tip:over?'200% on 12–13 Nov':x[0]+' · '+Math.round(x[2])+'%',aria:x[0]+' '+Math.round(x[2])+' percent',
+      hover:()=>this.setState({hov:i}),style:'width:10px;border-radius:99px;height:'+h+'%;background:'+(on?'var(--ink)':over?'#F2B824':'repeating-linear-gradient(0deg,var(--mute) 0 3px,transparent 3px 5px)')};});
+    const pct=0.94,C=2*Math.PI*66,head=Math.round(60*pct*p);
+    const ticks=[];for(let k=0;k<60;k++){const a=(k/60)*2*Math.PI-Math.PI/2,near=Math.abs(k-head)<5,r1=84,r2=near?96:90;
+      ticks.push({x1:(100+r1*Math.cos(a)).toFixed(1),y1:(100+r1*Math.sin(a)).toFixed(1),x2:(100+r2*Math.cos(a)).toFixed(1),y2:(100+r2*Math.sin(a)).toFixed(1),cls:near?'wv':'',style:'opacity:'+(near?1:.35)+';animation-delay:'+(k%5)*0.12+'s'});}
+    const R=[['VA','80021 PA linked PHARMA Automation – Claims','Overdue','Vaibhav · ended 4 Nov'],['VA','93338 QNDC Codes enhancement','Overdue','Vaibhav · ended 6 Nov'],['SA','65988 Override of denial codes','Overdue','Sanskar · ended 5 Nov'],['SH','28143','At risk','Shrey · due 11 Nov, on leave'],['VI','87628 Trust timestamp on OTP','At risk','Vishok · leave inside window'],['AD','Overloaded 12–13 Nov','Over','Aditiya · 200%']];
+    const risks=R.map((r,i)=>{const d=!!s.done[i];return {i:r[0],t:r[1],tag:r[2],s:r[3],done:d,aria:(d?'Reopen ':'Mark resolved: ')+r[1],
+      strike:d?'text-decoration:line-through;opacity:.5':'',toggle:()=>this.setState({done:Object.assign({},s.done,{[i]:!d})}),
+      dots:[0,1,2,3,4,5,6,7].map(k=>{const a=k*Math.PI/4;return 'left:8px;top:8px;--dx:'+Math.round(Math.cos(a)*22)+'px;--dy:'+Math.round(Math.sin(a)*22)+'px';})};});
+    const A=[['Annual leave','2',[['Shrey','10–20 Nov'],['Vishok','10–11 Nov']]],['Sick leave','1',[['Sanskar','10 Nov']]],['Holidays','1',[['Deepavali','Mon 9 Nov']]]];
+    const away=A.map((a,i)=>({h:a[0],n:a[1],rows:a[2].map(r=>({a:r[0],b:r[1]})),open:!!s.open[i],cls:'acc'+(s.open[i]?' open':''),toggle:()=>this.setState({open:Object.assign({},s.open,{[i]:!s.open[i]})})}));
+    const days=[['Mon',9],['Tue',10],['Wed',11],['Thu',12],['Fri',13]].map(d=>({w:d[0],d:d[1],style:'margin:4px auto 0;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;color:var(--ink);'+(d[1]===10?'background:var(--ink);color:var(--bg)':'')}));
+    const free=[['SA','Sanskar','after sick day',9],['AD','Aditiya','from 19 Nov',3],['YA','Yasir','from 20 Nov',2],['SH','Shrey','back 23 Nov',1]];
+    return {themeCls:dark?'dark':'',dark,light:!dark,toggleTheme:()=>this.setState({dark:!dark}),
+      bellOpen:s.bell,toggleBell:()=>this.setState({bell:!s.bell}),unhover:()=>this.setState({hov:-1}),
+      greeting:full.slice(0,s.n),nav,bars,ticks,dash:(C*pct*p).toFixed(1)+' '+C.toFixed(1),risks,away,days,
+      doneCount:Object.values(s.done).filter(Boolean).length,
+      kAssigned:Math.round(61*p),kWeek:Math.round(94*p),kFree:Math.round(15*p),pctW:'100%',
+      kpis:[{v:Math.round(6*p),l:'React devs'},{v:Math.round(3*p),l:'On leave today'},{v:Math.round(1*p),l:'Overloaded'},{v:Math.round(6*p),l:'Need attention'}],
+      free:free.map(f=>({i:f[0],n:f[1],note:f[2],d:f[3]})),
+      notes:[{i:'AZ',t:'Azure DevOps synced · 3 tasks updated',w:'2 min ago'},{i:'SH',t:'Shrey’s annual leave starts today',w:'8:00 am'},{i:'AD',t:'Aditiya is at 200% on Thu–Fri',w:'Yesterday'}]};
+  }
+}
+</script>
+</body>
+</html>

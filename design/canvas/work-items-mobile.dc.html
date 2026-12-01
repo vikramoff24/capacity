@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Work items — mobile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t{--bg:#F3F0E6;--card:#FBFAF5;--ink:#1B1A17;--mute:#66625A;--line:#E6E0D2;--acc:#F2B824;--pill:#ECE7DA;--hero:#1D1C19;--heroInk:#F4F1E8;--heroMute:#A8A396;--glow:rgba(246,200,70,.55);--sh:0 1px 2px rgba(40,30,10,.04),0 12px 32px rgba(60,45,10,.07)}
+.t.dark{--bg:#121110;--card:#1C1A17;--ink:#F3EFE4;--mute:#A6A194;--line:#2E2B26;--pill:#28251F;--hero:#F4F1E8;--heroInk:#1B1A17;--heroMute:#5E5A51;--glow:rgba(242,184,36,.16);--sh:0 1px 2px rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.35)}
+.t,.t *{transition:background-color .45s ease,color .45s ease,border-color .45s ease}
+@keyframes up{from{opacity:0;transform:translateY(10px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.in{animation:up .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .35s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes slide{from{opacity:0;transform:translateX(24px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.slide{animation:slide .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,16px)}12%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,8px)}}
+.toast{animation:toast 2.6s ease both}
+.fill{transition:width .9s cubic-bezier(.2,.8,.2,1),height .9s cubic-bezier(.2,.8,.2,1)}
+.sw{transition:transform .3s cubic-bezier(.3,1.4,.5,1),background-color .3s}
+@media(max-width:900px){.cols{flex-direction:column}.side{flex:1 1 auto!important;width:auto!important}.g2{grid-template-columns:1fr!important}}
+</style>
+</helmet>
+<div class="t {{themeCls}}" style="width: 390px; height: 844px; overflow: hidden; position: relative; box-sizing: border-box; padding: 18px 16px 0; background: radial-gradient(420px 380px at 100% 100%, var(--glow), transparent 70%), var(--bg); color: var(--ink); font-family: Outfit, Inter, system-ui, sans-serif">
+<header style="display: flex; justify-content: space-between; align-items: center">
+<h1 style="margin: 0; font-size: 26px; font-weight: 400">Work</h1>
+<button type="button" onClick="{{toggleTheme}}" aria-label="Switch light or dark mode" style="width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--card); color: var(--ink); display: grid; place-items: center; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"></path></svg></button>
+</header>
+<p style="margin: 2px 0 12px; font-size: 12px; color: var(--mute)">11 Azure DevOps tasks · synced 2 min ago · every 5 min</p>
+<div style="display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="4"><button type="button" onClick="{{c.pick}}" style="{{c.style}}">{{c.l}}&nbsp;<span style="opacity: .6">{{c.n}}</span></button></sc-for></div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{cards}}" as="w" hint-placeholder-count="6">
+<button type="button" class="in" onClick="{{w.open}}" style="{{w.style}}">
+<span style="display: flex; justify-content: space-between; gap: 8px; align-items: flex-start"><span style="font-size: 14px; text-align: left; line-height: 1.3">{{w.t}}</span><span style="{{w.pill}}">{{w.h}}</span></span>
+<span style="display: flex; justify-content: space-between; font-size: 11px; color: var(--mute); margin-top: 6px"><span>{{w.who}}&nbsp;·&nbsp;{{w.dates}}</span><span>{{w.ld}}</span></span>
+</button></sc-for></div>
+
+<nav aria-label="Main" style="position: absolute; left: 12px; right: 12px; bottom: 14px; display: flex; background: var(--card); border-radius: 999px; padding: 5px; box-shadow: 0 10px 30px rgba(0,0,0,.25)">
+<a href="overview-mobile.dc.html" style="flex: 1; text-align: center; text-decoration: none; font-size: 12px; padding: 12px 0; border-radius: 999px; color: var(--mute)">Overview</a>
+<a href="timeline-mobile.dc.html" style="flex: 1; text-align: center; text-decoration: none; font-size: 12px; padding: 12px 0; border-radius: 999px; color: var(--mute)">Timeline</a>
+<a href="work-items-mobile.dc.html" style="flex: 1; text-align: center; text-decoration: none; font-size: 12px; padding: 12px 0; border-radius: 999px; background: var(--ink); color: var(--bg)">Work</a>
+<a href="leave-mobile.dc.html" style="flex: 1; text-align: center; text-decoration: none; font-size: 12px; padding: 12px 0; border-radius: 999px; color: var(--mute)">Leave</a>
+<a href="settings-mobile.dc.html" style="flex: 1; text-align: center; text-decoration: none; font-size: 12px; padding: 12px 0; border-radius: 999px; color: var(--mute)">More</a>
+</nav>
+<sc-if value="{{sheet}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{close}}" aria-label="Close details" style="position: absolute; inset: 0; border: 0; background: rgba(0,0,0,.35); cursor: pointer"></button>
+<div class="in" role="dialog" aria-label="Task details" style="position: absolute; left: 0; right: 0; bottom: 0; background: var(--card); border-radius: 28px 28px 0 0; padding: 12px 20px 28px; box-shadow: 0 -10px 40px rgba(0,0,0,.2)">
+<div style="width: 40px; height: 4px; border-radius: 99px; background: var(--line); margin: 0 auto 14px"></div>
+<div style="font-size: 11px; color: var(--mute)">Azure DevOps · Task {{sel.id}}</div>
+<h2 style="margin: 4px 0 10px; font-size: 18px; font-weight: 500">{{sel.t}}</h2>
+<p style="margin: 0 0 14px; font-size: 13px; color: var(--mute); line-height: 1.5">{{sel.why}}</p>
+<div style="display: flex; align-items: center; justify-content: space-between; background: var(--bg); border-radius: 16px; padding: 8px; margin-bottom: 12px">
+<button type="button" onClick="{{earlier}}" aria-label="One working day earlier" style="width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--card); color: var(--ink); font-size: 16px">‹</button>
+<span class="pop" style="font-size: 15px">{{sel.dates}}</span>
+<button type="button" onClick="{{later}}" aria-label="One working day later" style="width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--card); color: var(--ink); font-size: 16px">›</button></div>
+<sc-if value="{{conf}}" hint-placeholder-val="{{ false }}"><div class="pop" role="alert" style="background: var(--hero); color: var(--heroInk); border-radius: 18px; padding: 12px; margin-bottom: 12px">
+<div style="font-size: 13px; font-weight: 500">Azure DevOps changed this task first</div>
+<p style="font-size: 12px; color: var(--heroMute); margin: 4px 0 10px; line-height: 1.45">{{confTxt}}</p>
+<div style="display: flex; gap: 6px"><button type="button" onClick="{{keepTheirs}}" style="flex: 1; height: 44px; border: 1px solid rgba(128,120,100,.45); border-radius: 999px; background: none; color: var(--heroInk); font: 400 13px Outfit, sans-serif">Keep theirs</button><button type="button" onClick="{{reapply}}" style="flex: 1; height: 44px; border: 0; border-radius: 999px; background: #F2B824; color: #1B1A17; font: 500 13px Outfit, sans-serif">Re-apply mine</button></div></div></sc-if>
+<div style="display: flex; align-items: center; gap: 8px; font-size: 12px"><span style="{{syncDot}}"></span>{{syncTxt}}</div>
+</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"conflictDemo":{"editor":"boolean","default":true},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){super(p);this.state={dark:null,f:'All',open:-1,shift:{},sync:'ok',conf:false,confDone:false};}
+  componentWillUnmount(){clearTimeout(this.t1);}
+  renderVals(){
+    const s=this.state,dark=s.dark==null?!!this.props.dark:s.dark;
+    const W=[['80021','PA linked PHARMA Automation – Claims','Vaibhav',-4,4,'Overdue',100,'Ended 4 Nov but still Active in Azure DevOps.'],['28143','28143','Shrey',-12,11,'At risk',100,'Due 11 Nov, but Shrey is on leave 10–20 Nov.'],['97810','Capture and log login source IPs','Aditiya',5,18,'Overloaded',100,'Overlaps 98324 on 12–13 Nov → 200%.'],['98324','Travel certificate in MVHI receipt','Aditiya',12,13,'Overloaded',100,'Move to 19–20 Nov, when Aditiya is free.'],['87628','Trust timestamp on OTP validation','Vishok',4,24,'At risk',43,'6 days left over 14 free days → 43% a day.'],['65988','Override of denial codes','Sanskar',1,5,'Overdue',100,'Ended 5 Nov but still Active.'],['82174','Associated provider for members','Vaibhav',9,30,'On track',47,'7 days left over 15 free days → 47% a day.']];
+    const F={All:()=>true,Overdue:x=>x[5]==='Overdue','At risk':x=>x[5]==='At risk',Overloaded:x=>x[5]==='Overloaded'};
+    const pc={Overdue:'background:#F2B824;color:#1B1A17','At risk':'background:var(--ink);color:var(--bg)',Overloaded:'background:#E46F3C;color:#1B1A17','On track':'background:var(--pill);color:var(--ink)'};
+    const fmt=(a,b,k)=>{const d=x=>x<1?(x+31)+' Oct':x+' Nov';return d(a+k)+' → '+d(b+k);};
+    const list=W.filter(F[s.f]);
+    const chips=Object.keys(F).map(k=>({l:k,n:W.filter(F[k]).length,pick:()=>this.setState({f:k}),style:'flex:none;height:36px;padding:0 14px;border-radius:999px;font:400 12px Outfit,sans-serif;border:1px solid var(--line);'+(s.f===k?'background:var(--ink);color:var(--bg)':'background:var(--card);color:var(--ink)')}));
+    const cards=list.slice(0,6).map((x,i)=>({t:x[1],who:x[2],dates:fmt(x[3],x[4],s.shift[x[0]]||0),h:x[5],ld:x[6]+'%/day',open:()=>this.setState({open:W.indexOf(x)}),
+      pill:'flex:none;font-size:10px;border-radius:99px;padding:3px 9px;'+pc[x[5]],
+      style:'display:block;width:100%;border:0;border-radius:20px;padding:12px 14px;background:var(--card);color:var(--ink);font-family:Outfit,sans-serif;cursor:pointer;animation-delay:'+(i*0.04)+'s'}));
+    const x=W[s.open]||W[0],k=s.shift[x[0]]||0;
+    const write=()=>{clearTimeout(this.t1);this.t1=setTimeout(()=>this.setState({sync:'ok'}),1200);};
+    const nudge=d=>{if(s.conf)return;this.setState({shift:Object.assign({},s.shift,{[x[0]]:k+d}),sync:'busy'});
+      if((this.props.conflictDemo??true)&&!s.confDone){clearTimeout(this.t1);this.t1=setTimeout(()=>this.setState({conf:true,sync:'conflict'}),900);return;}write();};
+    return {themeCls:dark?'dark':'',toggleTheme:()=>this.setState({dark:!dark}),chips,cards,sheet:s.open>=0,close:()=>this.setState({open:-1}),
+      sel:{id:x[0],t:x[1],why:x[7],dates:fmt(x[3],x[4],k)},earlier:()=>nudge(-1),later:()=>nudge(1),
+      conf:s.conf,confTxt:x[2]+' moved these dates in Azure DevOps 4 min ago, before your change arrived. Nothing was overwritten.',
+      keepTheirs:()=>this.setState({conf:false,confDone:true,sync:'ok',shift:Object.assign({},s.shift,{[x[0]]:2})}),
+      reapply:()=>{this.setState({conf:false,confDone:true,sync:'busy'});write();},
+      syncTxt:s.sync==='conflict'?'Not written: needs your decision':s.sync==='busy'?'Writing to Azure DevOps…':'In sync with Azure DevOps',syncDot:'width:8px;height:8px;border-radius:50%;background:'+(s.sync==='conflict'?'#E46F3C':s.sync==='busy'?'#F2B824':'#3FA66B')};
+  }
+}
+</script>
+</body>
+</html>

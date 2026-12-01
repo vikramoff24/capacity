@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings — mobile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t{--bg:#F3F0E6;--card:#FBFAF5;--ink:#1B1A17;--mute:#66625A;--line:#E6E0D2;--acc:#F2B824;--pill:#ECE7DA;--hero:#1D1C19;--heroInk:#F4F1E8;--heroMute:#A8A396;--glow:rgba(246,200,70,.55);--sh:0 1px 2px rgba(40,30,10,.04),0 12px 32px rgba(60,45,10,.07)}
+.t.dark{--bg:#121110;--card:#1C1A17;--ink:#F3EFE4;--mute:#A6A194;--line:#2E2B26;--pill:#28251F;--hero:#F4F1E8;--heroInk:#1B1A17;--heroMute:#5E5A51;--glow:rgba(242,184,36,.16);--sh:0 1px 2px rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.35)}
+.t,.t *{transition:background-color .45s ease,color .45s ease,border-color .45s ease}
+@keyframes up{from{opacity:0;transform:translateY(10px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.in{animation:up .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .35s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes slide{from{opacity:0;transform:translateX(24px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.slide{animation:slide .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,16px)}12%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,8px)}}
+.toast{animation:toast 2.6s ease both}
+.fill{transition:width .9s cubic-bezier(.2,.8,.2,1),height .9s cubic-bezier(.2,.8,.2,1)}
+.sw{transition:transform .3s cubic-bezier(.3,1.4,.5,1),background-color .3s}
+@media(max-width:900px){.cols{flex-direction:column}.side{flex:1 1 auto!important;width:auto!important}.g2{grid-template-columns:1fr!important}}
+</style>
+</helmet>
+<div class="t {{themeCls}}" style="width: 390px; height: 844px; overflow: hidden; position: relative; box-sizing: border-box; padding: 18px 16px 0; background: radial-gradient(420px 380px at 100% 100%, var(--glow), transparent 70%), var(--bg); color: var(--ink); font-family: Outfit, Inter, system-ui, sans-serif">
+<header style="display: flex; justify-content: space-between; align-items: center">
+<h1 style="margin: 0; font-size: 26px; font-weight: 400">Settings</h1>
+<button type="button" onClick="{{toggleTheme}}" aria-label="Switch light or dark mode" style="width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--card); color: var(--ink); display: grid; place-items: center; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"></path></svg></button>
+</header>
+<div class="in" style="display: flex; align-items: center; gap: 12px; background: var(--card); border-radius: 24px; padding: 14px; margin: 12px 0 10px">
+<span style="width: 46px; height: 46px; border-radius: 50%; background: #F2B824; color: #1B1A17; display: grid; place-items: center; font-weight: 500">VK</span>
+<span style="flex: 1"><span style="font-size: 15px">Vikram</span><br><span style="font-size: 12px; color: var(--mute)">Team lead · Frontend · 6 people</span></span></div>
+
+<section class="in" style="animation-delay: .06s; background: var(--hero); color: var(--heroInk); border-radius: 24px; padding: 14px; margin-bottom: 10px">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 15px">Azure DevOps</span><span style="{{statusPill}}">{{statusTxt}}</span></div>
+<sc-if value="{{banner}}" hint-placeholder-val="{{ true }}"><div class="pop" role="status" style="{{bannerStyle}}">{{bannerTxt}}</div></sc-if>
+<div style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--heroMute); margin: 8px 0 12px"><span style="{{dot}}"></span>{{syncTxt}}</div>
+<div style="display: flex; gap: 8px">
+<button type="button" onClick="{{syncNow}}" style="flex: 1; height: 44px; border: 0; border-radius: 999px; background: #F2B824; color: #1B1A17; font: 500 13px Outfit, sans-serif; cursor: pointer">Sync now</button>
+<button type="button" onClick="{{openSetup}}" style="flex: 1; height: 44px; border: 1px solid rgba(128,120,100,.45); border-radius: 999px; background: none; color: var(--heroInk); font: 400 13px Outfit, sans-serif; cursor: pointer">Replace token</button></div></section>
+
+<section class="in" style="animation-delay: .12s; background: var(--card); border-radius: 24px; padding: 6px 14px">
+<div style="padding: 10px 0; border-bottom: 1px solid var(--line)"><div style="font-size: 14px; margin-bottom: 8px">Appearance</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: var(--bg); border-radius: 999px; padding: 4px">
+<sc-for list="{{modes}}" as="m" hint-placeholder-count="3"><button type="button" onClick="{{m.pick}}" style="{{m.style}}">{{m.l}}</button></sc-for></div></div>
+<div style="padding: 10px 0; border-bottom: 1px solid var(--line)"><div style="font-size: 14px; margin-bottom: 8px">Working week</div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px"><sc-for list="{{week}}" as="w" hint-placeholder-count="7"><button type="button" onClick="{{w.toggle}}" aria-pressed="{{w.on}}" style="{{w.style}}">{{w.l}}</button></sc-for></div></div>
+<button type="button" onClick="{{toggleRm}}" aria-pressed="{{rm}}" style="width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: 400 14px Outfit, sans-serif; cursor: pointer">Reduce motion<span style="{{rmTrack}}"><span class="sw" style="{{rmKnob}}"></span></span></button>
+<div style="display: flex; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 14px"><span>State mapping</span><span style="color: var(--mute)">5 states ›</span></div>
+<a href="people-mobile.dc.html" style="display: flex; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--ink); text-decoration: none"><span>People</span><span style="color: var(--mute)">›</span></a>
+<a href="reports-mobile.dc.html" style="display: flex; justify-content: space-between; padding: 14px 0; font-size: 14px; color: var(--ink); text-decoration: none"><span>Reports</span><span style="color: var(--mute)">›</span></a>
+</section>
+<nav aria-label="Main" style="position: absolute; left: 12px; right: 12px; bottom: 14px; display: flex; background: var(--card); border-radius: 999px; padding: 5px; box-shadow: 0 10px 30px rgba(0,0,0,.25)">
+<a href="overview-mobile.dc.html" style="flex: 1; text-align: center; text-decoration: none; font-size: 12px; padding: 12px 0; border-radius: 999px; color: var(--mute)">Overview</a>
+<a href="timeline-mobile.dc.html" style="flex: 1; text-align: center; text-decoration: none; font-size: 12px; padding: 12px 0; border-radius: 999px; color: var(--mute)">Timeline</a>
+<a href="work-items-mobile.dc.html" style="flex: 1; text-align: center; text-decoration: none; font-size: 12px; padding: 12px 0; border-radius: 999px; color: var(--mute)">Work</a>
+<a href="leave-mobile.dc.html" style="flex: 1; text-align: center; text-decoration: none; font-size: 12px; padding: 12px 0; border-radius: 999px; color: var(--mute)">Leave</a>
+<a href="settings-mobile.dc.html" style="flex: 1; text-align: center; text-decoration: none; font-size: 12px; padding: 12px 0; border-radius: 999px; background: var(--ink); color: var(--bg)">More</a>
+</nav>
+<sc-if value="{{setup}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{closeSetup}}" aria-label="Close" style="position: absolute; inset: 0; border: 0; background: rgba(0,0,0,.45); cursor: pointer"></button>
+<div class="in" role="dialog" aria-label="Replace Azure DevOps token" style="position: absolute; left: 0; right: 0; bottom: 0; background: var(--hero); color: var(--heroInk); border-radius: 28px 28px 0 0; padding: 12px 20px 28px">
+<div style="width: 40px; height: 4px; border-radius: 99px; background: var(--heroMute); margin: 0 auto 14px"></div>
+<h2 style="margin: 0 0 4px; font-size: 18px; font-weight: 500">Replace token</h2>
+<p style="margin: 0 0 12px; font-size: 12px; color: var(--heroMute)">vidalhealth / Vidal International / Frontend</p>
+<label style="display: block; font-size: 11px; color: var(--heroMute)">Personal access token<input type="password" value="{{tok}}" onChange="{{onTok}}" placeholder="Paste your token" autocomplete="off" style="height: 46px; border-radius: 12px; border: 1px solid rgba(128,120,100,.35); background: transparent; color: var(--heroInk); font: 400 15px Outfit, sans-serif; padding: 0 12px; box-sizing: border-box; width: 100%; margin-top: 5px"></label>
+<p style="font-size: 11px; color: var(--heroMute); line-height: 1.5; margin: 6px 0 12px">Organisation vidalhealth only · scope <strong style="color: var(--heroInk)">Work Items · Read &amp; write</strong> · stored encrypted.</p>
+<sc-if value="{{testMsg}}" hint-placeholder-val="{{ false }}"><div class="pop" style="{{testStyle}}">{{testMsg}}</div></sc-if>
+<div style="display: flex; gap: 8px"><button type="button" onClick="{{testConn}}" style="flex: 1; height: 48px; border: 1px solid rgba(128,120,100,.45); border-radius: 999px; background: none; color: var(--heroInk); font: 400 14px Outfit, sans-serif; cursor: pointer">{{testLabel}}</button><button type="button" onClick="{{saveConn}}" style="{{saveStyle}}">Save</button></div>
+</div></sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":true},"syncState":{"editor":"enum","options":["connected","expiring","stopped"],"default":"expiring"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){super(p);this.state={mode:null,wk:[1,1,1,1,1,0,0],rm:false,sync:'ok',conn:null,setup:false,tok:'',test:''};}
+  componentWillUnmount(){clearTimeout(this.tt);clearTimeout(this.t2);}
+  conn(s){
+    const st=s.conn||this.props.syncState||'expiring';
+    const pl={connected:['Connected','#3FA66B'],expiring:['Token expiring','#F2B824'],stopped:['Sync stopped','#E46F3C']}[st];
+    return {statusTxt:pl[0],statusPill:'font-size:11px;border-radius:99px;padding:4px 10px;background:'+pl[1]+';color:#1B1A17',
+      banner:st!=='connected',bannerTxt:st==='expiring'?'Token expires in 9 days (9 Dec). Replace it to keep syncing.':'Sync stopped at 22:47: token expired or revoked. Nothing is written until you reconnect.',
+      bannerStyle:'margin-top:10px;border-radius:14px;padding:10px 12px;font-size:12px;line-height:1.45;color:#1B1A17;background:'+(st==='expiring'?'#F2B824':'#E46F3C'),
+      setup:s.setup,openSetup:()=>this.setState({setup:true,tok:'',test:''}),closeSetup:()=>this.setState({setup:false}),
+      tok:s.tok,onTok:e=>this.setState({tok:e.target.value,test:''}),testLabel:s.test==='busy'?'Testing…':'Test',
+      testConn:()=>{if(!s.tok){this.setState({test:'empty'});return;}this.setState({test:'busy'});clearTimeout(this.t2);this.t2=setTimeout(()=>this.setState({test:'ok'}),1200);},
+      testMsg:s.test==='ok'?'Connected as Vikram · 11 Tasks found · expires 28 Feb 2027':s.test==='empty'?'Paste a token first.':'',
+      testStyle:'margin-bottom:12px;border-radius:14px;padding:10px 12px;font-size:12px;'+(s.test==='ok'?'background:rgba(63,166,107,.2)':'background:rgba(228,111,60,.25)'),
+      saveConn:()=>{if(s.test!=='ok')return;this.setState({conn:'connected',setup:false,sync:'just'});},
+      saveStyle:'flex:1;height:48px;border:0;border-radius:999px;font:500 14px Outfit,sans-serif;'+(s.test==='ok'?'background:#F2B824;color:#1B1A17;cursor:pointer':'background:rgba(128,120,100,.3);color:var(--heroMute);cursor:not-allowed')};
+  }
+  renderVals(){
+    const s=this.state,mode=s.mode||((this.props.dark??true)?'Dark':'Light'),dark=mode==='Dark';
+    return {themeCls:dark?'dark':'',toggleTheme:()=>this.setState({mode:dark?'Light':'Dark'}),
+      modes:['Light','Dark','System'].map(l=>({l,pick:()=>this.setState({mode:l}),style:'height:36px;border:0;border-radius:999px;font:400 13px Outfit,sans-serif;cursor:pointer;'+(mode===l?'background:var(--ink);color:var(--bg)':'background:transparent;color:var(--ink)')})),
+      week:['M','T','W','T','F','S','S'].map((l,i)=>({l,on:!!s.wk[i],toggle:()=>{const w=s.wk.slice();w[i]=w[i]?0:1;this.setState({wk:w});},style:'height:40px;border-radius:12px;font:400 13px Outfit,sans-serif;cursor:pointer;border:1px solid var(--line);'+(s.wk[i]?'background:var(--ink);color:var(--bg)':'background:transparent;color:var(--mute)')})),
+      rm:s.rm,toggleRm:()=>this.setState({rm:!s.rm}),
+      rmTrack:'width:40px;height:24px;border-radius:99px;padding:3px;box-sizing:border-box;display:inline-block;background:'+(s.rm?'#F2B824':'var(--pill)'),
+      rmKnob:'display:block;width:18px;height:18px;border-radius:50%;background:#FBFAF5;transform:translateX('+(s.rm?16:0)+'px)',
+      ...this.conn(s),
+      syncTxt:(s.sync==='busy'?'Syncing…':s.sync==='just'?'Synced just now':'Synced 2 min ago')+' · every 5 min',dot:'width:8px;height:8px;border-radius:50%;background:'+(s.sync==='busy'?'#F2B824':'#3FA66B'),
+      syncNow:()=>{this.setState({sync:'busy'});clearTimeout(this.tt);this.tt=setTimeout(()=>this.setState({sync:'just'}),1400);}};
+  }
+}
+</script>
+</body>
+</html>

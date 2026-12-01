@@ -1,0 +1,19 @@
+{
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [ { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/claude-hooks/session-start.sh\"" } ] }
+    ],
+    "PostToolUse": [
+      { "matcher": "Edit|MultiEdit|Write|Bash", "hooks": [ { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/claude-hooks/snapshot.sh\" edit" } ] }
+    ],
+    "PreCompact": [
+      { "hooks": [ { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/claude-hooks/snapshot.sh\" pre-compact" } ] }
+    ],
+    "SessionEnd": [
+      { "hooks": [ { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/claude-hooks/snapshot.sh\" session-end" } ] }
+    ],
+    "Stop": [
+      { "hooks": [ { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/claude-hooks/stop-check.sh\"" } ] }
+    ]
+  }
+}

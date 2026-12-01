@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Leave and holidays — Capacity Planner</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t{--bg:#F3F0E6;--card:#FBFAF5;--ink:#1B1A17;--mute:#66625A;--line:#E6E0D2;--acc:#F2B824;--pill:#ECE7DA;--hero:#1D1C19;--heroInk:#F4F1E8;--heroMute:#A8A396;--glow:rgba(246,200,70,.55);--sh:0 1px 2px rgba(40,30,10,.04),0 12px 32px rgba(60,45,10,.07)}
+.t.dark{--bg:#121110;--card:#1C1A17;--ink:#F3EFE4;--mute:#A6A194;--line:#2E2B26;--pill:#28251F;--hero:#F4F1E8;--heroInk:#1B1A17;--heroMute:#5E5A51;--glow:rgba(242,184,36,.16);--sh:0 1px 2px rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.35)}
+.t,.t *{transition:background-color .45s ease,color .45s ease,border-color .45s ease}
+@keyframes up{from{opacity:0;transform:translateY(10px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.in{animation:up .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .35s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes slide{from{opacity:0;transform:translateX(24px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.slide{animation:slide .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,16px)}12%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,8px)}}
+.toast{animation:toast 2.6s ease both}
+.fill{transition:width .9s cubic-bezier(.2,.8,.2,1),height .9s cubic-bezier(.2,.8,.2,1)}
+.sw{transition:transform .3s cubic-bezier(.3,1.4,.5,1),background-color .3s}
+@media(max-width:900px){.cols{flex-direction:column}.side{flex:1 1 auto!important;width:auto!important}.g2{grid-template-columns:1fr!important}}
+</style>
+</helmet>
+<div class="t {{themeCls}}" style="min-height: 100vh; background: radial-gradient(900px 600px at 100% 100%, var(--glow), transparent 70%), var(--bg); color: var(--ink); font-family: Outfit, Inter, system-ui, sans-serif; box-sizing: border-box; padding: 20px">
+<div style="max-width: 1360px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px">
+<header style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+<div style="display: flex; align-items: center; gap: 8px; background: var(--card); border-radius: 999px; padding: 8px 14px 8px 10px; box-shadow: var(--sh); font-weight: 500; font-size: 14px"><span style="width: 14px; height: 14px; border-radius: 50%; background: linear-gradient(90deg, var(--ink) 50%, var(--acc) 50%)"></span>Capacity</div>
+<nav aria-label="Main" style="display: flex; gap: 4px; background: var(--card); border-radius: 999px; padding: 4px; box-shadow: var(--sh); overflow-x: auto">
+<a href="overview.dc.html" style="text-decoration: none; font-size: 13px; padding: 7px 14px; border-radius: 999px; color: var(--mute)">Overview</a>
+<a href="timeline.dc.html" style="text-decoration: none; font-size: 13px; padding: 7px 14px; border-radius: 999px; color: var(--mute)">Timeline</a>
+<a href="work-items.dc.html" style="text-decoration: none; font-size: 13px; padding: 7px 14px; border-radius: 999px; color: var(--mute)">Work</a>
+<a href="people.dc.html" style="text-decoration: none; font-size: 13px; padding: 7px 14px; border-radius: 999px; color: var(--mute)">People</a>
+<a href="leave.dc.html" style="text-decoration: none; font-size: 13px; padding: 7px 14px; border-radius: 999px; background: var(--ink); color: var(--bg)">Leave</a>
+<a href="reports.dc.html" style="text-decoration: none; font-size: 13px; padding: 7px 14px; border-radius: 999px; color: var(--mute)">Reports</a>
+</nav>
+<div style="display: flex; gap: 8px">
+<a href="settings.dc.html" style="display: flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 999px; text-decoration: none; font-size: 13px; font-weight: 500; box-shadow: var(--sh); background: var(--card); color: var(--ink)">Settings</a>
+<button type="button" onClick="{{toggleTheme}}" aria-label="Switch light or dark mode" style="height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--card); color: var(--ink); box-shadow: var(--sh); font: 500 13px Outfit, sans-serif; cursor: pointer">{{themeLabel}}</button>
+<div style="width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-size: 13px; font-weight: 500">VK</div>
+</div>
+</header>
+
+<div class="in" style="display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap">
+<div><h1 style="margin: 0; font-size: 34px; font-weight: 400; letter-spacing: -.5px">Leave &amp; holidays</h1>
+<p style="margin: 4px 0 0; font-size: 13px; color: var(--mute)">November 2026 · {{leaveDays}}&nbsp;leave days across the team · 2 holidays</p></div>
+<span style="font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px">‹ November 2026 ›</span></div>
+
+<div class="cols" style="display: flex; gap: 14px; align-items: flex-start">
+<div style="flex: 1 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+
+<section class="in" style="background: var(--card); border-radius: 26px; padding: 18px 20px; box-shadow: var(--sh); overflow-x: auto">
+<h2 style="margin: 0 0 12px; font-size: 16px; font-weight: 500">Who's away</h2>
+<div style="min-width: 760px">
+<div style="display: grid; grid-template-columns: 80px repeat(30, minmax(0, 1fr)); gap: 3px; font-size: 9px; color: var(--mute); margin-bottom: 4px">
+<span></span><sc-for list="{{dayHead}}" as="h" hint-placeholder-count="30"><span style="{{h.style}}">{{h.d}}</span></sc-for></div>
+<sc-for list="{{strip}}" as="row" hint-placeholder-count="6">
+<div style="display: grid; grid-template-columns: 80px repeat(30, minmax(0, 1fr)); gap: 3px; margin-bottom: 3px; align-items: center">
+<span style="font-size: 12px">{{row.n}}</span>
+<sc-for list="{{row.cells}}" as="c" hint-placeholder-count="30"><span class="{{c.cls}}" title="{{c.title}}" style="{{c.style}}"></span></sc-for>
+</div></sc-for>
+<div style="display: flex; gap: 14px; flex-wrap: wrap; font-size: 11px; color: var(--mute); margin-top: 12px">
+<span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--ink); vertical-align: -1px"></span>&nbsp;Annual</span>
+<span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #E46F3C; vertical-align: -1px"></span>&nbsp;Sick</span>
+<span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 3px; border: 1.5px dashed var(--ink); box-sizing: border-box; vertical-align: -1px"></span>&nbsp;Pending</span>
+<span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #F2B824; vertical-align: -1px"></span>&nbsp;Holiday</span>
+</div></div></section>
+
+<div class="g2" style="display: grid; grid-template-columns: 2fr 1fr; gap: 14px">
+<section class="in" style="animation-delay: .1s; background: var(--card); border-radius: 26px; padding: 18px 20px; box-shadow: var(--sh)">
+<h2 style="margin: 0 0 8px; font-size: 16px; font-weight: 500">Leave register</h2>
+<sc-for list="{{reg}}" as="r" hint-placeholder-count="5">
+<div class="{{r.cls}}" style="display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13px">
+<span style="width: 28px; height: 28px; flex: none; border-radius: 50%; background: var(--pill); display: grid; place-items: center; font-size: 10px; font-weight: 600">{{r.i}}</span>
+<span style="flex: 1; min-width: 0">{{r.n}}<span style="color: var(--mute); font-size: 11px">&nbsp;·&nbsp;{{r.type}}</span></span>
+<span style="color: var(--mute); font-size: 12px; white-space: nowrap">{{r.range}}</span>
+<span style="{{r.pill}}">{{r.status}}</span></div>
+</sc-for></section>
+<section class="in" style="animation-delay: .15s; background: var(--card); border-radius: 26px; padding: 18px 20px; box-shadow: var(--sh)">
+<h2 style="margin: 0 0 8px; font-size: 16px; font-weight: 500">Holidays</h2>
+<div style="display: flex; justify-content: space-between; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13px"><span>Karnataka Rajyotsava</span><span style="color: var(--mute)">Sun 1 Nov</span></div>
+<div style="display: flex; justify-content: space-between; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13px"><span>Deepavali</span><span style="color: var(--mute)">Mon 9 Nov</span></div>
+<div style="display: flex; justify-content: space-between; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13px"><span>Christmas</span><span style="color: var(--mute)">Fri 25 Dec</span></div>
+<button type="button" style="margin-top: 8px; width: 100%; height: 40px; border: 1px dashed var(--mute); border-radius: 14px; background: none; color: var(--ink); font: 400 13px Outfit, sans-serif; cursor: pointer">+ Add holiday</button>
+</section></div>
+</div>
+
+<aside class="side slide" style="flex: 0 0 320px; background: var(--hero); color: var(--heroInk); border-radius: 26px; padding: 20px; box-shadow: var(--sh)">
+<h2 style="margin: 0 0 14px; font-size: 16px; font-weight: 500">Add leave</h2>
+<label style="display: block; font-size: 11px; color: var(--heroMute); margin-bottom: 12px">Person
+<select value="{{who}}" onChange="{{onWho}}" style="display: block; width: 100%; margin-top: 5px; height: 42px; border-radius: 12px; border: 1px solid rgba(128,120,100,.35); background: transparent; color: var(--heroInk); font: 400 14px Outfit, sans-serif; padding: 0 10px">
+<sc-for list="{{people}}" as="p" hint-placeholder-count="6"><option value="{{p}}">{{p}}</option></sc-for></select></label>
+<div style="font-size: 11px; color: var(--heroMute); margin-bottom: 5px">Type</div>
+<div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px">
+<sc-for list="{{types}}" as="ty" hint-placeholder-count="4"><button type="button" onClick="{{ty.pick}}" style="{{ty.style}}">{{ty.l}}</button></sc-for></div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px">
+<label style="font-size: 11px; color: var(--heroMute)">From<select value="{{fromVal}}" onChange="{{onFrom}}" style="display: block; width: 100%; margin-top: 5px; height: 42px; border-radius: 12px; border: 1px solid rgba(128,120,100,.35); background: transparent; color: var(--heroInk); font: 400 14px Outfit, sans-serif; padding: 0 8px"><sc-for list="{{fromDays}}" as="d" hint-placeholder-count="30"><option value="{{d.v}}">{{d.l}}</option></sc-for></select></label>
+<label style="font-size: 11px; color: var(--heroMute)">To<select value="{{toVal}}" onChange="{{onTo}}" style="display: block; width: 100%; margin-top: 5px; height: 42px; border-radius: 12px; border: 1px solid rgba(128,120,100,.35); background: transparent; color: var(--heroInk); font: 400 14px Outfit, sans-serif; padding: 0 8px"><sc-for list="{{toDays}}" as="d" hint-placeholder-count="30"><option value="{{d.v}}">{{d.l}}</option></sc-for></select></label></div>
+<button type="button" onClick="{{toggleHalf}}" aria-pressed="{{half}}" style="width: 100%; display: flex; justify-content: space-between; align-items: center; background: none; border: 0; padding: 6px 0 14px; color: var(--heroInk); font: 400 13px Outfit, sans-serif; cursor: pointer">Half day on the last day
+<span style="{{halfTrack}}"><span class="sw" style="{{halfKnob}}"></span></span></button>
+<div style="font-size: 11px; color: var(--heroMute); margin-bottom: 5px">Status</div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 14px">
+<sc-for list="{{stats}}" as="st" hint-placeholder-count="2"><button type="button" onClick="{{st.pick}}" style="{{st.style}}">{{st.l}}</button></sc-for></div>
+<div style="font-size: 12px; color: var(--heroMute); margin-bottom: 12px; line-height: 1.5">{{impact}}</div>
+<button type="button" onClick="{{save}}" style="width: 100%; height: 46px; border: 0; border-radius: 999px; background: #F2B824; color: #1B1A17; font: 500 14px Outfit, sans-serif; cursor: pointer">Save leave</button>
+</aside>
+</div>
+</div>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status" style="position: fixed; left: 50%; bottom: 28px; background: #1D1C19; color: #F4F1E8; border-radius: 999px; padding: 10px 18px; font-size: 13px; box-shadow: 0 12px 30px rgba(0,0,0,.25)">Leave saved · capacity and at-risk tasks updated</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p){super(p);this.state={dark:null,who:'Vaibhav',type:'Annual',from:23,to:24,half:false,st:'Pending',extra:[],toast:0};}
+  componentWillUnmount(){clearTimeout(this.tt);}
+  renderVals(){
+    const s=this.state,dark=s.dark==null?!!this.props.dark:s.dark;
+    const people=['Vaibhav','Shrey','Vishok','Aditiya','Yasir','Sanskar'];
+    const L=[['Shrey','Annual',10,20,'Approved'],['Vishok','Annual',10,11,'Approved'],['Sanskar','Annual',26,30,'Approved'],['Vaibhav','Sick',2,2,'Approved'],['Sanskar','Sick',10,10,'Approved']].concat(s.extra);
+    const hol={1:1,9:1},wk=d=>{const w=new Date(2026,10,d).getDay();return w===0||w===6;};
+    const wdays=(a,b)=>{let n=0;for(let d=a;d<=b;d++)if(!wk(d)&&!hol[d])n++;return n;};
+    const dayHead=[];for(let d=1;d<=30;d++)dayHead.push({d,style:'text-align:center;'+(d===10?'color:var(--ink);font-weight:600':'')});
+    const strip=people.map(n=>({n,cells:Array.from({length:30},(_,i)=>{const d=i+1,l=L.find(x=>x[0]===n&&x[2]<=d&&d<=x[3]&&!wk(d)&&!hol[d]);
+      let st='height:22px;border-radius:6px;box-sizing:border-box;';let title=d+' Nov';
+      if(hol[d]){st+='background:#F2B824';title+=' · holiday';}else if(wk(d)){st+='background:var(--pill);opacity:.45';}
+      else if(l){title+=' · '+l[1]+' ('+l[4]+')';st+=l[4]==='Pending'?'border:1.5px dashed var(--ink)':l[1]==='Sick'?'background:#E46F3C':'background:var(--ink)';}
+      else st+='background:var(--bg)';
+      if(d===10)st+=';outline:1.5px solid var(--mute)';
+      return {style:st,title,cls:l&&l[5]?'pop':''};})}));
+    const ini=n=>n.slice(0,2).toUpperCase();
+    const reg=L.slice().reverse().map(l=>({i:ini(l[0]),n:l[0],type:l[1]+(l[6]?' · half day':''),range:l[2]===l[3]?l[2]+' Nov':l[2]+'–'+l[3]+' Nov',status:l[4],cls:l[5]?'pop':'',
+      pill:'font-size:11px;border-radius:99px;padding:3px 10px;'+(l[4]==='Pending'?'border:1px dashed var(--mute)':'background:var(--pill)')}));
+    const days=(sel,min)=>Array.from({length:30},(_,i)=>({v:i+1,l:(i+1)+' Nov',sel:i+1===sel})).filter(d=>d.v>=min);
+    const pill=(on)=>'height:34px;padding:0 12px;border-radius:999px;font:400 12px Outfit,sans-serif;cursor:pointer;border:1px solid rgba(128,120,100,.35);'+(on?'background:#F2B824;color:#1B1A17;border-color:#F2B824':'background:transparent;color:var(--heroInk)');
+    const n=Math.max(0,wdays(s.from,s.to)-(s.half?0.5:0));
+    const clash={Vaibhav:'82174 (ends 30 Nov) — its load rises to cover the lost days.',Yasir:'no tasks in that window.',Aditiya:'no tasks after 18 Nov.',Vishok:'87628 (ends 24 Nov) — at risk.',Shrey:'no tasks in that window.',Sanskar:'no tasks in that window.'}[s.who];
+    return {themeCls:dark?'dark':'',themeLabel:dark?'Light mode':'Dark mode',toggleTheme:()=>this.setState({dark:!dark}),
+      leaveDays:L.reduce((a,l)=>a+wdays(l[2],l[3])-(l[6]?0.5:0),0),dayHead,strip,reg,people,
+      onWho:e=>this.setState({who:e.target.value}),onFrom:e=>{const v=+e.target.value;this.setState({from:v,to:Math.max(v,s.to)});},onTo:e=>this.setState({to:+e.target.value}),
+      fromVal:s.from,toVal:s.to,who:s.who,fromDays:days(s.from,1),toDays:days(s.to,s.from),
+      types:['Annual','Sick','Casual','Comp off'].map(l=>({l,pick:()=>this.setState({type:l}),style:pill(s.type===l)})),
+      stats:['Approved','Pending'].map(l=>({l,pick:()=>this.setState({st:l}),style:pill(s.st===l)})),
+      half:s.half,toggleHalf:()=>this.setState({half:!s.half}),
+      halfTrack:'width:40px;height:24px;border-radius:99px;padding:3px;box-sizing:border-box;display:inline-block;background:'+(s.half?'#F2B824':'rgba(128,120,100,.35)'),
+      halfKnob:'display:block;width:18px;height:18px;border-radius:50%;background:#FBFAF5;transform:translateX('+(s.half?16:0)+'px)',
+      impact:s.who+' · '+n+' working day'+(n===1?'':'s')+'. Affects: '+clash+(s.st==='Pending'?' Shown as tentative until approved.':''),
+      save:()=>{this.setState({extra:s.extra.concat([[s.who,s.type,s.from,s.to,s.st,true,s.half]]),toast:1});clearTimeout(this.tt);this.tt=setTimeout(()=>this.setState({toast:0}),2700);},
+      toast:!!s.toast};
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+# Decisions
+
+Every decision the lead makes, newest at the bottom. Format: date · decision · why (if given) · where it's applied.
+
+| Date | Decision | Why / note | Applied in |
+|---|---|---|---|
+| 2026-11-30 | Build for the lead first, then other tech leads, then SaaS for other companies | Staged rollout | Design §2 |
+| 2026-11-30 | Two inputs: manual entry and import (Azure DevOps first; Jira and others later) | | Design §8 |
+| 2026-11-30 | Any domain, not only software teams | Product must generalise | Design §2, §5 |
+| 2026-11-30 | Plan in days now; hours later | | Design §5.1 |
+| 2026-11-30 | App must answer: who's free, who's overloaded, manager summary, is everyone on track | | Design §1, §7 |
+| 2026-11-30 | On-track info comes from the ticket (updated after standup); state mirrors Azure DevOps exactly | | Design §5.3, §8.1 |
+| 2026-11-30 | Two-way sync with Azure DevOps | | Design §8.1 |
+| 2026-11-30 | Approach A: one full-stack web app (Next.js + TypeScript + Postgres) | | Design §4, §10 |
+| 2026-11-30 | Stage 1 plans with Azure DevOps **Tasks only** | | Design §8.1 |
+| 2026-11-30 | Team members don't log in during stage 1 | | Design §9 |
+| 2026-11-30 | Write-back limited to dates and assignee; state changed in Azure DevOps | No standup mode for now | Design §8.1, §14 |
+| 2026-11-30 | Load is effort-based when effort is known, flat % otherwise | | Design §6 |
+| 2026-11-30 | UI style from the reference video (Bento, yellow accent, motion), light + dark, web + mobile | | Canvas |
+| 2026-11-30 | Team for mock data: lead Vikram; React devs Vaibhav, Shrey, Vishok, Aditiya, Yasir, Sanskar | | Canvas, `tests/fixtures/nov-2026.ts` |
+| 2026-11-30 | Azure DevOps approach 1: personal access token + polling | Easiest; webhooks later, Entra ID from stage 2 | Design §8.1 |
+| 2026-11-30 | Auth: Clerk | | Design §9, Plan Task 1 |
+| 2026-11-30 | UI: shadcn/ui with Tailwind | | Design §10, Plan Task 1 |
+| 2026-11-30 | Follow the team's React coding standards, plus the additional and engineering standards | Quality and maintainability | `docs/*standards.md` |
+| 2026-11-30 | Every file and folder in the repo is kebab-case (tool-required names excepted) | | Standards, lint |
+| 2026-11-30 | Mock mode via `NEXT_PUBLIC_APP_MODE=mock`, with MSW | Run and test without live data | Plan Task 11 |
+| 2026-11-30 | Lint and tests mandatory before any push | | Pre-push hook, CI, branch protection |
+| 2026-11-30 | Design ↔ code kept in sync (tokens both ways, components code → canvas, screens canvas → PRs + "As built") | | Plan Task 16 |
+| 2026-11-30 | Parked: ownership/IP, IT approval, deployment, onboarding, PWA, full export, notifications, next-stage plans, SaaS business, success measures | Decide later | Design §16 |
+| 2026-11-30 | Track all work across sessions in `docs/progress/` with `CLAUDE.md` routine | Work happens in multiple sessions | `CLAUDE.md`, Plan Task 1 |
+| 2026-11-30 | Every Claude Code session is new; it must always know previous sessions | Memory lives in the repo, loaded and enforced by hooks | `CLAUDE.md`, `.claude/settings.json`, `scripts/claude-hooks/` |
+| 2026-11-30 | Guard against losing progress when context or usage limits end a session | Checkpoint after every step; automatic snapshot hooks; branch per task | `CLAUDE.md`, `scripts/claude-hooks/snapshot.sh` |
+| 2026-11-30 | Azure DevOps PAT + polling moves into stage 1a (read-only); write-back, conflicts, webhooks stay in 1b | Synced items' dates/state/assignee read-only in the app until 1b | Plan Tasks 12–13, 16–17; Design §2, §8.1 |
+| 2026-11-30 | Design canvas and the reference video always available to every session | Reference video, key frames and a visual/motion spec in `design/reference/`; read before any UI work | `CLAUDE.md`, SessionStart hook |

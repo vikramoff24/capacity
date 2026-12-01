@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Overview — mobile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t{--bg:#F3F0E6;--card:#FBFAF5;--ink:#1B1A17;--mute:#66625A;--line:#E6E0D2;--hero:#1D1C19;--heroInk:#F4F1E8;--heroMute:#A8A396;--pill:#ECE7DA;--glow:rgba(246,200,70,.55)}
+.t.dark{--bg:#121110;--card:#1C1A17;--ink:#F3EFE4;--mute:#A6A194;--line:#2E2B26;--hero:#F4F1E8;--heroInk:#1B1A17;--heroMute:#5E5A51;--pill:#28251F;--glow:rgba(242,184,36,.18)}
+.t,.t *{transition:background-color .45s ease,color .45s ease,border-color .45s ease}
+@keyframes up{from{opacity:0;transform:translateY(12px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.in{animation:up .6s cubic-bezier(.2,.8,.2,1) both}
+.bar{transition:height .9s cubic-bezier(.2,.8,.2,1)}
+</style>
+</helmet>
+<div class="t {{themeCls}}" style="width: 390px; height: 844px; overflow: hidden; position: relative; box-sizing: border-box; padding: 18px 16px 0; background: radial-gradient(420px 380px at 100% 100%, var(--glow), transparent 70%), var(--bg); color: var(--ink); font-family: Outfit, Inter, system-ui, sans-serif">
+<header style="display: flex; justify-content: space-between; align-items: center">
+<div style="display: flex; align-items: center; gap: 8px; background: var(--card); border-radius: 999px; padding: 7px 12px 7px 9px; font-size: 13px; font-weight: 500"><span style="width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(90deg, var(--ink) 50%, #F2B824 50%)"></span>Capacity</div>
+<div style="display: flex; gap: 8px">
+<button type="button" onClick="{{toggleTheme}}" aria-label="Switch light or dark mode" style="width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--card); color: var(--ink); display: grid; place-items: center; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"></path></svg></button>
+<button type="button" aria-label="Notifications, 3 new" style="position: relative; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--card); color: var(--ink); display: grid; place-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"></path></svg><span style="position: absolute; top: 8px; right: 9px; width: 8px; height: 8px; border-radius: 50%; background: #F2B824"></span></button>
+</div></header>
+
+<h1 class="in" style="margin: 18px 0 4px; font-size: 26px; font-weight: 400">Good morning, Vikram</h1>
+<p class="in" style="margin: 0 0 14px; font-size: 13px; color: var(--mute); animation-delay: .05s">Tue 10 Nov · 3 working, 3 on leave</p>
+
+<div class="in" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; animation-delay: .1s">
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="4"><div style="background: var(--card); border-radius: 18px; padding: 10px"><div style="font-size: 26px; font-weight: 300">{{k.v}}</div><div style="font-size: 10px; color: var(--mute)">{{k.l}}</div></div></sc-for>
+</div>
+
+<section class="in" style="animation-delay: .18s; margin-top: 12px; background: var(--hero); color: var(--heroInk); border-radius: 24px; padding: 16px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 15px; font-weight: 500">Needs attention</h2><span style="font-size: 24px; font-weight: 300">6</span></div>
+<div style="display: grid; grid-template-columns: 3fr 2fr 1fr; gap: 4px; margin: 10px 0 8px"><span style="height: 6px; border-radius: 99px; background: #F2B824"></span><span style="height: 6px; border-radius: 99px; background: var(--heroMute)"></span><span style="height: 6px; border-radius: 99px; background: #E46F3C"></span></div>
+<sc-for list="{{risks}}" as="r" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid rgba(128,120,100,.25)"><span style="width: 28px; height: 28px; flex: none; border-radius: 50%; background: rgba(128,120,100,.22); display: grid; place-items: center; font-size: 10px; font-weight: 600">{{r.i}}</span><div style="flex: 1; min-width: 0"><div style="font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.t}}</div><div style="font-size: 11px; color: var(--heroMute)">{{r.s}}</div></div><span style="font-size: 10px; border-radius: 99px; padding: 2px 8px; background: #F2B824; color: #1B1A17">{{r.tag}}</span></div>
+</sc-for>
+<a href="work-items-mobile.dc.html" style="display: block; text-align: center; margin-top: 6px; font-size: 12px; color: var(--heroMute)">See all 6</a>
+</section>
+
+<section class="in" style="animation-delay: .26s; margin-top: 12px; background: var(--card); border-radius: 24px; padding: 16px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 15px; font-weight: 500">Team load</h2><span style="font-size: 11px; color: var(--mute)">61% avg · Nov</span></div>
+<div style="display: flex; align-items: flex-end; justify-content: space-between; height: 110px; margin-top: 10px">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="11"><div style="flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px"><span class="bar" style="{{b.style}}"></span><span style="font-size: 9px; color: var(--mute)">{{b.i}}</span></div></sc-for>
+</div></section>
+
+<nav aria-label="Main" style="position: absolute; left: 12px; right: 12px; bottom: 14px; display: flex; justify-content: space-between; background: var(--card); border-radius: 999px; padding: 5px; box-shadow: 0 10px 30px rgba(0,0,0,.25)">
+<a href="overview-mobile.dc.html" style="flex: 1; text-align: center; text-decoration: none; font-size: 12px; padding: 12px 0; border-radius: 999px; background: var(--ink); color: var(--bg)">Overview</a>
+<a href="timeline-mobile.dc.html" style="flex: 1; text-align: center; text-decoration: none; font-size: 12px; padding: 12px 0; color: var(--mute)">Timeline</a>
+<a href="work-items-mobile.dc.html" style="flex: 1; text-align: center; text-decoration: none; font-size: 12px; padding: 12px 0; color: var(--mute)">Work</a>
+<a href="leave-mobile.dc.html" style="flex: 1; text-align: center; text-decoration: none; font-size: 12px; padding: 12px 0; color: var(--mute)">Leave</a>
+<a href="settings-mobile.dc.html" style="flex: 1; text-align: center; text-decoration: none; font-size: 12px; padding: 12px 0; color: var(--mute)">More</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":true},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){super(p);this.state={dark:null,p:0};}
+  componentDidMount(){const t0=performance.now();const f=(t)=>{const k=Math.min(1,(t-t0)/1200);this.setState({p:1-Math.pow(1-k,3)});if(k<1)this.raf=requestAnimationFrame(f);};this.raf=requestAnimationFrame(f);}
+  componentWillUnmount(){cancelAnimationFrame(this.raf);}
+  renderVals(){
+    const s=this.state,p=s.p,dark=s.dark==null?(this.props.dark??true):s.dark;
+    const U=[['VA',94.7],['SH',45.5],['VI',66.7],['AD',55],['YA',65],['SA',25]];
+    return {themeCls:dark?'dark':'',toggleTheme:()=>this.setState({dark:!dark}),
+      kpis:[{v:Math.round(6*p),l:'React devs'},{v:Math.round(3*p),l:'On leave'},{v:Math.round(1*p),l:'Overloaded'},{v:Math.round(61*p)+'%',l:'Utilised'}],
+      risks:[{i:'VA',t:'80021 PA linked PHARMA Automation',s:'Vaibhav · ended 4 Nov',tag:'Overdue'},{i:'SH',t:'28143',s:'Shrey · due 11 Nov, on leave',tag:'At risk'},{i:'AD',t:'Overloaded 12–13 Nov',s:'Aditiya · 200%',tag:'Over'}],
+      bars:U.map(u=>({i:u[0],style:'width:10px;border-radius:99px;height:'+Math.max(4,u[1]*p*0.85)+'%;background:'+(u[0]==='AD'?'#F2B824':'var(--ink)')}))};
+  }
+}
+</script>
+</body>
+</html>
