@@ -1,19 +1,20 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/cn"
+import {
+  type DayButton,
+  DayPicker,
+  getDefaultClassNames,
+} from "react-day-picker"
+
 import {
   ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
 } from "lucide-react"
-import {
-  DayPicker,
-  getDefaultClassNames,
-  type DayButton,
-} from "react-day-picker"
 
 import { Button, buttonVariants } from "@/components/ui/button"
+import { cn } from "@/lib/cn"
 
 function Calendar({
   className,

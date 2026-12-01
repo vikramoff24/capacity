@@ -1,8 +1,10 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/cn"
+
 import { Popover as PopoverPrimitive } from "radix-ui"
+
+import { cn } from "@/lib/cn"
 
 function Popover({
   ...props

@@ -1,9 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/cn"
+
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react"
 import { Select as SelectPrimitive } from "radix-ui"
+
+import { cn } from "@/lib/cn"
 
 function Select({
   ...props

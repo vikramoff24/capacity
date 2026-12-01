@@ -1,6 +1,5 @@
-import { existsSync } from 'node:fs';
-
 import { defineConfig, devices } from '@playwright/test';
+import { existsSync } from 'node:fs';
 
 // The live project needs the Clerk keys and test user from .env.local (Next.js loads it for the app itself).
 const LOCAL_ENV_FILE = '.env.local';

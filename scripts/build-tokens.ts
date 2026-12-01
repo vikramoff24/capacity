@@ -5,7 +5,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-
 import { z } from 'zod';
 
 const themedSchema = z.object({ light: z.string(), dark: z.string() });

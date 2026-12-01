@@ -1,8 +1,10 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/cn"
+
 import { Label as LabelPrimitive } from "radix-ui"
+
+import { cn } from "@/lib/cn"
 
 function Label({
   className,
