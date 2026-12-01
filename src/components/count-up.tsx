@@ -2,12 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { animate } from 'motion/react';
+import { cubicBezier } from 'motion/react';
 
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { cn } from '@/lib/cn';
 import { DEFAULT_LOCALE } from '@/lib/format';
-import { DURATION_COUNT_UP, EASE_COUNT_POINTS, toSeconds } from '@/lib/motion';
+import { DURATION_COUNT_UP, EASE_COUNT_POINTS } from '@/lib/motion';
+
+const easeCount = cubicBezier(...EASE_COUNT_POINTS);
 
 interface CountUpProps {
   value: number;
@@ -33,15 +35,16 @@ export function CountUp({ value, suffix = '', decimals = 0, className }: CountUp
 
   useEffect(() => {
     if (reduced) return undefined;
-    const controls = animate(from.current, value, {
-      duration: toSeconds(DURATION_COUNT_UP),
-      ease: EASE_COUNT_POINTS,
-      onUpdate: (latest) => {
-        from.current = latest;
-        setShown(latest);
-      },
+    // A plain frame loop rather than motion's `animate`, which would pull the whole engine into first load.
+    const start = from.current;
+    const startedAt = performance.now();
+    let frame = requestAnimationFrame(function tick(now: number) {
+      const progress = Math.min(1, (now - startedAt) / DURATION_COUNT_UP);
+      from.current = start + (value - start) * easeCount(progress);
+      setShown(from.current);
+      if (progress < 1) frame = requestAnimationFrame(tick);
     });
-    return () => controls.stop();
+    return () => cancelAnimationFrame(frame);
   }, [value, reduced]);
 
   const text = (n: number) => `${formatter.format(n)}${suffix}`;

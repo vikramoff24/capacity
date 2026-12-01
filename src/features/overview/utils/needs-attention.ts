@@ -1,5 +1,5 @@
 import type { ItemHealth } from '@/engine/health';
-import type { LoadGrid } from '@/engine/load';
+import type { DayCell, LoadGrid } from '@/engine/load';
 import type { EngineInput, ISODate, WorkItem } from '@/engine/types';
 import { type TeamData, workItemMeta } from '@/lib/team-data';
 import { assigneesOf, personName } from '@/lib/team-insights';
@@ -8,14 +8,26 @@ import type { AttentionEntry } from '../types/overview-view';
 
 const byEnd = (a: WorkItem, b: WorkItem): number => (a.end ?? '').localeCompare(b.end ?? '');
 
+interface Overload {
+  days: ISODate[];
+  /** Highest load ÷ available on those days (2 = 200%). */
+  peak: number;
+}
+
+const ratioOf = (cell: DayCell): number => (cell.available > 0 ? cell.load / cell.available : 0);
+
 /** Overloaded days from today on, per person, in person order. */
-function overloadDays(input: EngineInput, grid: LoadGrid): Map<string, ISODate[]> {
-  const result = new Map<string, ISODate[]>();
+function overloadDays(input: EngineInput, grid: LoadGrid): Map<string, Overload> {
+  const result = new Map<string, Overload>();
   for (const person of input.people.filter((p) => p.active)) {
-    const days = [...(grid.get(person.id) ?? new Map())]
-      .filter(([d, cell]) => d >= input.today && cell.overloaded)
-      .map(([d]) => d);
-    if (days.length > 0) result.set(person.id, days);
+    const cells = [...(grid.get(person.id) ?? new Map<ISODate, DayCell>())].filter(
+      ([d, cell]) => d >= input.today && cell.overloaded,
+    );
+    if (cells.length === 0) continue;
+    result.set(person.id, {
+      days: cells.map(([d]) => d),
+      peak: Math.max(...cells.map(([, cell]) => ratioOf(cell))),
+    });
   }
   return result;
 }
@@ -23,7 +35,7 @@ function overloadDays(input: EngineInput, grid: LoadGrid): Map<string, ISODate[]
 interface Ctx {
   data: TeamData;
   health: Map<string, ItemHealth>;
-  overloaded: Map<string, ISODate[]>;
+  overloaded: Map<string, Overload>;
 }
 
 const itemFields = ({ data }: Ctx, item: WorkItem) => ({
@@ -60,11 +72,12 @@ export function needsAttention(data: TeamData, opts: { health: Map<string, ItemH
     if (coveredByOverload(ctx, item, reasons)) return [];
     return [{ kind: 'at_risk' as const, ...itemFields(ctx, item), end: item.end, reasons }];
   });
-  const people: AttentionEntry[] = [...ctx.overloaded].map(([personId, days]) => ({
+  const people: AttentionEntry[] = [...ctx.overloaded].map(([personId, { days, peak }]) => ({
     kind: 'overloaded',
     personId,
     name: personName(data.input, personId),
     days,
+    peak,
   }));
   return [...overdue, ...atRisk, ...people];
 }

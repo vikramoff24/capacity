@@ -12,11 +12,7 @@
 
 /* Striped track for chart bars that are not highlighted (canvas "Team load"). */
 @utility bg-stripes {
-  background-image: repeating-linear-gradient(
-    0deg,
-    var(--muted-foreground) 0 3px,
-    transparent 3px 5px
-  );
+  background-image: repeating-linear-gradient(0deg, var(--muted-foreground) 0 3px, transparent 3px 5px);
 }
 
 /* shadcn variables mapped onto the generated design tokens (design/tokens.json). */
@@ -39,6 +35,37 @@
 
 @theme inline {
   --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --text-display: var(--token-font-display-size);
+  --text-kpi: var(--token-font-kpi-size);
+  --animate-caret: caret 1s steps(1) infinite;
+
+  --animate-card-in: card-in var(--token-motion-duration-slow) var(--token-motion-ease-out) var(--delay, 0ms)
+    both;
+  --animate-pop-in: pop-in var(--token-motion-duration-pop) var(--token-motion-ease-pop) var(--delay, 0ms)
+    both;
+
+  /* Motion spec #1: cards fade up 14px from a blur. */
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+      filter: blur(8px);
+    }
+  }
+
+  /* Motion spec #5 and #6: checks and chips pop in. */
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+  }
+
+  @keyframes caret {
+    50% {
+      opacity: 0;
+    }
+  }
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

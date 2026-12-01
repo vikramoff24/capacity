@@ -1,15 +1,13 @@
 import { differenceInCalendarDays } from 'date-fns';
 import { eq } from 'drizzle-orm';
 
-import type { Database } from '@/db/client';
-import { loadTeamData, resolveTeam, type TeamRow } from '@/db/load-input';
+import { resolveTeam, type TeamRow } from '@/db/load-input';
 import { holidayCalendars, holidays, people, stateMappings, userSettings } from '@/db/schema';
 import { scoped } from '@/db/scoped';
 import { readSnapshots } from '@/db/snapshots';
 import { parseISODate } from '@/engine/calendar';
 import type { Period } from '@/engine/period';
 import { buildLeaveView, type LeaveParams, type LeaveView } from '@/features/leave';
-import { buildOverviewView, type OverviewParams, type OverviewView } from '@/features/overview';
 import { buildPeopleView, type PeopleView } from '@/features/people';
 import { buildReportsView, MAX_REPORT_DAYS, type ReportsParams, type ReportsView } from '@/features/reports';
 import { buildSettingsView, type SettingsParams, type SettingsView } from '@/features/settings';
@@ -17,30 +15,17 @@ import { buildTimelineView, type TimelineParams, type TimelineView } from '@/fea
 import { buildWorkItemsView, type WorkItemsParams, type WorkItemsView } from '@/features/work-items';
 import { monthOf, monthRange } from '@/lib/date-ranges';
 import { AppError, MESSAGES } from '@/lib/errors';
-import type { TeamData } from '@/lib/team-data';
-import { getToday, previousDay } from '@/lib/today';
+import { previousDay } from '@/lib/today';
+
+import { teamData, type TeamParam, type ViewContext } from './team-loader';
 
 /**
  * One loader per screen: resolve the team, read its data with a fixed number of queries, run the pure view
- * builder. Route handlers call these after `requireOrg()`, and pages can call them to prefetch on the server.
+ * builder. Route handlers call these after `requireOrg()`. Pages prefetch with a per-view module instead
+ * (`overview-loader.ts`), so their server graph does not reach every feature's client hooks.
  */
-export interface ViewContext {
-  db: Database;
-  orgId: string;
-  clerkUserId: string;
-}
-
-interface TeamParam {
-  team?: string;
-}
-
-async function teamData({ db, orgId }: ViewContext, { team }: TeamParam): Promise<TeamData> {
-  const row = await resolveTeam(db, orgId, team);
-  return loadTeamData({ db, orgId, teamId: row.id, today: getToday(row.timezone) });
-}
-
-export const loadOverviewView = async (ctx: ViewContext, params: OverviewParams): Promise<OverviewView> =>
-  buildOverviewView(await teamData(ctx, params));
+export type { ViewContext } from './team-loader';
+export { loadOverviewView } from './overview-loader';
 
 export const loadTimelineView = async (ctx: ViewContext, params: TimelineParams): Promise<TimelineView> =>
   buildTimelineView(await teamData(ctx, params), { personId: params.person, month: params.month });
