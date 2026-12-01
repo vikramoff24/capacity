@@ -20,7 +20,9 @@
     "progress:check": "tsx scripts/check-progress.ts",
     "prepare": "husky",
     "test:watch": "vitest",
-    "size": "size-limit"
+    "size": "size-limit",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
     "@clerk/nextjs": "7.10.11",
