@@ -9,3 +9,8 @@ export const NO_DAY = 0;
 export const DEFAULT_WORKING_WEEKDAYS = [1, 2, 3, 4, 5];
 /** Default hours in a working day; stored, unused in the UI. */
 export const DEFAULT_HOURS_PER_DAY = 8;
+
+/** Day figures are rounded to this many decimal places (matches the `numeric(6,2)` columns). */
+export const DAY_DECIMALS = 2;
+/** Capacity is stored as a percentage; divide by this to get a fraction. */
+export const PERCENT = 100;
