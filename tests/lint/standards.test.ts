@@ -18,7 +18,14 @@ const component = (body: string) => `export function Card() {\n  return ${body};
 
 describe('code standards lint', () => {
   beforeAll(() => {
-    eslint = new ESLint({ cwd: ROOT });
+    // Virtual files are not on disk, so the type-aware parser can't load them: turn type information off here.
+    eslint = new ESLint({
+      cwd: ROOT,
+      overrideConfig: {
+        languageOptions: { parserOptions: { projectService: false, project: null } },
+        rules: { '@typescript-eslint/switch-exhaustiveness-check': 'off' },
+      },
+    });
   });
 
   it(
@@ -51,7 +58,10 @@ describe('code standards lint', () => {
   it(
     'rejects a component longer than 300 lines',
     async () => {
-      const lines = Array.from({ length: MAX_COMPONENT_LINES + 1 }, (_, i) => `export const LINE_${i} = ${i};`);
+      const lines = Array.from(
+        { length: MAX_COMPONENT_LINES + 1 },
+        (_, i) => `export const LINE_${i} = ${i};`,
+      );
       const ids = await ruleIds(`${lines.join('\n')}\n`, 'src/features/people/components/big-card.tsx');
       expect(ids).toContain('max-lines');
     },

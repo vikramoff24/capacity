@@ -1,6 +1,6 @@
-@import "tailwindcss";
-@import "tw-animate-css";
-@import "../styles/tokens.generated.css";
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '../styles/tokens.generated.css';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -71,7 +71,7 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground min-h-dvh;
+    @apply min-h-dvh bg-background text-foreground;
     background-image: radial-gradient(60rem 40rem at 100% 100%, var(--glow), transparent 70%);
     background-attachment: fixed;
   }

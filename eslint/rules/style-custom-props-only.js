@@ -30,14 +30,16 @@ module.exports = {
     return {
       JSXAttribute(node) {
         if (node.name.type !== 'JSXIdentifier' || node.name.name !== 'style') return;
-        const container = node.value && node.value.type === 'JSXExpressionContainer' ? node.value.expression : null;
+        const container =
+          node.value && node.value.type === 'JSXExpressionContainer' ? node.value.expression : null;
         const expression = unwrapTypeAssertions(container);
         if (!expression || expression.type !== 'ObjectExpression') {
           context.report({ node, messageId: 'notObjectLiteral' });
           return;
         }
         for (const property of expression.properties) {
-          if (!isCustomPropertyKey(property)) context.report({ node: property, messageId: 'notCustomProperty' });
+          if (!isCustomPropertyKey(property))
+            context.report({ node: property, messageId: 'notCustomProperty' });
         }
       },
     };

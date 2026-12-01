@@ -29,7 +29,8 @@ export interface TokenPaths {
   tsPath: string;
 }
 
-const HEADER = 'Generated from design/tokens.json by scripts/build-tokens.ts — do not edit. Run `pnpm tokens`.';
+const HEADER =
+  'Generated from design/tokens.json by scripts/build-tokens.ts — do not edit. Run `pnpm tokens`.';
 const MS_SUFFIX_KEYS = /^duration-/;
 const INDENT = '  ';
 
@@ -40,7 +41,9 @@ const sortedEntries = <T>(record: Record<string, T> | undefined): [string, T][] 
 
 function themedLines(tokens: Tokens, theme: Theme): string[] {
   const colours = sortedEntries(tokens.color).map(([key, value]) => `--${key}: ${value[theme]};`);
-  const shadows = sortedEntries(tokens.shadow).map(([key, value]) => `--token-shadow-${key}: ${value[theme]};`);
+  const shadows = sortedEntries(tokens.shadow).map(
+    ([key, value]) => `--token-shadow-${key}: ${value[theme]};`,
+  );
   return [...colours, ...shadows];
 }
 
@@ -70,11 +73,13 @@ function buildCss(tokens: Tokens): string {
   ].join('\n');
 }
 
-const literal = (value: unknown): string => (typeof value === 'string' ? `'${value}'` : JSON.stringify(value));
+const literal = (value: unknown): string =>
+  typeof value === 'string' ? `'${value}'` : JSON.stringify(value);
 
 function constLines(prefix: string, record: Record<string, unknown> | undefined): string[] {
   return sortedEntries(record).map(
-    ([key, value]) => `export const ${toConstName(prefix + key)} = ${literal(value)}${Array.isArray(value) ? ' as const' : ''};`,
+    ([key, value]) =>
+      `export const ${toConstName(prefix + key)} = ${literal(value)}${Array.isArray(value) ? ' as const' : ''};`,
   );
 }
 
@@ -104,7 +109,8 @@ export function generateTokens(input: unknown): { css: string; ts: string } {
   return { css: buildCss(tokens), ts: buildTs(tokens) };
 }
 
-const readGenerated = (paths: TokenPaths) => generateTokens(JSON.parse(readFileSync(paths.tokensPath, 'utf8')));
+const readGenerated = (paths: TokenPaths) =>
+  generateTokens(JSON.parse(readFileSync(paths.tokensPath, 'utf8')));
 
 /** Writes both generated files from the tokens file. */
 export function writeTokens(paths: TokenPaths): void {

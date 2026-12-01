@@ -11,7 +11,8 @@ export function makeQueryClient(): QueryClient {
     defaultOptions: {
       queries: { staleTime: QUERY_STALE_TIME_MS },
       dehydrate: {
-        shouldDehydrateQuery: (query) => defaultShouldDehydrateQuery(query) || query.state.status === 'pending',
+        shouldDehydrateQuery: (query) =>
+          defaultShouldDehydrateQuery(query) || query.state.status === 'pending',
       },
     },
   });
