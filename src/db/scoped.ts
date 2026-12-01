@@ -1,9 +1,10 @@
-import { and, eq, type SQL, sql } from 'drizzle-orm';
+import { and, eq, inArray, type SQL, sql } from 'drizzle-orm';
 import { toSnakeCase } from 'drizzle-orm/casing';
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import { z } from 'zod';
 
 import { type Database, getDb } from './client';
+import { dailySnapshots, people } from './schema';
 
 /** A table that belongs to an organisation: every table except `organisations` itself. */
 export type OrgTable = PgTable & { id: PgColumn; organisationId: PgColumn };
@@ -141,6 +142,51 @@ async function removeRow(scope: Scope, table: OrgTable, id: string): Promise<num
   return deleted.length;
 }
 
+/** Throws unless every id is a person in this organisation. */
+async function assertOwnPeople(db: Database, scope: Scope, personIds: string[]): Promise<void> {
+  const ids = [...new Set(personIds)];
+  const owned = await db
+    .select({ id: people.id })
+    .from(people)
+    .where(and(eq(people.organisationId, scope.organisationId), inArray(people.id, ids)));
+  if (owned.length !== ids.length) throw new Error('Snapshot rows name people from another organisation');
+}
+
+/**
+ * Inserts or replaces snapshot rows on `(person_id, date)` in one transaction, so a re-run never duplicates.
+ * Every person must belong to this organisation, and a conflicting row is only replaced when it is ours.
+ */
+async function upsertSnapshotRows(
+  scope: Scope,
+  rows: ScopedInsert<typeof dailySnapshots>[],
+): Promise<number> {
+  if (rows.length === 0) return 0;
+  return scope.db.transaction(async (tx) => {
+    await assertOwnPeople(
+      tx,
+      scope,
+      rows.map((r) => r.personId),
+    );
+    const written = await tx
+      .insert(dailySnapshots)
+      .values(rows.map((row) => ({ ...row, organisationId: scope.organisationId })))
+      .onConflictDoUpdate({
+        target: [dailySnapshots.personId, dailySnapshots.date],
+        set: {
+          available: sql`excluded.available`,
+          load: sql`excluded.load`,
+          leave: sql`excluded.leave`,
+          isOverloaded: sql`excluded.is_overloaded`,
+          items: sql`excluded.items`,
+          updatedAt: sql`now()`,
+        },
+        setWhere: eq(dailySnapshots.organisationId, scope.organisationId),
+      })
+      .returning({ id: dailySnapshots.id });
+    return written.length;
+  });
+}
+
 /**
  * The only way to read or write organisation data. Every query it builds filters (or sets) `organisation_id`,
  * so an unscoped query cannot be written through it. Pass `db` in tests; the app uses its default client.
@@ -167,6 +213,8 @@ export function scoped(orgId: string, db: Database = getDb()) {
       updateWhere(scope, table, { where, patch }),
     /** Deletes every row of this organisation matching `where`; returns the number deleted. */
     removeWhere: (table: OrgTable, where: SQL | undefined) => removeWhere(scope, table, where),
+    /** Upserts daily snapshots on `(person_id, date)` in a transaction; returns the number of rows written. */
+    upsertSnapshots: (rows: ScopedInsert<typeof dailySnapshots>[]) => upsertSnapshotRows(scope, rows),
   };
 }
 

@@ -43,7 +43,7 @@ function utilisation(load: number, available: number): number {
   return available > NO_DAY ? load / available : NO_DAY;
 }
 
-interface DayAt {
+export interface DayAt {
   d: ISODate;
   cell: DayCell;
 }
@@ -70,9 +70,10 @@ function complete(rows: PersonCells[], days: ISODate[]): boolean {
   return rows.every((r) => r.cells.length === days.length);
 }
 
-interface DayFigure {
+/** One person-day: what they would have worked with no leave, and that day's cell. */
+export interface DayFigure {
   working: number;
-  cell: DayCell;
+  cell: Pick<DayCell, 'available' | 'leave' | 'load' | 'overloaded'>;
 }
 
 function addDay(t: Totals, { working, cell }: DayFigure): Totals {
@@ -97,16 +98,26 @@ function rounded(t: Totals): Totals {
   };
 }
 
-function personSummary(input: EngineInput, { person, cells }: PersonCells): PersonSummary {
-  const totals = cells.reduce((t, { d, cell }) => {
-    const working = (workingDayValue(input.calendar, d) * person.capacityPct) / PERCENT;
-    return addDay(t, { working, cell });
-  }, ZERO);
-  const r = rounded(totals);
-  return { personId: person.id, ...r, utilisation: utilisation(r.load, r.available) };
+/** One person's summary from their day figures (spec §6 "Period figures"). */
+export function summariseDays(personId: string, days: DayFigure[]): PersonSummary {
+  const r = rounded(days.reduce(addDay, ZERO));
+  return { personId, ...r, utilisation: utilisation(r.load, r.available) };
 }
 
-function teamSummary(people: PersonSummary[]): TeamSummary {
+/** A person's figure for one grid cell: working = working-day value × capacity. */
+export function liveDay(input: EngineInput, person: Person, { d, cell }: DayAt): DayFigure {
+  return { working: (workingDayValue(input.calendar, d) * person.capacityPct) / PERCENT, cell };
+}
+
+function personSummary(input: EngineInput, { person, cells }: PersonCells): PersonSummary {
+  return summariseDays(
+    person.id,
+    cells.map((c) => liveDay(input, person, c)),
+  );
+}
+
+/** The team row from the people rows: every figure is their sum. */
+export function teamSummary(people: PersonSummary[]): TeamSummary {
   const totals = rounded(
     people.reduce<Totals>(
       (t, p) => ({
