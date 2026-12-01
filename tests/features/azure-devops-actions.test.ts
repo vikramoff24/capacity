@@ -118,6 +118,16 @@ describe('testAzureDevOpsConnection', () => {
     });
     expect(result).toMatchObject({ ok: false, code: 'INVALID_INPUT' });
   });
+
+  it('refuses a host that is not Azure DevOps, so the token is never sent elsewhere', async () => {
+    const result = await testAzureDevOpsConnection({
+      ...connection,
+      organizationUrl: 'https://attacker.example/mock-org',
+      token: TOKEN,
+    });
+    expect(result).toMatchObject({ ok: false, code: 'INVALID_INPUT' });
+    expect(ado.requests).toHaveLength(0);
+  });
 });
 
 describe('saveAzureDevOpsConnection', () => {

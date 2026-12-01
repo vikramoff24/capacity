@@ -10,9 +10,16 @@ const MAX_TOKEN_LENGTH = 200;
 
 const text = (max: number) => z.string().trim().min(1, 'Required').max(max);
 
+/** Azure DevOps Services hosts only, so the token can't be sent anywhere else (no on-premises server in stage 1a). */
+const ADO_HOSTNAME = /^(dev\.azure\.com|[a-z0-9-]+\.visualstudio\.com)$/i;
+
 /** `https://dev.azure.com/<organisation>`: https only, so the token never travels unencrypted. */
 const organizationUrl = z
-  .url({ protocol: /^https$/, message: 'Enter the https:// address of your Azure DevOps organisation' })
+  .url({
+    protocol: /^https$/,
+    hostname: ADO_HOSTNAME,
+    message: 'Enter the https://dev.azure.com/… address of your Azure DevOps organisation',
+  })
   .transform((url) => url.replace(/\/+$/, ''));
 
 const token = text(MAX_TOKEN_LENGTH);
