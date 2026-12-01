@@ -31,3 +31,9 @@ Append a new entry at the bottom at the end of every session.
 - **Later:** the lead asked when the frontend starts. Task 15a (shared UI components) is now running as a third parallel agent; the screens still wait for Tasks 10–11. Running: Tasks 9, 14 and 15a.
 - **Later:** Task 9 (ADO CSV import, idempotent commit) reviewed. Found more damage from the worktree hook leak: `core.bare=true` (repaired by the Task 9 agent) and a test identity plus gpgsign=false in `.git/config` (removed). Authors reset on unpushed commits; PR #10 should be squash-merged. The fix was cherry-picked into Task 9.
 - **Later:** pushing Task 14 from a worktree let `check-progress.test.ts` commit its throwaway commits onto the real branch (inherited `GIT_DIR`). Fixed with `tests/setup/strip-git-env.ts`; Task 14 re-pushed as `task-14-nightly-snapshots` (PR #10); the junk branch `task-14-snapshots` is left for the lead to delete. The lead asked for autonomous work using the most subagents, so Tasks 10 and 12 started in parallel with 9 and 15a.
+
+## 2026-12-02 · Claude Code · parallel build, merges
+- **Merged (squash, by Claude with the lead's autonomy approval):** #13 (uuid audit override + strip-git-env test fix), #10 (Task 14), #11 (Task 9), #12 (Task 15a), #14 (Task 12), #15 (Task 10). Conflicts in progress docs and `scoped.ts` were resolved by combining both sides; Task 10 + 12 were reconciled (schema split into base/core/integrations with no DB change; one `ActionResult`/`ErrorCode`).
+- **Incidents:** a second hook leak from a worktree push (core.bare, hooks off, Test identity) was repaired; CI audit failure (uuid advisory) fixed; one flaky Google Fonts download in CI passed on re-run. The junk remote branch `task-14-snapshots` couldn't be deleted (blocked); the lead can delete it.
+- **Running:** Tasks 11, 13 and 15b in parallel worktrees.
+- **Next:** review and merge each; then Tasks 16 ∥ 17; then 18.
