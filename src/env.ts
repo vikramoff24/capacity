@@ -1,10 +1,20 @@
 import { createEnv } from '@t3-oss/env-nextjs';
 import { z } from 'zod';
 
+import { APP_MODES, assertModeAllowed } from './mocks/mode';
+import { MOCK_SCENARIOS } from './mocks/scenarios';
+
 const TOKEN_KEY_BYTES = 32;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 const isBase64Key = (value: string): boolean => Buffer.from(value, 'base64').length === TOKEN_KEY_BYTES;
+
+// Mock mode never runs in production, whatever else is set (checked even when validation is skipped).
+assertModeAllowed({ mode: process.env.NEXT_PUBLIC_APP_MODE, appEnv: process.env.APP_ENV });
+
+/** Mock mode needs none of the live services, so their settings are optional there (plan, Task 11). */
+const IS_MOCK = process.env.NEXT_PUBLIC_APP_MODE === 'mock';
+const liveOnly = <T extends z.ZodType>(schema: T) => (IS_MOCK ? schema.optional() : schema);
 
 /**
  * Every environment variable, validated with zod (see .env.example). The app refuses to start with a clear
@@ -13,20 +23,28 @@ const isBase64Key = (value: string): boolean => Buffer.from(value, 'base64').len
  */
 export const env = createEnv({
   server: {
-    DATABASE_URL: z.url(),
-    CLERK_SECRET_KEY: z.string().startsWith('sk_'),
+    /** `production` on the production deployment; mock mode refuses to start there. */
+    APP_ENV: z.string().optional(),
+    DATABASE_URL: liveOnly(z.url()),
+    CLERK_SECRET_KEY: liveOnly(z.string().startsWith('sk_')),
     CLERK_TEST_USER_EMAIL: z.email().optional(),
     CLERK_TEST_USER_PASSWORD: z.string().optional(),
-    CRON_SECRET: z.string().min(16),
-    TOKEN_ENCRYPTION_KEY: z.string().refine(isBase64Key, `Must be ${TOKEN_KEY_BYTES} bytes, base64-encoded`),
+    CRON_SECRET: liveOnly(z.string().min(16)),
+    TOKEN_ENCRYPTION_KEY: liveOnly(
+      z.string().refine(isBase64Key, `Must be ${TOKEN_KEY_BYTES} bytes, base64-encoded`),
+    ),
     APP_TODAY: z.string().regex(ISO_DATE, 'Must be YYYY-MM-DD').optional(),
     APP_TIMEZONE: z.string().default('Asia/Kolkata'),
   },
   client: {
-    NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: z.string().startsWith('pk_'),
+    NEXT_PUBLIC_APP_MODE: z.enum(APP_MODES).default('live'),
+    NEXT_PUBLIC_MOCK_SCENARIO: z.enum(MOCK_SCENARIOS).optional(),
+    NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: liveOnly(z.string().startsWith('pk_')),
     NEXT_PUBLIC_CLERK_SIGN_IN_URL: z.string().startsWith('/').default('/sign-in'),
   },
   experimental__runtimeEnv: {
+    NEXT_PUBLIC_APP_MODE: process.env.NEXT_PUBLIC_APP_MODE,
+    NEXT_PUBLIC_MOCK_SCENARIO: process.env.NEXT_PUBLIC_MOCK_SCENARIO,
     NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY,
     NEXT_PUBLIC_CLERK_SIGN_IN_URL: process.env.NEXT_PUBLIC_CLERK_SIGN_IN_URL,
   },

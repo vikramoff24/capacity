@@ -30,6 +30,9 @@ const SECRETS = [
   'APP_TODAY',
 ];
 
+/** Migrating and seeding the in-memory database takes seconds, more under coverage. */
+const MOCK_DB_TIMEOUT = { timeout: 30_000 };
+
 const useMode = (mode: string | undefined) => vi.stubEnv('NEXT_PUBLIC_APP_MODE', mode);
 
 const withoutSecrets = () => {
@@ -121,7 +124,7 @@ describe('mock mode defaults', () => {
   });
 });
 
-describe('requireOrg in mock mode', () => {
+describe('requireOrg in mock mode', MOCK_DB_TIMEOUT, () => {
   it('resolves the seeded user and organisation without calling Clerk', async () => {
     useMode('mock');
     withoutSecrets();
@@ -163,7 +166,7 @@ describe('requireOrg in mock mode', () => {
   });
 });
 
-describe('dev routes', () => {
+describe('dev routes', MOCK_DB_TIMEOUT, () => {
   it('POST /api/dev/reset is 404 in live mode', async () => {
     useMode('live');
     const { POST } = await import('@/app/api/dev/reset/route');

@@ -1,22 +1,22 @@
 // @vitest-environment jsdom
 /**
- * Task 10 query and mutation hooks with a test QueryClient. The network is served by a local MSW
- * `setupServer` handler (Task 11 moves these handlers to `src/mocks/`); server actions are mocked.
+ * Task 10 query and mutation hooks with a test QueryClient. The network is the shared MSW server
+ * (`vitest.setup.ts`), with an Overview handler that records requests in front; server actions are mocked.
  */
 import type { ReactNode } from 'react';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
-import { setupServer } from 'msw/node';
 import { toast } from 'sonner';
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { TeamProvider } from '@/components/team-provider';
 import { buildOverviewView, useOverview } from '@/features/overview';
 import { updateWorkItem, useUpdateWorkItem } from '@/features/work-items';
 import { queryKeys } from '@/lib/query-keys';
 import { teamDataFromInput } from '@/lib/team-data';
+import { server } from '@/mocks/node';
 
 import { nov2026 } from '../fixtures/nov-2026';
 
@@ -32,20 +32,18 @@ const TEAM = { id: 'team-1', name: 'Frontend', timezone: 'Asia/Kolkata' };
 const overview = buildOverviewView(teamDataFromInput(nov2026, TEAM));
 const requests: URL[] = [];
 
-const server = setupServer(
-  http.get('*/api/v1/overview', ({ request }) => {
-    requests.push(new URL(request.url));
-    return HttpResponse.json(overview);
-  }),
+beforeEach(() =>
+  server.use(
+    http.get('*/api/v1/overview', ({ request }) => {
+      requests.push(new URL(request.url));
+      return HttpResponse.json(overview);
+    }),
+  ),
 );
-
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => {
-  server.resetHandlers();
   requests.length = 0;
   vi.clearAllMocks();
 });
-afterAll(() => server.close());
 
 function setup(teamId?: string) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

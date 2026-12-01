@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw';
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AdoError, createAzureDevOpsClient } from '@/integrations/azure-devops/client';
 import { ADO_BATCH_SIZE, OUTBOUND_TIMEOUT_MS } from '@/integrations/azure-devops/constants';
@@ -29,12 +29,10 @@ const codeOf = async (promise: Promise<unknown>): Promise<string> => {
   }
 };
 
-beforeAll(() => ado.server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => {
   vi.useRealTimers();
   ado.reset();
 });
-afterAll(() => ado.server.close());
 
 describe('connectionData', () => {
   it('returns who the token belongs to, sending the token as Basic auth', async () => {
