@@ -19,6 +19,13 @@ _Last updated: 2026-12-01 IST by Claude Code (Task 1 implemented by a subagent; 
 - Session memory: `CLAUDE.md`, `docs/progress/`, and Claude Code hooks (`SessionStart` prints this file, the last session and decisions; `Stop` blocks ending a session until this file is updated), plus checkpoints after every plan step and an automatic snapshot (`auto-snapshot.md`) rewritten after every edit, before compaction and at session end, so a usage-limit cut-off loses at most the current step.
 
 ## In progress
+- **Task 2 complete on `task-02-db-schema` (subagent, 2026-12-01), awaiting review:** all 5 steps ticked; typecheck, lint and 52 tests pass (17 in `tests/db`). Next action: review, then PR (after PR #1 merges, rebase onto `main`). Then Task 3.
+  - Built: `src/db/schema.ts` (11 tables, pg enums `work_item_source`/`state_category`/`leave_status` with exported TS unions and value arrays), `drizzle/0000_initial-schema.sql`, `drizzle.config.ts`, `pnpm db:generate` / `pnpm db:migrate`, `src/db/client.ts` (lazy `getDb()` on postgres-js; `Database` type also fits PGlite), `src/db/scoped.ts`, `src/db/organisations.ts` (`ensureOrganisation(db, clerkOrgId, name)` upsert via `on conflict (clerk_org_id) do update … returning id`, plus `findOrganisationId`). `requireOrg` looks the org up first and only asks Clerk for the name when it's new. Reusable PGlite helper: `tests/db/test-db.ts` (`createTestDb()`).
+  - `scoped(orgId, db = getDb())`: `select(table, where?)`, `insert(table, rows)` (strips `id`/`organisationId`/timestamps, sets `organisation_id`), `update(table, id, patch)` → updated rows, `remove(table, id)` → row count; `orgId` must be a uuid (zod). `organisations` can't be passed (no `organisation_id` column).
+  - Deviations: booleans renamed per the `is_` rule (`is_half_day`, `is_active`, `is_half_first_day`, `is_half_last_day`, `is_overloaded`, `is_missing_from_last_import`, `is_reduced_motion`); `capacity_pct` stays `integer` as the plan says (0–100 check); `pinned_pct`, `hours_per_day` and all day figures are `numeric(6,2)` (`mode: 'number'`); `organisation_id` FKs are `on delete cascade` (standards: deleting an org deletes its rows; tested); people FKs `restrict` from leaves/snapshots/work items, `cascade` from allocations; work item `source` follows the plan (`manual|azure_devops|excel`), not the design doc's `jira|csv` (add enum values in a later migration). Constraint names are explicit snake_case. `drizzle/meta/*.json` added to the kebab-case lint ignores (drizzle-kit fixes those names).
+  - Gotcha: Drizzle can't type queries on a generic table, so `scoped.ts` declares row types with overload signatures over an `OrgTable` implementation (no `as`). `daily_snapshots.items` is `jsonb` typed `unknown`; parse it with zod in the snapshot task.
+- **Task 2 complete and reviewed** (2026-12-01: 52/52 tests, typecheck and lint pass; `scoped()` reviewed). Its PR targets `task-01-scaffold`. Once PR #1 is squash-merged, rebase `task-02-db-schema` onto `main` and retarget the PR.
+- **Open point for later tasks:** the `work_item_source` enum is `manual|azure_devops|excel` (plan), while design doc §4 lists `manual|azure_devops|jira|csv`. ADO CSV imports use `azure_devops`; add `jira` with a forward migration in stage 3.
 - **Task 1 complete and reviewed** (2026-12-01: typecheck, lint, 34/34 tests and tokens check pass; auth/middleware match the plan). PR open from `task-01-scaffold`. Next action: lead squash-merges once CI is green, then Task 2 on `task-02-db-schema` (subagent-driven).
 - **Live e2e pending Clerk keys:** `tests/e2e/live/sign-in.spec.ts` is written but has never run. Once `.env.local` has the keys and test user: `pnpm e2e:live` (= `playwright test --project live`).
 - **Stub for Task 2:** `src/db/organisations.ts` `ensureOrganisation()` throws "not implemented until Task 2"; `requireOrg()` calls it, so nothing calls `requireOrg()` yet (`/` doesn't). Task 2 replaces the stub (tip: look the org up before asking Clerk for its name).
@@ -37,7 +44,7 @@ _Last updated: 2026-12-01 IST by Claude Code (Task 1 implemented by a subagent; 
 ## Next actions
 1. Lead: squash-merge the Task 1 PR when CI is green; set branch protection on `main` as `docs/contributing.md` describes.
 2. Lead: create a Clerk dev instance (Organizations on, sign-up Restricted, Email + Microsoft) and a test user; put the keys in `.env.local`.
-3. Task 2 on `task-02-db-schema`.
+3. Review Task 2 on `task-02-db-schema`, then Task 3.
 
 ## Blockers
 - None for Tasks 1–16 in mock mode.
