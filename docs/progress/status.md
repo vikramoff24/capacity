@@ -1,13 +1,13 @@
 # Status
 
-_Last updated: 2026-12-01 IST by Claude Code (Task 1 implemented by a subagent; awaiting review)_
+_Last updated: 2026-12-01 IST by Claude Code (Tasks 1–6 done; Task 7 next)_
 
 > **Corrected 2026-12-01:** the claude.ai session's commits (14eb5af …) never reached this repo; it had no commits and an empty GitHub remote. The files were committed as one baseline commit on `main`.
 
 ## Where we are
 - **Stage:** 1a (single user; read-only Azure DevOps sync with the lead's PAT + 5-minute polling; runs fully in mock mode).
-- **Phase:** build started; Task 1 code complete on `task-01-scaffold` (not merged, not pushed).
-- **Current task:** **Task 1** on branch `task-01-scaffold`: all 13 steps ticked in `docs/superpowers/plans/2026-11-30-stage-1a.md`; review pending, live sign-in e2e pending Clerk keys.
+- **Phase:** build. Subagent-driven (decisions.md). Each task is on its own branch, **stacked** on the previous one, with a PR targeting the previous branch.
+- **Current task:** **Task 7** (period summaries) on `task-07-period-summaries`, stacked on `task-06-item-health`.
 
 ## Done
 - Excel tracker analysed (workbook bugs listed in the design doc §1).
@@ -19,30 +19,43 @@ _Last updated: 2026-12-01 IST by Claude Code (Task 1 implemented by a subagent; 
 - Session memory: `CLAUDE.md`, `docs/progress/`, and Claude Code hooks (`SessionStart` prints this file, the last session and decisions; `Stop` blocks ending a session until this file is updated), plus checkpoints after every plan step and an automatic snapshot (`auto-snapshot.md`) rewritten after every edit, before compaction and at session end, so a usage-limit cut-off loses at most the current step.
 
 ## In progress
-- **Task 1 complete and reviewed** (2026-12-01: typecheck, lint, 34/34 tests and tokens check pass; auth/middleware match the plan). PR open from `task-01-scaffold`. Next action: lead squash-merges once CI is green, then Task 2 on `task-02-db-schema` (subagent-driven).
-- **Live e2e pending Clerk keys:** `tests/e2e/live/sign-in.spec.ts` is written but has never run. Once `.env.local` has the keys and test user: `pnpm e2e:live` (= `playwright test --project live`).
-- **Stub for Task 2:** `src/db/organisations.ts` `ensureOrganisation()` throws "not implemented until Task 2"; `requireOrg()` calls it, so nothing calls `requireOrg()` yet (`/` doesn't). Task 2 replaces the stub (tip: look the org up before asking Clerk for its name).
-- **Deviations from the plan (Task 1):**
-  - Clerk v7 (Core 3): themes come from `@clerk/ui/themes` and the option is `theme`, not `baseTheme` from `@clerk/themes`. The root `ClerkProvider` gets the light appearance; `<SignIn>`/`<CreateOrganization>` get the dark theme via `useClerkAppearance()` (needs the client-resolved theme).
-  - `pnpm test` is `vitest run` (pnpm 9 rejects `pnpm test --run`/`--coverage` as unknown options); hook and CI use `pnpm run test --coverage`. `pnpm test:watch` watches.
-  - CI e2e is skipped until mock mode exists: `if: hashFiles('src/mocks/mode.ts') != ''` switches it on automatically in Task 11; Lighthouse switches on with `src/app/(app)/work/page.tsx`. CI sets `SKIP_ENV_VALIDATION=1` job-wide.
-  - `src/env.ts` is validated from `next.config.ts` (so `pnpm dev/build/start` fail without env); `SKIP_ENV_VALIDATION=1` skips it (vitest sets it). Clerk test-user vars and `APP_TODAY` are optional.
-  - check-file's built-in `KEBAB_CASE` rejects names starting with a digit and `NEXT_JS_APP_ROUTER_CASE` rejects `[[...sign-in]]`, so `eslint.config.mjs` uses custom globs; non-JS files (md/json/css/yml/sql/html/sh) are name-checked through check-file's processor. `.claude`, `.github`, `.husky` dot-folders are allowed; `.size-limit.mjs` is a tool-mandated name (ignored).
-  - size-limit measures first-load JS per route from Next's `app-build-manifest.json` (`pnpm size` after `pnpm build`).
-  - `pnpm.overrides` pins `postcss` 8.5.34 (Next 15.5.29 ships 8.4.31 with high-severity advisories; `pnpm audit --prod` is clean).
-  - React 19.2.9 (not create-next-app's 19.1.0) for the RSC security fixes; Vitest 5 + Vite 8.
-  - Extra small modules beyond the plan's list: `src/lib/request-id.ts`, `src/lib/clerk-appearance.ts`, `src/hooks/use-clerk-appearance.ts`, `src/components/theme-toggle.tsx`, `themed-sign-in.tsx`, `themed-create-organization.tsx`, with unit tests for format, logger and request id.
-- Step-by-step checkpoint notes for Task 1 are in the `wip:` commit messages and history of this file.
+- **Task 7 delegated to a subagent** (2026-12-01). If the session dies: `git log task-06-item-health..task-07-period-summaries`, then continue from the first unchecked Task 7 step.
+
+### Finished, reviewed, PR open (none merged yet)
+| Task | Branch | PR | Tests after |
+|---|---|---|---|
+| 1 Scaffold, Clerk, gates | `task-01-scaffold` | #1 → main | 34 |
+| 2 DB schema, `scoped()` | `task-02-db-schema` | #2 → task-01 | 52 |
+| 3 Engine types, calendar, `nov2026` | `task-03-engine-calendar` | #3 → task-02 | 72 |
+| 4 Availability and leave | `task-04-availability` | #4 → task-03 | 87 |
+| 5 Load grid | `task-05-load-grid` | #5 → task-04 | 119 |
+| 6 Item health | `task-06-item-health` | #6 → task-05 | 163 |
+
+When PR #1 is squash-merged, rebase each branch in turn onto `main` and retarget its PR.
+
+### Notes later tasks need
+- **Benchmarks** (`*.bench.test.ts`) run only via `pnpm test:bench` (pre-push and CI), never under coverage. Coverage slowed the load grid to 53 ms in CI and failed PR #7 once.
+- **Commands:** `pnpm test` = `vitest run`; coverage `pnpm run test --coverage`. `SKIP_ENV_VALIDATION=1` skips env checks (vitest and CI set it).
+- **CI:** e2e switches on when `src/mocks/mode.ts` exists (Task 11); Lighthouse when `src/app/(app)/work/page.tsx` exists.
+- **Clerk v7:** themes from `@clerk/ui/themes`, option `theme`.
+- **Live e2e** `tests/e2e/live/sign-in.spec.ts` has never run (no Clerk keys yet): `pnpm e2e:live`.
+- **DB:** booleans are `is_…`. Drizzle can't type a generic table, so `scoped.ts` uses overload signatures. `daily_snapshots.items` is untyped jsonb: zod-parse it in Task 14. Test DB helper: `tests/db/test-db.ts`.
+- **Source enum** is `manual|azure_devops|excel` (plan), but design doc §4 says `…|jira|csv`. ADO CSV imports use `azure_devops`; add `jira` in stage 3 with a forward migration.
+- **Fixture `nov2026`:** person ids are bare names (`shrey`); allocation ids `a-<itemId>`; leave ids `l-<person>-<type>`. Canvas guesses waiting for the lead to confirm: all leave approved, none half-day; 28143 and 80021 start in October; backlog items 100803, 97407 and `manual-referral` are undated and `not_started`.
+- **Engine API:** `leaveOn(leaves, { personId, d, statuses })` takes an object (max-params 3). `loadGrid` gives every person a row, inactive included (Task 7 filters to active). Load scales to the day, and shared effort is split by available days (decisions.md); pinned assignees keep their % and don't share the effort (lead to confirm). `load.ts` exports `availableDaysLeft` and `COUNTED_STATES`.
+- **Health:** `not_started_near_end` = ≤ 2 working days after today up to the due date. Overdue items get `reasons: []`. Task 16 shows `overloaded_in_window` as the canvas "Overloaded" chip. All 14 November items match the canvas.
 
 ## Next actions
-1. Lead: squash-merge the Task 1 PR when CI is green; set branch protection on `main` as `docs/contributing.md` describes.
-2. Lead: create a Clerk dev instance (Organizations on, sign-up Restricted, Email + Microsoft) and a test user; put the keys in `.env.local`.
-3. Task 2 on `task-02-db-schema`.
+1. Review Task 7, open its PR, then Task 8 (Excel import).
+2. Lead: squash-merge PRs #1→#6 in order; set branch protection on `main` (`docs/contributing.md`).
+3. Lead: Clerk keys (see open questions).
 
 ## Blockers
 - None for Tasks 1–16 in mock mode.
 - Using the real Azure DevOps (Tasks 12–13 work in mock mode without it) waits on IT approval of the token; see design doc §16.
 
 ## Open questions for the lead
-- **Clerk dashboard (Task 1 Step 2, by hand):** create a Clerk dev instance; enable Organizations; set sign-up to **Restricted** (invited emails only); enable Email + Microsoft sign-in; create a test user; put `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `CLERK_TEST_USER_EMAIL`, `CLERK_TEST_USER_PASSWORD` in `.env.local` (and later as CI/Vercel secrets).
+- **Clerk dashboard (by hand):** create a dev instance; enable Organizations; sign-up **Restricted**; Email + Microsoft sign-in; create a test user; put the keys in `.env.local`.
+- **Confirm the fixture's canvas guesses** (listed above).
+- **Pinned + effort on one item:** pinned assignees keep their % and don't take a share of the effort. OK?
 - Parked decisions in design doc §16 (product ownership/IP check first).

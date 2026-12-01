@@ -45,6 +45,7 @@ const TOOL_MANDATED_NAMES = [
   '**/CLAUDE.md',
   '**/SKILL.md',
   'drizzle/*.sql',
+  'drizzle/meta/*.json',
   '.size-limit.mjs',
 ];
 

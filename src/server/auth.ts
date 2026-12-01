@@ -3,7 +3,8 @@ import { cache } from 'react';
 import { auth, clerkClient } from '@clerk/nextjs/server';
 import { redirect } from 'next/navigation';
 
-import { ensureOrganisation } from '@/db/organisations';
+import { getDb } from '@/db/client';
+import { ensureOrganisation, findOrganisationId } from '@/db/organisations';
 
 export const SIGN_IN_PATH = '/sign-in';
 export const ONBOARDING_PATH = '/onboarding';
@@ -29,13 +30,18 @@ async function loadClerkOrgName(clerkOrgId: string): Promise<string> {
 
 /**
  * Resolves the signed-in user's active organisation to our organisation id.
- * Redirects to /sign-in when signed out and to /onboarding when no organisation is active.
+ * Redirects to /sign-in when signed out and to /onboarding when no organisation is active. The first visit of a
+ * new Clerk organisation creates its row (named from Clerk).
  */
 export const requireOrg = cache(async (): Promise<OrgContext> => {
   const { userId, orgId: clerkOrgId } = await auth();
   if (!userId) redirect(SIGN_IN_PATH);
   if (!clerkOrgId) redirect(ONBOARDING_PATH);
 
-  const orgId = await ensureOrganisation(clerkOrgId, await loadClerkOrgName(clerkOrgId));
+  const db = getDb();
+  // Ask Clerk for the name only when the organisation is new to us.
+  const existingOrgId = await findOrganisationId(db, clerkOrgId);
+  const orgId =
+    existingOrgId ?? (await ensureOrganisation(db, clerkOrgId, await loadClerkOrgName(clerkOrgId)));
   return { clerkUserId: userId, orgId };
 });

@@ -18,6 +18,7 @@ pnpm dev              # http://localhost:3000
 | `pnpm lint` | ESLint: standards, naming, imports, accessibility, complexity |
 | `pnpm test` | Vitest, one run (`pnpm test:watch` to watch; `pnpm run test --coverage` for coverage) |
 | `pnpm e2e` | Playwright in mock mode (from Task 11) |
+| `pnpm test:bench` | Timing benchmarks (e.g. load grid ≤ 50 ms) on their own, without coverage, which would slow them |
 | `pnpm e2e:live` | Playwright against a real Clerk dev instance (needs the Clerk keys and test user in `.env.local`) |
 | `pnpm tokens` / `pnpm tokens:check` | Regenerate / check the files generated from `design/tokens.json` |
 | `pnpm progress:check` | Fails if the commits being pushed change code but not `docs/progress/status.md` |
@@ -28,7 +29,7 @@ pnpm dev              # http://localhost:3000
 Nothing reaches `main` unchecked. The same checks run at three points:
 
 1. **Every commit** (`pre-commit` + `commit-msg` hooks): Prettier and `eslint --fix --max-warnings 0` on the staged files (lint-staged), and the message must be a [Conventional Commit](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:` …). `wip:` is allowed for checkpoint commits on task branches; they are squashed when the task merges.
-2. **Every push** (`pre-push` hook, the mandatory gate): `pnpm progress:check`, `pnpm tokens:check`, `pnpm typecheck`, `pnpm lint --max-warnings 0` and all tests with coverage thresholds (95% lines and branches on `src/engine/**` and `src/import/**`). Any failure blocks the push and names the step that failed.
+2. **Every push** (`pre-push` hook, the mandatory gate): `pnpm progress:check`, `pnpm tokens:check`, `pnpm typecheck`, `pnpm lint --max-warnings 0` all tests with coverage thresholds (95% lines and branches on `src/engine/**` and `src/import/**`), then `pnpm test:bench`. Any failure blocks the push and names the step that failed.
 3. **Every push and pull request** (GitHub Actions, `.github/workflows/ci.yml`): the same checks again, plus `pnpm build`, the bundle budget, e2e in mock mode with axe (switches on when mock mode lands in Task 11), Lighthouse budgets (switches on with the Work items page) and `pnpm audit --prod`.
 
 **`--no-verify` is not allowed.** It would only move the failure to CI, and branch protection stops the merge anyway.
