@@ -9,3 +9,12 @@ Append a new entry at the bottom at the end of every session.
 - **Also:** added Claude Code hooks so every new session loads this memory and can't end without updating it; checkpoint routine and automatic snapshots for compaction and usage-limit cut-offs.
 - **Next:** lead picks subagent-driven or native; start Task 1.
 - **Handoff:** work continues in Claude Code from this repo; plan has 18 tasks (Azure DevOps read-only sync now in 1a); design references in `design/reference/`.
+
+## 2026-12-01 · Claude Code · Task 1
+- **Found:** the repo had no commits and the remote was empty (the claude.ai commits never arrived), so I made a baseline commit on `main` and pushed it. Status corrected.
+- **Done:** Task 1 (scaffold, shadcn/ui, tokens pipeline, Clerk sign-in, ESLint standards rules, husky gates, CI, env/logger/motion/format) built by a subagent on `task-01-scaffold` and reviewed. All gates pass.
+- **Commits:** 57cf403 baseline; 9264928 … 1664243 Task 1 (`git log main..task-01-scaffold`).
+- **Decisions:** execution is subagent-driven.
+- **Deviations:** Clerk v7 theming (`@clerk/ui/themes`); `pnpm test` = `vitest run`; CI e2e switched off until Task 11; custom kebab-case globs. All listed in `status.md`.
+- **Pending:** live sign-in e2e needs Clerk keys; `ensureOrganisation` is a stub until Task 2.
+- **Next:** merge the Task 1 PR, then start Task 2.

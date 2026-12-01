@@ -1,0 +1,10 @@
+/** @type {import('prettier').Config} */
+const config = {
+  singleQuote: true,
+  printWidth: 110,
+  trailingComma: 'all',
+  plugins: ['prettier-plugin-tailwindcss'],
+  tailwindStylesheet: './src/app/globals.css',
+};
+
+export default config;

@@ -1,0 +1,78 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '../styles/tokens.generated.css';
+
+@custom-variant dark (&:is(.dark *));
+
+/* shadcn variables mapped onto the generated design tokens (design/tokens.json). */
+:root,
+.dark {
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: var(--foreground);
+  --primary-foreground: var(--background);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --accent: var(--muted);
+  --accent-foreground: var(--foreground);
+  --destructive: var(--over);
+  --input: var(--border);
+  --ring: var(--brand);
+  --radius: 1.5rem;
+}
+
+@theme inline {
+  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-over: var(--over);
+  --color-hero: var(--hero);
+  --color-hero-foreground: var(--hero-foreground);
+  --color-hero-muted: var(--hero-muted);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-card: var(--token-radius-card);
+  --radius-card-mobile: var(--token-radius-card-mobile);
+  --radius-control: var(--token-radius-control);
+  --radius-pill: var(--token-radius-pill);
+  --shadow-card: var(--token-shadow-card);
+  --spacing-page: var(--token-space-page);
+  --spacing-gap: var(--token-space-gap);
+  --spacing-card: var(--token-space-card-padding);
+  --ease-brand: var(--token-motion-ease-out);
+  --ease-pop: var(--token-motion-ease-pop);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-success: var(--success);
+  --color-glow: var(--glow);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply min-h-dvh bg-background text-foreground;
+    background-image: radial-gradient(60rem 40rem at 100% 100%, var(--glow), transparent 70%);
+    background-attachment: fixed;
+  }
+}

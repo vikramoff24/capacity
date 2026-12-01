@@ -1,0 +1,17 @@
+# Mandatory gate (docs/engineering-standards.md § 10). Never bypass it with --no-verify.
+push_input="$(cat)"
+
+gate() {
+  name="$1"
+  shift
+  if ! "$@"; then
+    echo "pre-push: '$name' failed, push blocked. Fix it and push again." >&2
+    exit 1
+  fi
+}
+
+gate "progress:check" sh -c 'printf "%s\n" "$0" | pnpm -s progress:check "$1"' "$push_input" "$1"
+gate "tokens:check" pnpm -s tokens:check
+gate "typecheck" pnpm -s typecheck
+gate "lint" pnpm -s lint --max-warnings 0
+gate "test" pnpm -s run test --coverage
