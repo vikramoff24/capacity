@@ -7,7 +7,7 @@ _Last updated: 2026-12-01 IST by Claude Code (Tasks 1–7 done; Task 8 next)_
 ## Where we are
 - **Stage:** 1a (single user; read-only Azure DevOps sync with the lead's PAT + 5-minute polling; runs fully in mock mode).
 - **Phase:** build. Subagent-driven (decisions.md). Each task is on its own branch, **stacked** on the previous one, with a PR targeting the previous branch.
-- **Current task:** **Task 8** (Excel tracker import) on `task-08-excel-import`, branched from `task-07-period-summaries` (PRs now target `main`).
+- **Current task:** **Task 8** (Excel tracker import) on `task-08-excel-import`, branched from `task-07-period-summaries` (Tasks 1–7 are in `main`; PRs now target `main`).
 
 ## Done
 - Excel tracker analysed (workbook bugs listed in the design doc §1).
@@ -22,7 +22,7 @@ _Last updated: 2026-12-01 IST by Claude Code (Tasks 1–7 done; Task 8 next)_
 
 - **Task 8:** step 1 done (failing tests `tests/import/excel.test.ts`, fixture `tests/fixtures/make-tracker.ts`, `exceljs` 4.4.0 added). Next: implement `src/import/` (types, dates, cells, status map, per-sheet parsers, `excel.ts`). Gotcha: DB allows one allocation per person × item, so repeats are flagged `duplicate_allocation`.
 
-### Finished and reviewed (#1 is in `main`; #2–#6 merged only into their base branches, so PR #7 brings Tasks 2–6 into `main`)
+### Finished, reviewed and merged: Tasks 1–7 are all in `main` (PRs #7 and #8 merged 2026-12-01, CI green)
 | Task | Branch | PR | Tests after |
 |---|---|---|---|
 | 1 Scaffold, Clerk, gates | `task-01-scaffold` | #1 → main | 34 |
@@ -51,7 +51,7 @@ _Last updated: 2026-12-01 IST by Claude Code (Tasks 1–7 done; Task 8 next)_
 
 ## Next actions
 1. Task 8 (Excel import) via a subagent; review it and open its PR against `main`.
-2. Lead: merge PR #7 (Tasks 2–6 into `main`), then PR #8 (Task 7); set branch protection on `main` (`docs/contributing.md`).
+2. Lead: set branch protection on `main` (`docs/contributing.md`).
 3. Lead: Clerk keys (see open questions).
 
 ## Blockers
