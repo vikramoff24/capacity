@@ -19,6 +19,9 @@ _Last updated: 2026-12-01 IST by Claude Code (Tasks 1–7 done; Task 8 next)_
 - Session memory: `CLAUDE.md`, `docs/progress/`, and Claude Code hooks (`SessionStart` prints this file, the last session and decisions; `Stop` blocks ending a session until this file is updated), plus checkpoints after every plan step and an automatic snapshot (`auto-snapshot.md`) rewritten after every edit, before compaction and at session end, so a usage-limit cut-off loses at most the current step.
 
 ## In progress
+- **Parallel work (from 2026-12-01):** independent tasks run at the same time; parallel agents work in their own git worktrees and branch from `main`. Only the main session edits status.md, session-log.md and decisions.md.
+- **Task 14 (snapshots)** is running in a worktree on `task-14-snapshots` (from `main`), alongside Task 8. If the session dies: look for that branch (`git worktree list`, `git branch -a`), check its `wip:` commits and continue from the first unchecked Task 14 step.
+- **Dependency order from here:** 9 needs 8; 10 needs 2–9; 11 needs 10; then 12 ∥ 15; then 13 ∥ 16 ∥ 17 (13 needs 12; 17 needs 8–15); 18 last.
 
 - **Task 8:** step 1 done (failing tests `tests/import/excel.test.ts`, fixture `tests/fixtures/make-tracker.ts`, `exceljs` 4.4.0 added). Next: implement `src/import/` (types, dates, cells, status map, per-sheet parsers, `excel.ts`). Gotcha: DB allows one allocation per person × item, so repeats are flagged `duplicate_allocation`.
 
@@ -50,7 +53,7 @@ _Last updated: 2026-12-01 IST by Claude Code (Tasks 1–7 done; Task 8 next)_
 - **Health:** `not_started_near_end` = ≤ 2 working days after today up to the due date. Overdue items get `reasons: []`. Task 16 shows `overloaded_in_window` as the canvas "Overloaded" chip. All 14 November items match the canvas.
 
 ## Next actions
-1. Task 8 (Excel import) via a subagent; review it and open its PR against `main`.
+1. Review Task 8 and Task 14 as they finish; open a PR for each against `main`; then Task 9.
 2. Lead: set branch protection on `main` (`docs/contributing.md`).
 3. Lead: Clerk keys (see open questions).
 
