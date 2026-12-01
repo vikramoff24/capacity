@@ -23,7 +23,8 @@ describe('code standards lint', () => {
       cwd: ROOT,
       overrideConfig: {
         languageOptions: { parserOptions: { projectService: false, project: null } },
-        rules: { '@typescript-eslint/switch-exhaustiveness-check': 'off' },
+        // Both need the linted file on disk (import/no-cycle follows imports from it).
+        rules: { '@typescript-eslint/switch-exhaustiveness-check': 'off', 'import/no-cycle': 'off' },
       },
     });
   });
@@ -82,6 +83,22 @@ describe('code standards lint', () => {
     async () => {
       const ids = await ruleIds(component("<div style={{ '--h': '40%' }} />"), 'src/components/bars.tsx');
       expect(ids).not.toContain('local/style-custom-props-only');
+    },
+    LINT_TIMEOUT_MS,
+  );
+
+  it(
+    'forbids importing the token crypto outside the integrations and the settings actions',
+    async () => {
+      const code = "import { decryptToken } from '@/integrations/crypto';\nexport const d = decryptToken;\n";
+      expect(await ruleIds(code, 'src/features/overview/api/load.ts')).toContain('no-restricted-imports');
+      expect(await ruleIds(code, 'src/engine/load-x.ts')).toContain('no-restricted-imports');
+      expect(await ruleIds(code, 'src/integrations/azure-devops/sync.ts')).not.toContain(
+        'no-restricted-imports',
+      );
+      expect(await ruleIds(code, 'src/features/settings/actions/x-actions.ts')).not.toContain(
+        'no-restricted-imports',
+      );
     },
     LINT_TIMEOUT_MS,
   );

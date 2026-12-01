@@ -32,6 +32,12 @@ const FEATURE_DEEP_IMPORT = {
   group: ['@/features/*/*'],
   message: 'Import another feature only through its index.ts (@/features/<name>).',
 };
+/** The plain token exists only in the integrations and the settings actions (engineering standards § 3). */
+const TOKEN_CRYPTO_IMPORT = {
+  group: ['@/integrations/crypto', '**/integrations/crypto'],
+  message: 'Only src/integrations/** and the settings actions may encrypt or decrypt tokens.',
+};
+const TOKEN_CRYPTO_ALLOWED = ['src/integrations/**', 'src/features/settings/actions/**', ...TEST_FILES];
 const ENGINE_FORBIDDEN_IMPORTS = {
   group: ['react', 'react/*', 'react-dom', 'next', 'next/*', '@/db', '@/db/*', '@/features', '@/features/*'],
   message: 'src/engine is pure: no React, Next.js, database or feature imports.',
@@ -106,7 +112,7 @@ export default tseslint.config(
       '@typescript-eslint/no-non-null-assertion': 'error',
       '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
       'import/no-cycle': 'error',
-      'no-restricted-imports': ['error', { patterns: [FEATURE_DEEP_IMPORT] }],
+      'no-restricted-imports': ['error', { patterns: [FEATURE_DEEP_IMPORT, TOKEN_CRYPTO_IMPORT] }],
       ...a11yRulesAsErrors,
       'simple-import-sort/imports': [
         'error',
@@ -128,8 +134,15 @@ export default tseslint.config(
   {
     files: ['src/engine/**'],
     rules: {
-      'no-restricted-imports': ['error', { patterns: [FEATURE_DEEP_IMPORT, ENGINE_FORBIDDEN_IMPORTS] }],
+      'no-restricted-imports': [
+        'error',
+        { patterns: [FEATURE_DEEP_IMPORT, ENGINE_FORBIDDEN_IMPORTS, TOKEN_CRYPTO_IMPORT] },
+      ],
     },
+  },
+  {
+    files: TOKEN_CRYPTO_ALLOWED,
+    rules: { 'no-restricted-imports': ['error', { patterns: [FEATURE_DEEP_IMPORT] }] },
   },
   {
     // Components are measured by file length (max-lines), not function length.
