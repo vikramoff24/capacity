@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { periodSummary } from '@/engine/period';
-import { mergePeriod, type SnapshotDay,snapshotItemsSchema, snapshotRows } from '@/engine/snapshot';
+import { mergePeriod, type SnapshotDay, snapshotItemsSchema, snapshotRows } from '@/engine/snapshot';
 import type { EngineInput } from '@/engine/types';
 
 import { nov2026 } from '../fixtures/nov-2026';
@@ -60,8 +60,8 @@ describe('snapshotRows', () => {
   });
 
   it('computes the day as it was live that day: effort rates count from `date`, not from input.today', () => {
-    // 97810 runs 5–18 Nov; Aditiya has 10 available days from 5 Nov, so 5 days remaining is 0.5 a day.
-    const input = withItem('97810', { remainingDays: 5 });
+    // 97810 runs 5–18 Nov; Aditiya has 9 available days from 5 Nov (9 Nov is Deepavali), so 4.5 left is 0.5 a day.
+    const input = withItem('97810', { remainingDays: 4.5 });
     const row = rowFor(snapshotRows(input, '2026-11-05'), 'aditiya');
     expect(row?.items).toEqual([{ workItemId: '97810', load: 0.5 }]);
   });
