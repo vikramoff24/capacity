@@ -21,7 +21,7 @@ _Last updated: 2026-12-01 IST by Claude Code (Tasks 1–6 done; Task 7 next)_
 ## In progress
 - **Task 7** (subagent, 2026-12-01): step 1 done (failing tests `tests/engine/period.test.ts`). Next: implement `src/engine/period.ts` (sum `loadGrid` cells, active people only; part-time leave capped at working × capacity so working − leave = available).
 
-### Finished, reviewed, PR open (none merged yet)
+### Finished and reviewed (#1 is in `main`; #2–#6 merged only into their base branches, so PR #7 brings Tasks 2–6 into `main`)
 | Task | Branch | PR | Tests after |
 |---|---|---|---|
 | 1 Scaffold, Clerk, gates | `task-01-scaffold` | #1 → main | 34 |
@@ -31,7 +31,7 @@ _Last updated: 2026-12-01 IST by Claude Code (Tasks 1–6 done; Task 7 next)_
 | 5 Load grid | `task-05-load-grid` | #5 → task-04 | 119 |
 | 6 Item health | `task-06-item-health` | #6 → task-05 | 163 |
 
-When PR #1 is squash-merged, rebase each branch in turn onto `main` and retarget its PR.
+**Process from now on:** stacked PRs merge into their base branch, not `main` (the lead merged #2–#6 that way on 2026-12-01). Every task PR targets `main` from now on. Task 7: wait for PR #7 to merge, then open its PR against `main`.
 
 ### Notes later tasks need
 - **Benchmarks** (`*.bench.test.ts`) run only via `pnpm test:bench` (pre-push and CI), never under coverage. Coverage slowed the load grid to 53 ms in CI and failed PR #7 once.
@@ -46,8 +46,8 @@ When PR #1 is squash-merged, rebase each branch in turn onto `main` and retarget
 - **Health:** `not_started_near_end` = ≤ 2 working days after today up to the due date. Overdue items get `reasons: []`. Task 16 shows `overloaded_in_window` as the canvas "Overloaded" chip. All 14 November items match the canvas.
 
 ## Next actions
-1. Review Task 7, open its PR, then Task 8 (Excel import).
-2. Lead: squash-merge PRs #1→#6 in order; set branch protection on `main` (`docs/contributing.md`).
+1. Review Task 7 when the subagent reports; open its PR against `main` (after PR #7 merges), then Task 8 (Excel import).
+2. Lead: merge PR #7 (Tasks 2–6 into `main`); set branch protection on `main` (`docs/contributing.md`).
 3. Lead: Clerk keys (see open questions).
 
 ## Blockers
