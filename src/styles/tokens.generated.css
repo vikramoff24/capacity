@@ -24,9 +24,17 @@
   --token-space-gap: 14px;
   --token-space-page: 20px;
   --token-breakpoint-app: 820px;
+  --token-motion-duration-bars: 900ms;
   --token-motion-duration-base: 300ms;
+  --token-motion-duration-burst: 700ms;
+  --token-motion-duration-count-up: 1250ms;
   --token-motion-duration-fast: 150ms;
+  --token-motion-duration-pop: 350ms;
+  --token-motion-duration-ring: 1300ms;
   --token-motion-duration-slow: 600ms;
+  --token-motion-duration-tick-offset: 120ms;
+  --token-motion-duration-tick-pulse: 1400ms;
+  --token-motion-ease-count: cubic-bezier(0.33, 1, 0.68, 1);
   --token-motion-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --token-motion-ease-pop: cubic-bezier(0.3, 1.6, 0.5, 1);
   --token-font-display-size: 34px;
@@ -50,4 +58,8 @@
   --over: #E46F3C;
   --success: #3FA66B;
   --token-shadow-card: 0 1px 2px rgba(0,0,0,.3), 0 12px 32px rgba(0,0,0,.35);
+}
+
+@theme {
+  --breakpoint-app: 820px;
 }
