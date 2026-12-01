@@ -14,10 +14,13 @@ import {
   TeamLoadCard,
   WeekStrip,
 } from '@/features/overview';
+import { REDUCED_MOTION_MEDIA_QUERY } from '@/lib/constants';
 
+import { setMediaQuery } from './dom-setup';
 import { renderOverview } from './overview-harness';
 
-import './dom-setup';
+/** Long enough for the greeting to type in at 45 ms a letter. */
+const TYPED_MS = 3000;
 
 const loaded = () => waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
 
@@ -66,6 +69,17 @@ describe('Greeting', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Good morning, Vikram');
     expect(await screen.findByText('Tue 10 Nov · 3 working, 3 on leave')).toBeInTheDocument();
     expect(screen.getByText('Assigned').parentElement).toHaveTextContent('53%');
+  });
+
+  it('types the greeting in when motion is allowed, telling screen readers the whole line', async () => {
+    setMediaQuery(REDUCED_MOTION_MEDIA_QUERY, false);
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 10, 10, 14, 0));
+    renderOverview(<Greeting name="Vikram" />);
+    const heading = screen.getByRole('heading', { level: 1 });
+    expect(within(heading).getByText('Good afternoon, Vikram')).toHaveClass('sr-only');
+    const typed = heading.querySelector('[aria-hidden="true"]');
+    await waitFor(() => expect(typed).toHaveTextContent('Good afternoon, Vikram'), { timeout: TYPED_MS });
   });
 
   it('greets without a name when there is none', () => {
@@ -150,6 +164,18 @@ describe('NeedsAttentionCard', () => {
     expect(resolve).toHaveAttribute('aria-pressed', 'true');
     await user.click(resolve);
     expect(card).toHaveTextContent('0/6 resolved');
+  });
+
+  it('remembers resolved entries for the session', async () => {
+    const user = userEvent.setup();
+    const first = renderOverview(<NeedsAttentionCard />);
+    await user.click(await screen.findByRole('button', { name: 'Mark resolved: Overloaded 12–13 Nov' }));
+    expect(window.sessionStorage.getItem('cp-resolved-attention')).toContain('overloaded-aditiya');
+    first.unmount();
+    renderOverview(<NeedsAttentionCard />);
+    const reopen = await screen.findByRole('button', { name: 'Reopen: Overloaded 12–13 Nov' });
+    await user.click(reopen);
+    expect(screen.getByRole('region', { name: 'Needs attention' })).toHaveTextContent('0/6 resolved');
   });
 
   it('says when nothing needs attention', async () => {
