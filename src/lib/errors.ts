@@ -10,6 +10,12 @@ export const ERROR_CODES = [
   'FORBIDDEN',
   'CONFLICT',
   'UNEXPECTED',
+  'TEAM_NOT_FOUND',
+  'TOKEN_EXPIRED',
+  'RATE_LIMITED',
+  'UNAVAILABLE',
+  'BAD_RESPONSE',
+  'OWNED_BY_AZURE_DEVOPS',
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
@@ -22,6 +28,17 @@ export const HTTP_STATUS: Readonly<Record<ErrorCode, number>> = {
   CONFLICT: 409,
   END_BEFORE_START: 422,
   UNEXPECTED: 500,
+  TEAM_NOT_FOUND: 404,
+  /** The token expiry date the lead entered has passed: a valid shape that breaks a rule. */
+  TOKEN_EXPIRED: 422,
+  /** Azure DevOps answered 429. */
+  RATE_LIMITED: 429,
+  /** Azure DevOps could not be reached or answered 5xx. */
+  UNAVAILABLE: 503,
+  /** Azure DevOps answered with a shape we could not read. */
+  BAD_RESPONSE: 502,
+  /** A field of a synced item that Azure DevOps owns (Task 13). */
+  OWNED_BY_AZURE_DEVOPS: 409,
 };
 
 export const MESSAGES = {
