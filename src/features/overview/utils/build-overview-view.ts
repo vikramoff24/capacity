@@ -90,6 +90,7 @@ export function buildOverviewView(data: TeamData): OverviewView {
     teamLoad: {
       month: monthOf(today),
       utilisation: monthFigures.team.utilisation,
+      figures: withoutHeadcount(monthFigures.team),
       people: monthFigures.people.map((p) => ({
         ...named(input, p.personId),
         utilisation: p.utilisation,

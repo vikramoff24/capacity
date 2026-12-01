@@ -47,6 +47,8 @@ export const attentionEntrySchema = z.discriminatedUnion('kind', [
     personId: idSchema,
     name: z.string(),
     days: z.array(isoDateSchema),
+    /** Highest load ÷ available on those days (2 = 200%). */
+    peak: ratioSchema,
   }),
 ]);
 
@@ -80,7 +82,13 @@ export const overviewViewSchema = z.object({
     needAttention: z.number().int().nonnegative(),
   }),
   freeNextTwoWeeks: z.object({ from: isoDateSchema, to: isoDateSchema, people: z.array(personFreeSchema) }),
-  teamLoad: z.object({ month: isoMonthSchema, utilisation: ratioSchema, people: z.array(personLoadSchema) }),
+  teamLoad: z.object({
+    month: isoMonthSchema,
+    utilisation: ratioSchema,
+    /** The team's month figures (Assigned / Leave / Free capacity under the greeting). */
+    figures: figuresSchema,
+    people: z.array(personLoadSchema),
+  }),
   capacityThisWeek: figuresSchema.extend({ from: isoDateSchema, to: isoDateSchema }),
   needsAttention: z.array(attentionEntrySchema),
   awayThisWeek: z.array(awaySchema),
