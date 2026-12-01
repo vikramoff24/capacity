@@ -14,3 +14,6 @@ export const DEFAULT_HOURS_PER_DAY = 8;
 export const DAY_DECIMALS = 2;
 /** Capacity is stored as a percentage; divide by this to get a fraction. */
 export const PERCENT = 100;
+
+/** A not-started item is at risk when its end is this many working days after today or fewer. */
+export const NEAR_END_WORKING_DAYS = 2;

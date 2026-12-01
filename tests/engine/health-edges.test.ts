@@ -127,28 +127,31 @@ describe('effort against capacity', () => {
     expect(itemHealth(solo({ remainingDays: 5 }), 'w').reasons).toEqual([]);
   });
 
+  // More effort than days left means a rate above 1, so the load grid also overloads the person.
+  const EXCEEDS = ['overloaded_in_window', 'effort_exceeds_capacity'];
+
   it('raises effort_exceeds_capacity when it is more', () => {
-    expect(itemHealth(solo({ remainingDays: 5.5 }), 'w').reasons).toEqual(['effort_exceeds_capacity']);
+    expect(itemHealth(solo({ remainingDays: 5.5 }), 'w').reasons).toEqual(EXCEEDS);
   });
 
   it('falls back to the estimate when remaining is not set', () => {
-    expect(itemHealth(solo({ estimateDays: 6 }), 'w').reasons).toEqual(['effort_exceeds_capacity']);
+    expect(itemHealth(solo({ estimateDays: 6 }), 'w').reasons).toEqual(EXCEEDS);
     expect(itemHealth(solo({ estimateDays: 6, remainingDays: 2 }), 'w').reasons).toEqual([]);
   });
 
   it('uses only the days left from today', () => {
     // Window 2–20 Nov seen from 18 Nov: 18, 19, 20 = 3 days left.
     const input = at(solo({ start: '2026-11-02', remainingDays: 4 }), '2026-11-18');
-    expect(itemHealth(input, 'w').reasons).toEqual(['effort_exceeds_capacity']);
+    expect(itemHealth(input, 'w').reasons).toEqual(EXCEEDS);
   });
 
   it('shares effort across assignees, as the load grid does', () => {
     const two = [allocation(), allocation({ id: 'b', personId: 'vaibhav' })];
     expect(itemHealth(solo({ remainingDays: 10 }, two), 'w').reasons).toEqual([]);
-    expect(itemHealth(solo({ remainingDays: 10.5 }, two), 'w').reasons).toEqual(['effort_exceeds_capacity']);
+    expect(itemHealth(solo({ remainingDays: 10.5 }, two), 'w').reasons).toEqual(EXCEEDS);
   });
 
-  it('counts a pinned assignee at their pinned share', () => {
+  it('counts a pinned assignee at their pinned share (pinned load does not grow with effort)', () => {
     const pinned = [allocation({ pinnedPct: 50 })];
     expect(itemHealth(solo({ remainingDays: 2.5 }, pinned), 'w').reasons).toEqual([]);
     expect(itemHealth(solo({ remainingDays: 3 }, pinned), 'w').reasons).toEqual(['effort_exceeds_capacity']);
