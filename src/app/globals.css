@@ -4,6 +4,21 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * The `app:` breakpoint (`--breakpoint-app`, MOBILE_BREAKPOINT_PX in src/lib/constants.ts) is
+ * generated into tokens.generated.css from `breakpoint.app` in design/tokens.json:
+ * `app:` = desktop layout and top nav, `max-app:` = phone layout and bottom pill nav.
+ */
+
+/* Striped track for chart bars that are not highlighted (canvas "Team load"). */
+@utility bg-stripes {
+  background-image: repeating-linear-gradient(
+    0deg,
+    var(--muted-foreground) 0 3px,
+    transparent 3px 5px
+  );
+}
+
 /* shadcn variables mapped onto the generated design tokens (design/tokens.json). */
 :root,
 .dark {
