@@ -1,0 +1,51 @@
+# Applies database migrations (forward-only, drizzle/) to production, before the new app version serves traffic
+# (docs/engineering-standards.md § 9, docs/deploy.md "Migrations").
+#
+# Runs on every push to main that changes drizzle/, and by hand (Actions → Migrate → Run workflow).
+# Needs, under Settings → Environments → production:
+#   secret DATABASE_URL_MIGRATE = the production database's direct (unpooled) connection string.
+# Until that secret exists the job skips itself, so this workflow is safe to merge before go-live.
+#
+# Why not in the Vercel build: every build (previews, redeploys) would run it, a failed build could leave a
+# migration applied with no app to match, and builds run concurrently. One serialised job is safer.
+name: Migrate
+
+on:
+  push:
+    branches: [main]
+    paths: ['drizzle/**']
+  workflow_dispatch:
+
+# Never two migrations at once, and never cancel one halfway.
+concurrency:
+  group: migrate-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  migrate:
+    name: Migrate production
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL_MIGRATE }}
+    steps:
+      - name: Skip until the production database is configured
+        if: ${{ env.DATABASE_URL == '' }}
+        run: echo "::notice::DATABASE_URL_MIGRATE is not set for the production environment; nothing to migrate."
+      - uses: actions/checkout@v4
+        if: ${{ env.DATABASE_URL != '' }}
+      - uses: pnpm/action-setup@v4
+        if: ${{ env.DATABASE_URL != '' }}
+      - uses: actions/setup-node@v4
+        if: ${{ env.DATABASE_URL != '' }}
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+        if: ${{ env.DATABASE_URL != '' }}
+      - run: pnpm db:migrate
+        if: ${{ env.DATABASE_URL != '' }}
