@@ -37,3 +37,4 @@ Append a new entry at the bottom at the end of every session.
 - **Incidents:** a second hook leak from a worktree push (core.bare, hooks off, Test identity) was repaired; CI audit failure (uuid advisory) fixed; one flaky Google Fonts download in CI passed on re-run. The junk remote branch `task-14-snapshots` couldn't be deleted (blocked); the lead can delete it.
 - **Running:** Tasks 11, 13 and 15b in parallel worktrees.
 - **Next:** review and merge each; then Tasks 16 ∥ 17; then 18.
+- **Later (2026-12-02):** merged #17 (Task 13 ADO sync) and #18 (Task 15b app shell + Overview; flaky Google Fonts build re-run). Task 11 is done and finishing the 15b leftovers; Tasks 16 and 17 started. All three agents hit the usage limit and were resumed after it reset.

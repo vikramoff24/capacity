@@ -1,13 +1,13 @@
 # Status
 
-_Last updated: 2026-12-02 IST by Claude Code (Tasks 1–10, 12, 14 and 15a merged; 11, 13 and 15b running)_
+_Last updated: 2026-12-02 IST by Claude Code (Tasks 1–10, 12–15 merged; 11, 16, 17 running)_
 
 > **Corrected 2026-12-01:** the claude.ai session's commits (14eb5af …) never reached this repo; it had no commits and an empty GitHub remote. The files were committed as one baseline commit on `main`.
 
 ## Where we are
 - **Stage:** 1a (single user; read-only Azure DevOps sync with the lead's PAT + 5-minute polling; runs fully in mock mode).
 - **Phase:** build. Subagent-driven (decisions.md). Each task is on its own branch, **stacked** on the previous one, with a PR targeting the previous branch.
-- **Current tasks (parallel, each in its own worktree from `main`, agents never push):** Task 11 mock mode (`task-11-mock-mode`), Task 13 ADO sync (`task-13-ado-sync`), Task 15b app shell and Overview (`task-15b-overview`; its e2e is `test.fixme` until Task 11 lands). Merged so far: PRs #1–#15. Next after these: Tasks 16 ∥ 17 (screens), then 18 (design sync).
+- **Current tasks (parallel worktrees from `main`, agents never push):** Task 11 mock mode (`task-11-mock-mode`; done, finishing the 15b leftovers: overview e2e, mock user name, self-hosted Outfit font); Task 16 (`task-16-timeline-people-work`); Task 17 (`task-17-leave-reports-settings`). 16 and 17 add e2e after Task 11 merges (message them then). Merged: PRs #1–#18. Last: Task 18 (design sync).
 - **Current tasks (parallel, 2026-12-01):** Task 9 (main checkout, `task-09-ado-csv-import`); Task 10 (worktree, `task-10-data-layer`, from `task-14-nightly-snapshots`); Task 12 core (worktree, `task-12-ado-connection`, from `main`; mock-mode wiring left for Task 11); Task 15a shared UI (worktree, `task-15a-shared-components`). Task 14 is in PR #10.
 
 ## Done
