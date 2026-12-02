@@ -11,3 +11,12 @@ export {
 } from './schema/person-schema';
 export type { PeopleView, PersonRow, PersonStatus } from './types/people-view';
 export { buildPeopleView } from './utils/build-people-view';
+export { PeopleScreen } from './components/people-screen';
+export { PEOPLE_FILTERS, type PeopleFilter, peopleSearchParams } from './constants/people-search-params';
+export { currentTaskText, filterCounts, filterPeople } from './utils/people-display';
+export {
+  ADD_PERSON_DEFAULTS,
+  addPersonFormSchema,
+  type AddPersonFormValues,
+  toCreatePersonInput,
+} from './schema/person-schema';

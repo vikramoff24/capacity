@@ -50,7 +50,12 @@ export function FilterChips<V extends string>({
           className={chipVariants({ active: chip.value === value })}
         >
           {chip.label}
-          {chip.count !== undefined && <span className="opacity-70">{chip.count}</span>}
+          {chip.count !== undefined && (
+            <>
+              {' '}
+              <span className="opacity-70">{chip.count}</span>
+            </>
+          )}
         </button>
       ))}
     </div>

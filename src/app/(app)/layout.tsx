@@ -4,11 +4,14 @@ import Link from 'next/link';
 
 import { NavPills } from '@/components/nav-pills';
 import { TeamProvider } from '@/components/team-provider';
+import { Toaster } from '@/components/ui/sonner';
 import { CURRENT_TEAM } from '@/lib/query-keys';
 
 const BRAND = 'Capacity';
 const SKIP_LINK = 'Skip to content';
 const MAIN_ID = 'main';
+/** Keeps toasts above the floating bottom nav on phones. */
+const TOAST_MOBILE_OFFSET = { bottom: 96 };
 
 /**
  * The signed-in app shell (canvas "Overview — desktop" and "— mobile"): the brand pill, the top pill nav with
@@ -40,6 +43,7 @@ export default function AppLayout({ children }: Readonly<{ children: ReactNode }
           {children}
         </main>
       </div>
+      <Toaster position="bottom-center" mobileOffset={TOAST_MOBILE_OFFSET} />
     </TeamProvider>
   );
 }
