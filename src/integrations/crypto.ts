@@ -1,6 +1,7 @@
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 
 import { env } from '@/env';
+import { isMockMode, MOCK_TOKEN_ENCRYPTION_KEY } from '@/mocks/mode';
 
 /**
  * Encryption at rest for integration tokens (engineering standards § 3): AES-256-GCM with a fresh 12-byte iv per
@@ -20,6 +21,10 @@ export interface EncryptedToken {
   tag: string;
 }
 
+/** `TOKEN_ENCRYPTION_KEY`, or the fixed mock key in mock mode (which only guards the fake mock token). */
+const defaultKey = (): string | undefined =>
+  isMockMode() ? MOCK_TOKEN_ENCRYPTION_KEY : env.TOKEN_ENCRYPTION_KEY;
+
 function keyFrom(base64Key: string | undefined): Buffer {
   if (!base64Key) throw new Error('TOKEN_ENCRYPTION_KEY is not set');
   const key = Buffer.from(base64Key, 'base64');
@@ -28,8 +33,8 @@ function keyFrom(base64Key: string | undefined): Buffer {
   return key;
 }
 
-/** Encrypts a token. `base64Key` defaults to `TOKEN_ENCRYPTION_KEY`. */
-export function encryptToken(plain: string, base64Key = env.TOKEN_ENCRYPTION_KEY): EncryptedToken {
+/** Encrypts a token. `base64Key` defaults to `TOKEN_ENCRYPTION_KEY` (the mock key in mock mode). */
+export function encryptToken(plain: string, base64Key = defaultKey()): EncryptedToken {
   const iv = randomBytes(IV_BYTES);
   const cipher = createCipheriv(ALGORITHM, keyFrom(base64Key), iv, { authTagLength: TAG_BYTES });
   const ciphertext = Buffer.concat([cipher.update(plain, 'utf8'), cipher.final()]);
@@ -41,7 +46,7 @@ export function encryptToken(plain: string, base64Key = env.TOKEN_ENCRYPTION_KEY
 }
 
 /** Decrypts a token; throws when the key is wrong or anything stored was changed. */
-export function decryptToken(encrypted: EncryptedToken, base64Key = env.TOKEN_ENCRYPTION_KEY): string {
+export function decryptToken(encrypted: EncryptedToken, base64Key = defaultKey()): string {
   const decipher = createDecipheriv(ALGORITHM, keyFrom(base64Key), Buffer.from(encrypted.iv, 'base64'), {
     authTagLength: TAG_BYTES,
   });

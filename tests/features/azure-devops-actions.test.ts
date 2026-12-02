@@ -64,7 +64,6 @@ async function databaseDump(): Promise<string> {
 }
 
 beforeAll(async () => {
-  ado.server.listen({ onUnhandledRequest: 'error' });
   testDb = await createTestDb();
   db = testDb.db;
   current.db = db;
@@ -82,7 +81,6 @@ beforeEach(async () => {
 afterEach(() => ado.reset());
 
 afterAll(async () => {
-  ado.server.close();
   await testDb.close();
 });
 

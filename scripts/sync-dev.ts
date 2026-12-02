@@ -1,13 +1,15 @@
 /**
  * `pnpm sync:dev`: the local stand-in for the deployed scheduler. Calls the Azure DevOps sync route of the dev
  * server (`SYNC_APP_URL`, default `http://localhost:3000`) now and then every `SYNC_INTERVAL_MINUTES`, with
- * `CRON_SECRET` (read from `.env.local` when present). Start `pnpm dev` first; stop with Ctrl+C.
+ * `CRON_SECRET` (read from `.env.local` when present; with `NEXT_PUBLIC_APP_MODE=mock`, the mock secret).
+ * Start `pnpm dev` (or `pnpm dev:mock`) first; stop with Ctrl+C.
  */
 import { existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 import { SYNC_INTERVAL_MINUTES } from '../src/integrations/azure-devops/constants';
 import { logger } from '../src/lib/logger';
+import { isMockMode, MOCK_CRON_SECRET } from '../src/mocks/mode';
 
 const ENV_FILE = '.env.local';
 const MS_PER_MINUTE = 60_000;
@@ -40,7 +42,7 @@ export async function tick(call: SyncCall): Promise<void> {
 
 function main(): void {
   if (existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE);
-  const secret = process.env.CRON_SECRET;
+  const secret = process.env.CRON_SECRET ?? (isMockMode() ? MOCK_CRON_SECRET : undefined);
   if (!secret) {
     logger.error('sync_dev.no_secret', { hint: `Set CRON_SECRET in ${ENV_FILE}.` });
     process.exit(1);

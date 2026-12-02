@@ -41,7 +41,8 @@ const detailVariants = cva('truncate text-xs', {
       holiday: 'opacity-80',
       leave: 'text-hero-muted',
       pending: 'text-muted-foreground',
-      over: 'opacity-80',
+      // Full ink: at 80% the dates fail contrast on the orange (4.1:1, WCAG needs 4.5:1).
+      over: '',
     },
   },
 });
