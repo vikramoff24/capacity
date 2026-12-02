@@ -110,7 +110,8 @@ describe('TeamLoadCard', () => {
   it('shows 61% for November and one bar per person', async () => {
     renderOverview(<TeamLoadCard />);
     const card = await screen.findByRole('region', { name: 'Team load' });
-    expect(card).toHaveTextContent('61%');
+    // Team load ÷ team available = 63 / 104 = 60.6% → 61% (reduced motion: the counter shows its final value).
+    expect(card.querySelector('.tabular-nums')).toHaveTextContent(/^61%$/);
     expect(card).toHaveTextContent('November');
     expect(await within(card).findByRole('button', { name: 'Aditiya, 55%' })).toBeInTheDocument();
     expect(within(card).getAllByRole('button')).toHaveLength(6);

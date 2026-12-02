@@ -16,10 +16,14 @@ const DEV_COMMAND = IS_MOCK ? 'pnpm dev:mock' : 'pnpm dev';
 
 export default defineConfig({
   testDir: './tests/e2e',
+  // Mock mode: compile every route once before the tests (a fresh dev server compiles on first request).
+  globalSetup: IS_MOCK ? './tests/e2e/global-warm-up.ts' : undefined,
   fullyParallel: true,
   // Mock mode has one in-memory database per server, and specs reset and change it (`/api/dev/reset`, a moved
   // Azure DevOps ticket, a nudged item): run them one at a time so no spec sees another's half-done changes.
   workers: IS_MOCK ? 1 : undefined,
+  // The dev server compiles each route on its first visit; give assertions room for that.
+  expect: { timeout: 10_000 },
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? 'github' : 'list',
@@ -28,7 +32,8 @@ export default defineConfig({
     {
       name: 'mock',
       testIgnore: /live\//,
-      use: { ...devices['Desktop Chrome'] },
+      // Reduced motion: axe never samples a card halfway through its fade-in (a contrast false positive).
+      use: { ...devices['Desktop Chrome'], reducedMotion: 'reduce' },
     },
     {
       name: 'live-setup',

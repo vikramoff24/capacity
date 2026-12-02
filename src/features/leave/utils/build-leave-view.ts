@@ -1,4 +1,3 @@
-import { leaveOn, roundDays } from '@/engine/availability';
 import { eachDay, workingDayValue } from '@/engine/calendar';
 import { periodSummary } from '@/engine/period';
 import type { EngineInput, ISODate, Leave } from '@/engine/types';
@@ -7,17 +6,9 @@ import type { TeamData } from '@/lib/team-data';
 import { activePeople, personName } from '@/lib/team-insights';
 
 import type { LeaveRow, LeaveView } from '../types/leave-view';
+import { leaveWorkingDays } from './leave-impact';
 
 const NONE = 0;
-
-/** Working days a leave record takes: per day the smaller of the working-day value and the leave value. */
-function workingDays(input: EngineInput, leave: Leave): number {
-  const total = eachDay(leave.from, leave.to).reduce((sum, d) => {
-    const value = leaveOn([leave], { personId: leave.personId, d, statuses: [leave.status] });
-    return sum + Math.min(workingDayValue(input.calendar, d), value);
-  }, NONE);
-  return roundDays(total);
-}
 
 const toRow = (input: EngineInput, l: Leave): LeaveRow => ({
   id: l.id,
@@ -29,7 +20,7 @@ const toRow = (input: EngineInput, l: Leave): LeaveRow => ({
   halfLast: l.halfLast,
   type: l.type,
   status: l.status,
-  workingDays: workingDays(input, l),
+  workingDays: leaveWorkingDays(input, l),
 });
 
 function stripDay(input: EngineInput, { d, shown }: { d: ISODate; shown: Leave[] }) {

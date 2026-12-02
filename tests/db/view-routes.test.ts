@@ -4,6 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { GET as leaveGET } from '@/app/api/v1/leave/route';
 import { GET as overviewGET } from '@/app/api/v1/overview/route';
 import { GET as peopleGET } from '@/app/api/v1/people/route';
+import { GET as exportGET } from '@/app/api/v1/reports/export/route';
 import { GET as reportsGET } from '@/app/api/v1/reports/route';
 import { GET as settingsGET } from '@/app/api/v1/settings/route';
 import { GET as timelineGET } from '@/app/api/v1/timeline/route';
@@ -132,6 +133,25 @@ describe('GET /api/v1/*', () => {
     );
     expect(body.person?.name).toBe('Aditiya');
     expect(body.days.find((d) => d.date === '2026-11-12')).toMatchObject({ pct: 200, overloaded: true });
+  });
+
+  it('exports the report as csv, and refuses an unknown format or a reversed range', async () => {
+    const res = await exportGET(getRequest('reports/export?format=csv&from=2026-11-01&to=2026-11-30'));
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-disposition')).toBe(
+      'attachment; filename="capacity-report-2026-11-01-to-2026-11-30.csv"',
+    );
+    const lines = (await res.text()).trim().split(/\r?\n/);
+    expect(lines[0]).toBe('Person,Working,Leave,Available,Assigned,Free,Over days,Utilisation');
+    expect(lines).toHaveLength(7);
+    expect((await exportGET(getRequest('reports/export?format=pdf'))).status).toBe(400);
+    const reversed = await exportGET(getRequest('reports/export?format=xlsx&from=2026-11-10&to=2026-11-01'));
+    expect(reversed.status).toBe(422);
+  });
+
+  it('settings carry no connection until one is saved', async () => {
+    const body = settingsViewSchema.parse(await (await settingsGET(getRequest('settings'))).json());
+    expect(body.connection).toBeNull();
   });
 
   it('work items say how many minutes ago Azure DevOps last synced (null when never)', async () => {

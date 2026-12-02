@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["bom1"],
+  "crons": [
+    { "path": "/api/cron/snapshot", "schedule": "0 19 * * *" },
+    { "path": "/api/cron/azure-devops-sync", "schedule": "*/5 * * * *" }
+  ]
+}

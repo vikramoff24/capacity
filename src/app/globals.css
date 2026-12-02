@@ -44,6 +44,15 @@
   --animate-pop-in: pop-in var(--token-motion-duration-pop) var(--token-motion-ease-pop) var(--delay, 0ms)
     both;
 
+  /* Motion spec #3 and #11: horizontal bars grow from nothing to their width (Reports "By person"). */
+  --animate-bar-grow: bar-grow var(--token-motion-duration-bars) var(--token-motion-ease-out) both;
+
+  @keyframes bar-grow {
+    from {
+      width: 0;
+    }
+  }
+
   /*
    * Motion spec #1: cards rise 14px out of a blur. No opacity: an element at opacity 0 is not a Largest
    * Contentful Paint candidate until it shows, so a staggered fade made Lighthouse time LCP after hydration
@@ -119,5 +128,37 @@
     @apply min-h-dvh bg-background text-foreground;
     background-image: radial-gradient(60rem 40rem at 100% 100%, var(--glow), transparent 70%);
     background-attachment: fixed;
+  }
+  /*
+   * Reduce motion in CSS too, so server-rendered entry animations never run before hydration: the system
+   * preference, or the user's saved setting (`data-reduce-motion` from the app layout).
+   */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+  [data-reduce-motion] *,
+  [data-reduce-motion] ::before,
+  [data-reduce-motion] ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  /* Reports → PDF is the browser's print dialog: no glow, no shadows, colours kept. */
+  @media print {
+    body {
+      background-image: none;
+      print-color-adjust: exact;
+    }
+    * {
+      box-shadow: none !important;
+    }
   }
 }

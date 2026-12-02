@@ -50,6 +50,24 @@ function selectRows(scope: Scope, table: OrgTable, where?: SQL): Promise<Values[
     .where(and(own(scope, table), where));
 }
 
+function selectLatest<T extends OrgTable>(
+  scope: Scope,
+  table: T,
+  query: { where?: SQL; orderBy: SQL; limit: number },
+): Promise<Row<T>[]>;
+function selectLatest(
+  scope: Scope,
+  table: OrgTable,
+  query: { where?: SQL; orderBy: SQL; limit: number },
+): Promise<Values[]> {
+  return scope.db
+    .select()
+    .from(table)
+    .where(and(own(scope, table), query.where))
+    .orderBy(query.orderBy)
+    .limit(query.limit);
+}
+
 function insertRows<T extends OrgTable>(scope: Scope, table: T, rows: ScopedInsert<T>[]): Promise<Row<T>[]>;
 async function insertRows(scope: Scope, table: OrgTable, rows: object[]): Promise<Values[]> {
   if (rows.length === 0) return [];
@@ -196,6 +214,9 @@ export function scoped(orgId: string, db: Database = getDb()) {
   return {
     /** The organisation's rows of `table`, narrowed further by `where` when given. */
     select: <T extends OrgTable>(table: T, where?: SQL) => selectRows(scope, table, where),
+    /** The first `limit` of the organisation's rows matching `where`, in `orderBy` order (e.g. newest first). */
+    selectLatest: <T extends OrgTable>(table: T, query: { where?: SQL; orderBy: SQL; limit: number }) =>
+      selectLatest(scope, table, query),
     /** Inserts rows owned by this organisation; any `organisationId` the caller passes is replaced. */
     insert: <T extends OrgTable>(table: T, rows: ScopedInsert<T>[]) => insertRows(scope, table, rows),
     /** Updates one row by id within this organisation; returns the updated rows (empty when none matched). */

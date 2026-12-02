@@ -39,3 +39,15 @@ export const createHolidaySchema = z.object({
 export type CreateLeaveInput = z.input<typeof createLeaveSchema>;
 export type UpdateLeaveInput = z.input<typeof updateLeaveSchema>;
 export type CreateHolidayInput = z.input<typeof createHolidaySchema>;
+
+/** The Add leave form's draft, sent to `leaveImpact` to show what the leave would affect. */
+export const leaveImpactInputSchema = z.object({
+  teamId: z.uuid().optional(),
+  personId: z.string().min(1),
+  from: isoDateSchema,
+  to: isoDateSchema,
+  halfLast: z.boolean().default(false),
+  status: leaveStatusSchema.default('approved'),
+});
+
+export type LeaveImpactInput = z.input<typeof leaveImpactInputSchema>;

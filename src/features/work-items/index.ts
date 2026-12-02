@@ -1,12 +1,6 @@
 export { createWorkItem, removeAllocation, setAllocation, updateWorkItem } from './actions/work-item-actions';
 export { fetchWorkItems } from './api/fetch-work-items';
-export {
-  useCreateWorkItem,
-  useRemoveAllocation,
-  useSetAllocation,
-  useUpdateWorkItem,
-} from './hooks/use-work-item-mutations';
-export { useWorkItems } from './hooks/use-work-items';
+export { useUpdateWorkItem } from './hooks/use-work-item-mutations';
 export {
   type CreateWorkItemInput,
   createWorkItemSchema,
@@ -39,7 +33,7 @@ export {
   stateText,
   syncedText,
 } from './utils/work-items-display';
-export { WorkItemsScreen } from './components/work-items-screen';
+export { LazyWorkItemsScreen } from './components/lazy-work-items-screen';
 export {
   emptyAsNull,
   workItemChanges,

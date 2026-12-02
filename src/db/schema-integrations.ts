@@ -13,19 +13,31 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 
+/** Azure DevOps connections and their sync runs (Task 12). */
+import {
+  CONNECTION_STATUSES,
+  DEFAULT_END_FIELD,
+  DEFAULT_START_FIELD,
+  EFFORT_UNITS,
+  INTEGRATION_PROVIDERS,
+  SYNC_OUTCOMES,
+  SYNC_TRIGGERS,
+} from '@/lib/domain';
+
 import { orgOwned } from './schema-base';
 import { teams } from './schema-core';
 
-/** Azure DevOps connections and their sync runs (Task 12). */
-
-export const INTEGRATION_PROVIDERS = ['azure_devops'] as const;
-export const CONNECTION_STATUSES = ['connected', 'expiring', 'stopped'] as const;
-export type ConnectionStatus = (typeof CONNECTION_STATUSES)[number];
-export const EFFORT_UNITS = ['hours', 'days'] as const;
-export const SYNC_TRIGGERS = ['schedule', 'manual'] as const;
-export const SYNC_OUTCOMES = ['ok', 'partial', 'failed'] as const;
-export const DEFAULT_START_FIELD = 'Microsoft.VSTS.Scheduling.StartDate';
-export const DEFAULT_END_FIELD = 'Microsoft.VSTS.Scheduling.FinishDate';
+/** The enumerations and defaults live in `@/lib/domain` (browser-safe); re-exported for existing imports. */
+export {
+  CONNECTION_STATUSES,
+  type ConnectionStatus,
+  DEFAULT_END_FIELD,
+  DEFAULT_START_FIELD,
+  EFFORT_UNITS,
+  INTEGRATION_PROVIDERS,
+  SYNC_OUTCOMES,
+  SYNC_TRIGGERS,
+} from '@/lib/domain';
 
 export const integrationProvider = pgEnum('integration_provider', INTEGRATION_PROVIDERS);
 export const connectionStatus = pgEnum('connection_status', CONNECTION_STATUSES);

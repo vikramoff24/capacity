@@ -35,6 +35,17 @@ describe('TimelineScreen', () => {
     expect(screen.getByText('2 days over')).toBeInTheDocument();
   });
 
+  it('header and panel agree on Aditiya’s November: 11 of 20 days, 55%, 11 free days', async () => {
+    renderScreen(<TimelineScreen />, { searchParams: ADITIYA_NOVEMBER });
+    const month = await screen.findByRole('region', { name: 'November 2026' });
+    // Canvas: "{load} days / {available} available"; 11 includes the two double-booked days (12, 13 Nov).
+    expect(month).toHaveTextContent(/^\s*11 days \/ 20 available/);
+    expect(month).toHaveTextContent('55% utilised');
+    const panel = screen.getByRole('complementary', { name: 'Aditiya' });
+    expect(panel).toHaveTextContent('Utilisation55%');
+    expect(panel).toHaveTextContent('Free days11 days');
+  });
+
   it('switching person writes ?person= and shows their month', async () => {
     const onUrlUpdate = vi.fn();
     renderScreen(<TimelineScreen />, { searchParams: ADITIYA_NOVEMBER, onUrlUpdate });

@@ -39,5 +39,13 @@ export {
   updateTeamSettingsSchema,
 } from './schema/settings-schema';
 export { settingsParamsSchema, settingsViewSchema } from './schema/settings-view-schema';
-export type { SettingsData, SettingsParams, SettingsView } from './types/settings-view';
+export type {
+  ConnectionView,
+  SettingsData,
+  SettingsParams,
+  SettingsView,
+  SyncRunView,
+} from './types/settings-view';
+export { SettingsScreen, SettingsSkeleton } from './components/settings-screen';
+export { SETTINGS_COPY } from './constants/settings-copy';
 export { buildSettingsView } from './utils/build-settings-view';

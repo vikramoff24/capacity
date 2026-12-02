@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import {
   daysSchema,
+  healthSchema,
   idSchema,
   isoDateSchema,
   isoMonthSchema,
@@ -45,3 +46,11 @@ export const leaveViewSchema = z.object({
 });
 
 export const leaveParamsSchema = teamParamSchema.extend({ month: isoMonthSchema.optional() });
+
+/** What `leaveImpact` returns: the leave's working days and the tasks it touches, with their health. */
+export const leaveImpactSchema = z.object({
+  workingDays: daysSchema,
+  affected: z.array(
+    z.object({ itemId: idSchema, label: z.string(), end: isoDateSchema, health: healthSchema }),
+  ),
+});

@@ -10,6 +10,8 @@ import { DEFAULT_LOCALE } from '@/lib/format';
 import { DURATION_COUNT_UP, EASE_COUNT_POINTS } from '@/lib/motion';
 
 const easeCount = cubicBezier(...EASE_COUNT_POINTS);
+/** How long after the count should have ended the final value is forced in. */
+const SETTLE_GRACE_MS = 100;
 
 interface CountUpProps {
   value: number;
@@ -38,13 +40,24 @@ export function CountUp({ value, suffix = '', decimals = 0, className }: CountUp
     // A plain frame loop rather than motion's `animate`, which would pull the whole engine into first load.
     const start = from.current;
     const startedAt = performance.now();
+    const finish = () => {
+      cancelAnimationFrame(frame);
+      from.current = value;
+      setShown(value);
+    };
     let frame = requestAnimationFrame(function tick(now: number) {
-      const progress = Math.min(1, (now - startedAt) / DURATION_COUNT_UP);
+      const progress = Math.min(1, Math.max(0, (now - startedAt) / DURATION_COUNT_UP));
       from.current = start + (value - start) * easeCount(progress);
       setShown(from.current);
       if (progress < 1) frame = requestAnimationFrame(tick);
     });
-    return () => cancelAnimationFrame(frame);
+    // Browsers pause animation frames in hidden or occluded tabs, which left the number stuck mid-count (the
+    // Timeline read "1.5 days" for 11). A timer still fires there, so the final value always lands.
+    const settle = setTimeout(finish, DURATION_COUNT_UP + SETTLE_GRACE_MS);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(settle);
+    };
   }, [value, reduced]);
 
   const text = (n: number) => `${formatter.format(n)}${suffix}`;
