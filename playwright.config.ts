@@ -17,6 +17,9 @@ const DEV_COMMAND = IS_MOCK ? 'pnpm dev:mock' : 'pnpm dev';
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
+  // Mock mode has one in-memory database per server, and specs reset and change it (`/api/dev/reset`, a moved
+  // Azure DevOps ticket, a nudged item): run them one at a time so no spec sees another's half-done changes.
+  workers: IS_MOCK ? 1 : undefined,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? 'github' : 'list',

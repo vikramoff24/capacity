@@ -1,6 +1,6 @@
 /**
  * Task 16 e2e: Work items in mock mode (seeded November data, today 10 Nov, simulated Azure DevOps).
- * TODO: enable once Task 11 mock mode is merged; until then tests/components/work-items-screen.test.tsx covers it.
+ * Component tests: tests/components/work-items-screen.test.tsx.
  */
 import { expect, type Page, test } from '@playwright/test';
 
@@ -22,8 +22,7 @@ const overviewKpi = (page: Page, name: string) =>
     .filter({ hasText: name })
     .locator('.tabular-nums');
 
-// enable once Task 11 is merged
-test.describe.fixme('Work items (mock mode)', () => {
+test.describe('Work items (mock mode)', () => {
   test.describe.configure({ mode: 'serial' });
 
   test.beforeEach(async ({ page }) => {
@@ -36,8 +35,9 @@ test.describe.fixme('Work items (mock mode)', () => {
     await expect(details(page)).toContainText('Azure DevOps · Task 98324');
     await expect(details(page).getByRole('button', { name: /working day/ })).toHaveCount(0);
     await expect(details(page).getByRole('link', { name: 'Open in Azure DevOps' })).toBeVisible();
-    await expect(details(page)).toContainText(/Dates come from Azure DevOps · synced/);
-    await expect(page.getByText(/Azure DevOps Tasks · synced .* · checks every 5 min/)).toBeVisible();
+    await page.getByRole('button', { name: 'Sync now' }).click();
+    await expect(details(page)).toContainText('Dates come from Azure DevOps · synced just now');
+    await expect(page.getByText('Azure DevOps Tasks · synced just now · checks every 5 min')).toBeVisible();
   });
 
   test('moving 98324 to 16–17 Nov in Azure DevOps and Sync now clears Aditiya’s overload', async ({

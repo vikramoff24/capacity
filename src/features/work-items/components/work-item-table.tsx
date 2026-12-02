@@ -50,7 +50,10 @@ export function WorkItemTable({ rows, selectedId, currentYear, onOpen }: WorkIte
             return (
               <tr
                 key={row.id}
-                className={cn(rowVariants({ selected }), !reduced && 'animate-card-in')}
+                className={cn(
+                  rowVariants({ selected }),
+                  !reduced && 'animate-card-in motion-reduce:animate-none',
+                )}
                 style={{ '--delay': `${i * ROW_STAGGER_MS}ms` }}
               >
                 <td className="max-w-70 rounded-l-control px-2.5">

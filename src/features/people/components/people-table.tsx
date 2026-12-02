@@ -64,7 +64,7 @@ export function PeopleTable({ rows }: { rows: PersonRow[] }) {
           {rows.map((row, i) => (
             <tr
               key={row.id}
-              className={cn('hover:bg-muted', !reduced && 'animate-card-in')}
+              className={cn('hover:bg-muted', !reduced && 'animate-card-in motion-reduce:animate-none')}
               style={{ '--delay': `${i * ROW_STAGGER_MS}ms` }}
             >
               <td className="rounded-l-control px-2.5">

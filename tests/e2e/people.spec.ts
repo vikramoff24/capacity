@@ -1,12 +1,15 @@
 /**
  * Task 16 e2e: People in mock mode (seeded November data, today 10 Nov).
- * TODO: enable once Task 11 mock mode is merged; until then tests/components/people-screen.test.tsx covers it.
+ * Component tests: tests/components/people-screen.test.tsx.
  */
 import { expect, type Page, test } from '@playwright/test';
 
 import { expectNoBlockingAxeViolations, resetMockData } from './e2e-helpers';
 
-/** Names in the desktop table, in order. */
+/** Who is on leave on 10 Nov (sorted; the table keeps the database's order). */
+const ON_LEAVE = ['Sanskar', 'Shrey', 'Vishok'];
+
+/** Names in the desktop table. */
 const tableNames = (page: Page) =>
   page
     .getByRole('table', { name: 'Team members' })
@@ -14,8 +17,7 @@ const tableNames = (page: Page) =>
     .locator('span:last-child')
     .allInnerTexts();
 
-// enable once Task 11 is merged
-test.describe.fixme('People (mock mode)', () => {
+test.describe('People (mock mode)', () => {
   test.beforeEach(async ({ page }) => {
     await resetMockData(page);
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -27,9 +29,9 @@ test.describe.fixme('People (mock mode)', () => {
     await page.goto('/people');
     await page.getByRole('button', { name: /^On leave/ }).click();
     await expect(page).toHaveURL(/filter=on-leave/);
-    await expect.poll(() => tableNames(page)).toEqual(['Shrey', 'Vishok', 'Sanskar']);
+    await expect.poll(async () => (await tableNames(page)).sort()).toEqual(ON_LEAVE);
     await page.reload();
-    await expect.poll(() => tableNames(page)).toEqual(['Shrey', 'Vishok', 'Sanskar']);
+    await expect.poll(async () => (await tableNames(page)).sort()).toEqual(ON_LEAVE);
   });
 
   test('adds a person', async ({ page }) => {

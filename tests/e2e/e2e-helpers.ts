@@ -8,7 +8,12 @@ const BLOCKING_IMPACTS = new Set(['serious', 'critical']);
 export async function expectNoBlockingAxeViolations(page: Page) {
   const { violations } = await new AxeBuilder({ page }).analyze();
   const blocking = violations.filter((v) => v.impact && BLOCKING_IMPACTS.has(v.impact));
-  expect(blocking.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+  const where = (v: (typeof blocking)[number]) =>
+    v.nodes
+      .slice(0, 3)
+      .map((n) => `${n.target.join(' ')} ${n.failureSummary ?? ''}`)
+      .join(' | ');
+  expect(blocking.map((v) => `${v.id}: ${v.help} — ${where(v)}`)).toEqual([]);
 }
 
 /** Puts the in-memory database and the simulated Azure DevOps back to the seeded November state. */

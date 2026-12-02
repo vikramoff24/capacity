@@ -9,9 +9,8 @@ import type { ReactElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
-import { setupServer } from 'msw/node';
 import { NuqsTestingAdapter, type OnUrlUpdateFunction } from 'nuqs/adapters/testing';
-import { afterAll, afterEach, beforeAll, beforeEach } from 'vitest';
+import { beforeEach } from 'vitest';
 
 import { buildPeopleView } from '@/features/people';
 import { buildTimelineView } from '@/features/timeline';
@@ -19,6 +18,7 @@ import { buildWorkItemsView } from '@/features/work-items';
 import { REDUCED_MOTION_MEDIA_QUERY } from '@/lib/constants';
 import { AppError, HTTP_STATUS } from '@/lib/errors';
 import { teamDataFromInput } from '@/lib/team-data';
+import { server } from '@/mocks/node';
 
 import { nov2026 } from '../fixtures/nov-2026';
 import { setMediaQuery } from './dom-setup';
@@ -51,12 +51,10 @@ const emptyData = teamDataFromInput(
 
 export type ScreenState = 'success' | 'empty' | 'error';
 
-export const screensServer = setupServer();
+/** The shared MSW server (vitest.setup.ts starts it and drops these handlers after each test). */
+const screensServer = server;
 
-beforeAll(() => screensServer.listen({ onUnhandledRequest: 'error' }));
 beforeEach(() => setMediaQuery(REDUCED_MOTION_MEDIA_QUERY, true));
-afterEach(() => screensServer.resetHandlers());
-afterAll(() => screensServer.close());
 
 const failure = (status: number, code: string, message: string) =>
   HttpResponse.json({ error: { code, message } }, { status });

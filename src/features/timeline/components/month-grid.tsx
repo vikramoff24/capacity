@@ -43,17 +43,18 @@ function DayCell({
   return (
     <button
       type="button"
-      aria-label={name}
       aria-pressed={picked}
       title={day.holiday ? `${formatDay(day.date, props.currentYear)} · ${day.holiday}` : undefined}
       onClick={() => props.onPick(picked ? null : day.date)}
       className={cn(
         cellVariants({ working: day.kind !== 'weekend', today: day.isToday, picked }),
-        !reduced && 'animate-card-in',
+        !reduced && 'animate-card-in motion-reduce:animate-none',
       )}
       style={{ '--delay': `${index * DAY_STAGGER_MS}ms` }}
     >
-      <time dateTime={day.date} className="text-xs text-muted-foreground">
+      {/* The name lives in one hidden span (no aria-label), so the visible text never mismatches it. */}
+      <span className="sr-only">{name}</span>
+      <time aria-hidden="true" dateTime={day.date} className="text-xs text-muted-foreground">
         {Number(day.date.slice(-2))}
       </time>
       {chip && <DayChip chip={chip} />}

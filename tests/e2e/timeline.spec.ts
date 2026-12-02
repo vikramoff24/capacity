@@ -1,6 +1,6 @@
 /**
  * Task 16 e2e: the Timeline in mock mode (seeded November data, today 10 Nov).
- * TODO: enable once Task 11 mock mode is merged; until then tests/components/timeline-screen.test.tsx covers it.
+ * Component tests: tests/components/timeline-screen.test.tsx.
  */
 import { expect, test } from '@playwright/test';
 
@@ -8,8 +8,7 @@ import { dayCell, expectNoBlockingAxeViolations, resetMockData } from './e2e-hel
 
 const ADITIYA_NOVEMBER = '/timeline?person=aditiya&month=2026-11';
 
-// enable once Task 11 is merged
-test.describe.fixme('Timeline (mock mode)', () => {
+test.describe('Timeline (mock mode)', () => {
   test.beforeEach(async ({ page }) => {
     await resetMockData(page);
     await page.emulateMedia({ reducedMotion: 'reduce' });
