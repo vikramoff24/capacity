@@ -65,6 +65,7 @@ export async function loadSettingsView(ctx: ViewContext, params: SettingsParams)
     connectionOf(org, team),
   ]);
   return buildSettingsView({
+    today: getToday(team.timezone),
     team: {
       id: team.id,
       name: team.name,

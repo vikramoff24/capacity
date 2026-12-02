@@ -76,6 +76,7 @@ describe('buildReportsView insights', () => {
 
 describe('buildSettingsView connection', () => {
   const base = {
+    today: '2026-11-10',
     team: {
       id: 'team-1',
       name: 'Frontend',

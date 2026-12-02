@@ -17,6 +17,7 @@ function stateMappings(own: SettingsData['stateMappings']): SettingsView['stateM
 /** The Settings screen (canvas "Settings"): working week, hours, skills, holidays, state mapping, motion. */
 export function buildSettingsView(settings: SettingsData): SettingsView {
   return {
+    today: settings.today,
     team: {
       ...settings.team,
       workingWeekdays: [...settings.team.workingWeekdays].sort((a, b) => a - b),

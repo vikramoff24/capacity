@@ -12,6 +12,7 @@ export type SyncRunView = ConnectionView['recentRuns'][number];
 
 /** What `buildSettingsView` needs: the stored settings, read by the route handler (or a fixture). */
 export interface SettingsData {
+  today: string;
   team: Omit<SettingsView['team'], 'peopleCount'>;
   peopleCount: number;
   holidayCalendar: SettingsView['holidayCalendar'];

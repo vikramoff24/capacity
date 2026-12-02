@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { CONNECTION_STATUSES, SYNC_OUTCOMES, SYNC_TRIGGERS } from '@/lib/domain';
 import { idSchema, isoDateSchema, stateCategorySchema, teamParamSchema } from '@/lib/view-schemas';
 
 const weekday = z.number().int().min(0).max(6);
@@ -10,8 +11,8 @@ export const syncRunViewSchema = z.object({
   id: idSchema,
   startedAt: z.iso.datetime({ offset: true }),
   finishedAt: z.iso.datetime({ offset: true }).nullable(),
-  trigger: z.enum(['schedule', 'manual']),
-  outcome: z.enum(['ok', 'partial', 'failed']),
+  trigger: z.enum(SYNC_TRIGGERS),
+  outcome: z.enum(SYNC_OUTCOMES),
   created: count,
   updated: count,
   markedMissing: count,
@@ -24,7 +25,7 @@ export const connectionViewSchema = z.object({
   areaPath: z.string(),
   tokenLast4: z.string().max(4),
   tokenExpiresOn: isoDateSchema,
-  status: z.enum(['connected', 'expiring', 'stopped']),
+  status: z.enum(CONNECTION_STATUSES),
   startField: z.string(),
   endField: z.string(),
   useIterationDates: z.boolean(),
@@ -35,6 +36,8 @@ export const connectionViewSchema = z.object({
 });
 
 export const settingsViewSchema = z.object({
+  /** Today in the team's timezone (`APP_TODAY` overrides it): token expiry is counted from it. */
+  today: isoDateSchema,
   team: z.object({
     id: idSchema,
     name: z.string(),
