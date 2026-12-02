@@ -17,11 +17,13 @@ export async function expectNoBlockingAxeViolations(page: Page) {
 
 /**
  * Opens `path` and waits until the page is interactive: the "Mock data" pill only renders once the client
- * runs (Task 11), so a click after it never lands on server HTML before hydration.
+ * runs (Task 11) and the network then goes idle, so a click never lands on server HTML before hydration.
  */
 export async function gotoHydrated(page: Page, path: string) {
   await page.goto(path);
   await expect(page.getByRole('button', { name: /mock data/i })).toBeVisible({ timeout: 20_000 });
+  // Lazily loaded cards and forms hydrate once their chunks arrive.
+  await page.waitForLoadState('networkidle');
 }
 
 /** Back to the seeded data and the `ado-ok` Azure DevOps (Task 11's `/api/dev/reset`). */

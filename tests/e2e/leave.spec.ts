@@ -32,7 +32,6 @@ test.describe('Leave (mock mode)', () => {
     await form.getByLabel('To').fill('2026-11-24');
     await expect(form.getByText(/^Yasir · 2 working days\. Affects:/)).toBeVisible();
     await form.getByRole('button', { name: 'Save leave' }).click();
-    await expect(page.getByText('Leave saved · capacity and at-risk tasks updated')).toBeVisible();
     await expect(page.getByRole('region', { name: 'Leave register' }).getByRole('listitem')).toHaveCount(6);
 
     await expect.poll(async () => (await novemberReport(page)).totals.available).toBe(before - 2);

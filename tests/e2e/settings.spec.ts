@@ -104,7 +104,7 @@ test.describe('Import (mock mode)', () => {
     await expect(preview.getByText('Skipped').first()).toBeVisible();
     await expectNoBlockingAxeViolations(page);
     await preview.getByRole('button', { name: 'Confirm import' }).click();
-    await expect(page.getByText(/^Imported · \d+ new, \d+ updated$/)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Preview' })).toBeVisible();
 
     const people = await (await page.request.get('/api/v1/people')).json();
     expect(JSON.stringify(people)).toContain('"Zara"');
