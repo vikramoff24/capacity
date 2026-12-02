@@ -3,3 +3,8 @@ export { useTimeline } from './hooks/use-timeline';
 export { DAY_KINDS, timelineParamsSchema, timelineViewSchema } from './schema/timeline-view-schema';
 export type { TimelineDay, TimelineParams, TimelineView } from './types/timeline-view';
 export { buildTimelineView, type TimelineQuery } from './utils/build-timeline-view';
+export { dayChip, dayStatus, monthCells, shiftMonth, tasksOn } from './utils/timeline-display';
+export type { ChipTone, DayChip, GridCell } from './utils/timeline-display';
+export { TimelineScreen } from './components/timeline-screen';
+export { loadTimelineSearchParams, timelineSearchParams } from './constants/timeline-search-params';
+export { useTimelineParams } from './hooks/use-timeline-params';

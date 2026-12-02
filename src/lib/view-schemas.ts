@@ -1,10 +1,10 @@
 import { z } from 'zod';
 
 import { LEAVE_STATUSES, STATE_CATEGORIES, WORK_ITEM_SOURCES } from './domain';
+import { ISO_DATE_PATTERN, ISO_MONTH_PATTERN } from './iso-patterns';
 
 /** zod pieces shared by the view-model schemas of every feature. */
-export const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-export const ISO_MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
+export { ISO_DATE_PATTERN, ISO_MONTH_PATTERN } from './iso-patterns';
 
 export const isoDateSchema = z.string().regex(ISO_DATE_PATTERN, 'Use a YYYY-MM-DD date');
 export const isoMonthSchema = z.string().regex(ISO_MONTH_PATTERN, 'Use a YYYY-MM month');

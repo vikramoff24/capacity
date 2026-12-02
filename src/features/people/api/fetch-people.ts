@@ -1,8 +1,9 @@
 import { fetchView } from '@/lib/api-client';
 
-import { peopleViewSchema } from '../schema/people-view-schema';
 import type { PeopleView } from '../types/people-view';
 
-/** `GET /api/v1/people`, parsed with `peopleViewSchema`. */
-export const fetchPeople = (teamId: string): Promise<PeopleView> =>
-  fetchView('people', { params: { team: teamId }, schema: peopleViewSchema });
+/** `GET /api/v1/people`, parsed with `peopleViewSchema` (loaded on the first client fetch, not with the page). */
+export async function fetchPeople(teamId: string): Promise<PeopleView> {
+  const { peopleViewSchema } = await import('../schema/people-view-schema');
+  return fetchView('people', { params: { team: teamId }, schema: peopleViewSchema });
+}
