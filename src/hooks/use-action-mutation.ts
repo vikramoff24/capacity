@@ -1,9 +1,9 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
 
 import { type ActionResult, MESSAGES, RequestError } from '@/lib/errors';
+import { notify } from '@/lib/notify';
 import { queryKeys, type ViewName } from '@/lib/query-keys';
 
 import { useTeamId } from './use-team-id';
@@ -34,7 +34,7 @@ export function useActionMutation<I, T>({ action, invalidates }: ActionMutationO
         invalidates.map((view) => queryClient.invalidateQueries({ queryKey: queryKeys.scope(view, teamId) })),
       ),
     onError: (error) => {
-      toast.error(error.message);
+      void notify.error(error.message);
     },
   });
 }

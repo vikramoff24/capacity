@@ -8,16 +8,13 @@ import { readSnapshots } from '@/db/snapshots';
 import { parseISODate } from '@/engine/calendar';
 import type { Period } from '@/engine/period';
 import { buildLeaveView, type LeaveParams, type LeaveView } from '@/features/leave';
-import { buildPeopleView, type PeopleView } from '@/features/people';
 import { buildReportsView, MAX_REPORT_DAYS, type ReportsParams, type ReportsView } from '@/features/reports';
 import { buildSettingsView, type SettingsParams, type SettingsView } from '@/features/settings';
-import { buildTimelineView, type TimelineParams, type TimelineView } from '@/features/timeline';
-import { buildWorkItemsView, type WorkItemsParams, type WorkItemsView } from '@/features/work-items';
 import { monthOf, monthRange } from '@/lib/date-ranges';
 import { AppError, MESSAGES } from '@/lib/errors';
 import { previousDay } from '@/lib/today';
 
-import { teamData, type TeamParam, type ViewContext } from './team-loader';
+import { teamData, type ViewContext } from './team-loader';
 
 /**
  * One loader per screen: resolve the team, read its data with a fixed number of queries, run the pure view
@@ -26,15 +23,9 @@ import { teamData, type TeamParam, type ViewContext } from './team-loader';
  */
 export type { ViewContext } from './team-loader';
 export { loadOverviewView } from './overview-loader';
-
-export const loadTimelineView = async (ctx: ViewContext, params: TimelineParams): Promise<TimelineView> =>
-  buildTimelineView(await teamData(ctx, params), { personId: params.person, month: params.month });
-
-export const loadPeopleView = async (ctx: ViewContext, params: TeamParam): Promise<PeopleView> =>
-  buildPeopleView(await teamData(ctx, params));
-
-export const loadWorkItemsView = async (ctx: ViewContext, params: WorkItemsParams): Promise<WorkItemsView> =>
-  buildWorkItemsView(await teamData(ctx, params), params.tab);
+export { loadPeopleView } from './people-loader';
+export { loadTimelineView } from './timeline-loader';
+export { loadWorkItemsView } from './work-items-loader';
 
 export const loadLeaveView = async (ctx: ViewContext, params: LeaveParams): Promise<LeaveView> => {
   const data = await teamData(ctx, params);

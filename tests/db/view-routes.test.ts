@@ -9,7 +9,7 @@ import { GET as settingsGET } from '@/app/api/v1/settings/route';
 import { GET as timelineGET } from '@/app/api/v1/timeline/route';
 import { GET as workItemsGET } from '@/app/api/v1/work-items/route';
 import { loadEngineInput } from '@/db/load-input';
-import { allocations, leaves, people, workItems } from '@/db/schema';
+import { allocations, integrationConnections, leaves, people, workItems } from '@/db/schema';
 import { scoped } from '@/db/scoped';
 import { writeSnapshots } from '@/db/snapshots';
 import { snapshotRows } from '@/engine/snapshot';
@@ -30,6 +30,8 @@ vi.mock('@/db/client', async (orig) => (await import('./app-harness')).mockClien
 vi.mock('@/env', () => ({ env: { APP_TODAY: '2026-11-10' } }));
 
 const EXTRA_PEOPLE = 44;
+/** A sync 2.5 minutes ago reads as "2 min ago". */
+const SYNC_AGE_MS = 150_000;
 
 let testDb: TestDb;
 let small: SeededOrg;
@@ -130,6 +132,29 @@ describe('GET /api/v1/*', () => {
     );
     expect(body.person?.name).toBe('Aditiya');
     expect(body.days.find((d) => d.date === '2026-11-12')).toMatchObject({ pct: 200, overloaded: true });
+  });
+
+  it('work items say how many minutes ago Azure DevOps last synced (null when never)', async () => {
+    const read = async () =>
+      workItemsViewSchema.parse(await (await workItemsGET(getRequest('work-items'))).json()).syncedMinutesAgo;
+    expect(await read()).toBeNull();
+    const org = scoped(small.orgId, testDb.db);
+    const [conn] = await org.insert(integrationConnections, [
+      {
+        teamId: small.teamId,
+        organizationUrl: 'https://dev.azure.com/example',
+        project: 'Claims',
+        areaPath: 'Claims',
+        tokenCiphertext: 'x',
+        tokenIv: 'x',
+        tokenTag: 'x',
+        tokenLast4: 'abcd',
+        tokenExpiresOn: '2027-01-01',
+        lastSuccessAt: new Date(Date.now() - SYNC_AGE_MS),
+      },
+    ]);
+    expect(await read()).toBe(2);
+    if (conn) await org.remove(integrationConnections, conn.id);
   });
 
   it('reports use stored snapshots for past days', async () => {

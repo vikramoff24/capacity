@@ -8,7 +8,7 @@ import { integrationConnections } from '@/db/schema';
 import { handleAzureDevOpsSyncCron, runAzureDevOpsSyncJob } from '@/server/azure-devops-sync-job';
 
 import { seedOrg } from '../db/org-fixture';
-import { setupSyncFixture,spyLogger } from '../integrations/sync-fixture';
+import { setupSyncFixture, spyLogger } from '../integrations/sync-fixture';
 
 const SECRET = 'a-cron-secret-of-sixteen-plus';
 

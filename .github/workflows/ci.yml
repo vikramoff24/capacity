@@ -50,11 +50,13 @@ jobs:
         run: pnpm e2e
 
       # Lighthouse budgets on Overview, Timeline and Work items; switched on when the Work items page exists (Task 16).
+      # The mode is inlined at build time, so the server Lighthouse starts needs a mock-mode build of its own
+      # (the build above is live, and a live server has no Clerk keys or database here).
       - name: Lighthouse CI
         if: ${{ hashFiles('src/app/(app)/work/page.tsx') != '' }}
         env:
           NEXT_PUBLIC_APP_MODE: mock
           APP_TODAY: '2026-11-10'
-        run: pnpm exec lhci autorun
+        run: pnpm build && pnpm exec lhci autorun
 
       - run: pnpm audit --prod
