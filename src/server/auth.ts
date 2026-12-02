@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 
 import { getDb } from '@/db/client';
 import { ensureOrganisation, findOrganisationId } from '@/db/organisations';
+import { isMockMode } from '@/mocks/mode';
 
 export const SIGN_IN_PATH = '/sign-in';
 export const ONBOARDING_PATH = '/onboarding';
@@ -31,9 +32,14 @@ async function loadClerkOrgName(clerkOrgId: string): Promise<string> {
 /**
  * Resolves the signed-in user's active organisation to our organisation id.
  * Redirects to /sign-in when signed out and to /onboarding when no organisation is active. The first visit of a
- * new Clerk organisation creates its row (named from Clerk).
+ * new Clerk organisation creates its row (named from Clerk). In mock mode it resolves to the seeded lead and
+ * organisation without calling Clerk (and makes sure the in-memory database is ready).
  */
 export const requireOrg = cache(async (): Promise<OrgContext> => {
+  if (isMockMode()) {
+    const { mockOrgContext } = await import('@/mocks/mock-auth');
+    return mockOrgContext();
+  }
   const { userId, orgId: clerkOrgId } = await auth();
   if (!userId) redirect(SIGN_IN_PATH);
   if (!clerkOrgId) redirect(ONBOARDING_PATH);

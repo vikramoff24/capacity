@@ -5,8 +5,14 @@ import { existsSync } from 'node:fs';
 const LOCAL_ENV_FILE = '.env.local';
 if (existsSync(LOCAL_ENV_FILE)) process.loadEnvFile(LOCAL_ENV_FILE);
 
-const PORT = 3100;
+/**
+ * `pnpm e2e` sets NEXT_PUBLIC_APP_MODE=mock: Playwright then starts `pnpm dev:mock` (no database, Clerk or
+ * secrets) on its own port, so a live dev server on the other port is never reused by mistake.
+ */
+const IS_MOCK = process.env.NEXT_PUBLIC_APP_MODE === 'mock';
+const PORT = IS_MOCK ? 3101 : 3100;
 const BASE_URL = `http://localhost:${PORT}`;
+const DEV_COMMAND = IS_MOCK ? 'pnpm dev:mock' : 'pnpm dev';
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -16,6 +22,11 @@ export default defineConfig({
   reporter: process.env.CI ? 'github' : 'list',
   use: { baseURL: BASE_URL, trace: 'on-first-retry' },
   projects: [
+    {
+      name: 'mock',
+      testIgnore: /live\//,
+      use: { ...devices['Desktop Chrome'] },
+    },
     {
       name: 'live-setup',
       testMatch: /global\.setup\.ts/,
@@ -30,7 +41,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `pnpm dev --port ${PORT}`,
+    command: `${DEV_COMMAND} --port ${PORT}`,
     url: BASE_URL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

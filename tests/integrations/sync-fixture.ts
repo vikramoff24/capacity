@@ -58,7 +58,7 @@ export function spyLogger(): { log: Logger; lines: string[] } {
 
 let orgCount = 0;
 
-/** Registers the database and MSW lifecycle hooks and returns the helpers bound to them. */
+/** Registers the database hooks and the simulated Azure DevOps on the shared MSW server (`vitest.setup.ts`) and returns the helpers bound to them. */
 export function setupSyncFixture() {
   const ado = createAdoTestServer();
   const state: { testDb?: TestDb } = {};
@@ -68,13 +68,11 @@ export function setupSyncFixture() {
   };
 
   beforeAll(async () => {
-    ado.server.listen({ onUnhandledRequest: 'error' });
     state.testDb = await createTestDb();
     harness.db = state.testDb.db;
   });
   afterEach(() => ado.reset());
   afterAll(async () => {
-    ado.server.close();
     await state.testDb?.close();
   });
 

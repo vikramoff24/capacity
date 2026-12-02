@@ -15,17 +15,9 @@ import {
   workItems,
 } from './schema';
 import { scoped } from './scoped';
+import { SEED } from './seed-constants';
 
-/** Who the seed is for: the demo organisation, its team and lead (mock mode signs in as this user). */
-export const SEED = {
-  clerkOrgId: 'org_seed_vidal_international',
-  clerkUserId: 'user_seed_vikram',
-  organisationName: 'Vidal International',
-  teamName: 'Frontend',
-  userName: 'Vikram',
-  calendarName: 'India holidays',
-  adoWorkItemUrl: 'https://dev.azure.com/vidal-international/Frontend/_workitems/edit/',
-} as const;
+export { SEED };
 
 const NUMERIC_ID = /^\d+$/;
 const PERSON_ROLE = 'Developer';

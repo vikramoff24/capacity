@@ -51,10 +51,14 @@ export function CountUp({ value, suffix = '', decimals = 0, className }: CountUp
 
   if (reduced) return <span className={cn('tabular-nums', className)}>{text(value)}</span>;
 
+  // Until hydration the server's markup can't know `prefers-reduced-motion`, so CSS covers it: under reduced
+  // motion the counting copy is hidden and the final value (otherwise for screen readers only) is shown.
   return (
     <span className={cn('tabular-nums', className)}>
-      <span aria-hidden="true">{text(shown)}</span>
-      <span className="sr-only">{text(value)}</span>
+      <span aria-hidden="true" className="motion-reduce:hidden">
+        {text(shown)}
+      </span>
+      <span className="sr-only motion-reduce:not-sr-only">{text(value)}</span>
     </span>
   );
 }
