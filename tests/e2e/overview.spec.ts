@@ -2,6 +2,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 
+import { waitForAnimationsToSettle } from './e2e-helpers';
+
 const PHONE = { width: 390, height: 844 };
 const BLOCKING_IMPACTS = new Set(['serious', 'critical']);
 /** localStorage key the mock banner's scenario menu writes (Task 11). */
@@ -16,6 +18,7 @@ const kpiValues = (page: Page) =>
     .allInnerTexts();
 
 async function expectNoBlockingAxeViolations(page: Page) {
+  await waitForAnimationsToSettle(page);
   const { violations } = await new AxeBuilder({ page }).analyze();
   const blocking = violations.filter((v) => v.impact && BLOCKING_IMPACTS.has(v.impact));
   expect(blocking.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
@@ -40,10 +43,14 @@ test.describe('Overview (mock mode)', () => {
   test('theme toggle adds dark to <html> and survives a reload', async ({ page }) => {
     await page.goto('/');
     const html = page.locator('html');
-    const wasDark = await html.evaluate((el) => el.classList.contains('dark'));
-    await page.getByRole('button', { name: 'Toggle theme' }).click();
-    if (wasDark) await page.getByRole('button', { name: 'Toggle theme' }).click();
-    await expect(html).toHaveClass(/\bdark\b/);
+    // A click that lands before React hydrates the toggle does nothing (slow under `next dev`), so retry
+    // the click until the theme really is dark.
+    await expect(async () => {
+      if (!(await html.evaluate((el) => el.classList.contains('dark')))) {
+        await page.getByRole('button', { name: 'Toggle theme' }).click();
+      }
+      await expect(html).toHaveClass(/\bdark\b/, { timeout: 1_000 });
+    }).toPass({ timeout: 15_000 });
     await page.reload();
     await expect(html).toHaveClass(/\bdark\b/);
   });
