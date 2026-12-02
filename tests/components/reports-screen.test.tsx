@@ -40,6 +40,19 @@ describe('ReportsScreen', () => {
     const summary = await screen.findByRole('region', { name: 'Summary for your manager' });
     expect(summary).toHaveTextContent('November: 6 developers, 120 working days, 16 days of leave (13%).');
     expect(summary).toHaveTextContent('Aditiya overbooked on 12–13 Nov');
+    // QA T17-4: two names join with "and", no comma before it.
+    expect(summary).toHaveTextContent(/Spare capacity: \w+ \([\d.]+d free\) and \w+ \([\d.]+d free\)\./);
+    expect(summary).not.toHaveTextContent(/, and /);
+  });
+
+  it('shows Aditiya’s overloaded days as the orange “Over 100%” segment (QA T17-4)', async () => {
+    serveReports();
+    renderScreen(<ReportsScreen today={TODAY} />);
+    const bar = await screen.findByRole('img', { name: /^Aditiya: / });
+    const over = bar.querySelector('.bg-over');
+    expect(over?.getAttribute('style')).not.toMatch(/--w: 0%/);
+    const yasir = screen.getByRole('img', { name: /^Yasir: / }).querySelector('.bg-over');
+    expect(yasir?.getAttribute('style')).toMatch(/--w: 0%/);
   });
 
   it('switches to this week (94%) and keeps it in the URL', async () => {

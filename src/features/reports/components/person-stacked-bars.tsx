@@ -18,10 +18,15 @@ interface Segments {
   free: number;
 }
 
-/** Assigned is capped at what was available; anything above it is "over" (canvas legend "Over 100%"). */
+/**
+ * The orange "Over 100%" segment (canvas legend): the person's overloaded days, or the load above what was
+ * available when that is larger. An overloaded day counts as one day over (the canvas reads 200% days that
+ * way); the rest of the load is "assigned", capped at what was available.
+ */
 function segmentsOf(p: ReportPersonRow): Segments {
-  const assigned = Math.min(p.load, p.available);
-  return { assigned, over: Math.max(0, p.load - p.available), leave: p.leave, free: p.free };
+  const over = Math.min(p.load, Math.max(p.overloadDays, p.load - p.available));
+  const assigned = Math.min(p.load - over, p.available);
+  return { assigned, over, leave: p.leave, free: p.free };
 }
 
 const width = (days: number, working: number) => `${working > 0 ? (days / working) * PERCENT : 0}%`;
