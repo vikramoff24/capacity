@@ -1,4 +1,5 @@
 export { confirmImport, previewImport } from './actions/import-actions';
+export { ImportScreen } from './components/import-screen';
 export { useConfirmImport, usePreviewImport } from './hooks/use-import-mutations';
 export {
   type ConfirmImportInput,
