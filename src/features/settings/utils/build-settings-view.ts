@@ -26,5 +26,6 @@ export function buildSettingsView(settings: SettingsData): SettingsView {
     holidays: [...settings.holidays].sort((a, b) => a.date.localeCompare(b.date)),
     stateMappings: stateMappings(settings.stateMappings),
     user: { reduceMotion: settings.reduceMotion },
+    connection: settings.connection ?? null,
   };
 }
