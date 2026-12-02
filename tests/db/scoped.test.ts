@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { desc, eq, inArray } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import type { Database } from '@/db/client';
@@ -69,6 +69,26 @@ describe('scoped', () => {
     await expect(scoped(orgA, db).select(people, eq(people.id, personB))).resolves.toEqual([]);
     const rows = await scoped(orgA, db).select(people, eq(people.teamId, teamA));
     expect(rows).toHaveLength(1);
+  });
+
+  it('selects the latest rows of the organisation only, ordered and limited', async () => {
+    const org = scoped(orgA, db);
+    await org.insert(people, [
+      { teamId: teamA, name: 'Zed' },
+      { teamId: teamA, name: 'Amy' },
+    ]);
+    const rows = await org.selectLatest(people, { orderBy: desc(people.name), limit: 2 });
+    expect(rows.map((r) => r.name)).toEqual(['Zed', 'Amy']);
+    const filtered = await org.selectLatest(people, {
+      where: eq(people.name, 'Amy'),
+      orderBy: desc(people.name),
+      limit: 5,
+    });
+    expect(filtered.map((r) => r.name)).toEqual(['Amy']);
+    await expect(
+      scoped(orgB, db).selectLatest(people, { orderBy: desc(people.name), limit: 5 }),
+    ).resolves.toHaveLength(1);
+    await org.removeWhere(people, inArray(people.name, ['Zed', 'Amy']));
   });
 
   it("does not update another organisation's row", async () => {

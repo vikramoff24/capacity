@@ -8,15 +8,20 @@ import { holidayCalendars, holidays, leaves, people, teams } from '@/db/schema';
 import { scoped } from '@/db/scoped';
 import { type ActionResult, AppError, MESSAGES, notFound } from '@/lib/errors';
 import { runAction } from '@/server/run-action';
+import { teamData } from '@/server/team-loader';
 
 import {
   type CreateHolidayInput,
   createHolidaySchema,
   type CreateLeaveInput,
   createLeaveSchema,
+  type LeaveImpactInput,
+  leaveImpactInputSchema,
   type UpdateLeaveInput,
   updateLeaveSchema,
 } from '../schema/leave-schema';
+import type { LeaveImpact } from '../types/leave-view';
+import { leaveImpact } from '../utils/leave-impact';
 
 type Saved = ActionResult<{ id: string }>;
 
@@ -86,4 +91,27 @@ export async function createHoliday(input: CreateHolidayInput): Promise<Saved> {
       return { id: row.id };
     });
   });
+}
+
+/** What a leave draft would affect (the Add leave form's impact line). Reads only; writes nothing. */
+export async function previewLeaveImpact(input: LeaveImpactInput): Promise<ActionResult<LeaveImpact>> {
+  return runAction(
+    leaveImpactInputSchema,
+    input,
+    async (ctx, { teamId, personId, from, to, halfLast, status }) => {
+      assertOrdered(from, to);
+      const data = await teamData(ctx, { team: teamId });
+      if (!data.input.people.some((p) => p.id === personId)) throw notFound('Person');
+      return leaveImpact(data, {
+        id: 'draft',
+        personId,
+        from,
+        to,
+        halfFirst: false,
+        halfLast,
+        type: 'draft',
+        status,
+      });
+    },
+  );
 }

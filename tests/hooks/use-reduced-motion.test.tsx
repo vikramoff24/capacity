@@ -36,6 +36,15 @@ describe('useReducedMotion', () => {
     expect(result.current).toBe(true);
   });
 
+  it('is on when the app layout marks the saved setting (data-reduce-motion)', () => {
+    const mark = document.createElement('div');
+    mark.setAttribute('data-reduce-motion', '');
+    document.body.append(mark);
+    const { result } = renderHook(() => useReducedMotion());
+    expect(result.current).toBe(true);
+    mark.remove();
+  });
+
   it('takes the setting as an argument too', () => {
     const { result } = renderHook(() => useReducedMotion(true));
     expect(result.current).toBe(true);

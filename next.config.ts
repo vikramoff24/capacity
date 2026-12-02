@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
   // The "Mock data" pill sits bottom-left; keep the dev tools button out of its way.
   devIndicators: { position: 'bottom-right' },
   serverExternalPackages: ['@electric-sql/pglite'],
+  // Imports upload files of up to 5 MB to a server action (the default limit is 1 MB); a little room for the form.
+  experimental: { serverActions: { bodySizeLimit: '6mb' } },
   // Always defined at build time, so a live build inlines `'live'` and drops every mock-mode branch and import.
   env: { NEXT_PUBLIC_APP_MODE: process.env.NEXT_PUBLIC_APP_MODE ?? 'live' },
 };

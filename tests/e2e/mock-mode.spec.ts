@@ -5,11 +5,14 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 
+import { waitForAnimationsToSettle } from './e2e-helpers';
+
 test.describe.configure({ mode: 'serial' });
 
 const SERIOUS = new Set(['serious', 'critical']);
 
 async function seriousViolations(page: Page) {
+  await waitForAnimationsToSettle(page);
   const results = await new AxeBuilder({ page }).analyze();
   return results.violations.filter((v) => SERIOUS.has(v.impact ?? '')).map((v) => v.id);
 }
