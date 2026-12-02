@@ -19,4 +19,5 @@ export {
 } from './schema/work-item-schema';
 export { WORK_ITEMS_TABS, workItemsParamsSchema, workItemsViewSchema } from './schema/work-items-view-schema';
 export type { WorkItemRow, WorkItemsParams, WorkItemsView } from './types/work-items-view';
-export { buildWorkItemsView, isScheduled } from './utils/build-work-items-view';
+export { buildWorkItemsView, isScheduled, type WorkItemsOptions } from './utils/build-work-items-view';
+export { type DateWindow, nudgeWindow, type NudgeStep, shiftWorkingDay } from './utils/nudge-dates';
