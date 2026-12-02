@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 
 import { ChoicePills } from '@/components/choice-pills';
-import { controlClass, Field } from '@/components/form-field';
+import { controlClass, Field } from '@/components/labelled-field';
 import { PanelCard } from '@/components/panel-card';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';

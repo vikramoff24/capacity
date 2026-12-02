@@ -2,7 +2,7 @@
 
 import { toast } from 'sonner';
 
-import { controlClass } from '@/components/form-field';
+import { controlClass } from '@/components/labelled-field';
 import { PanelCard } from '@/components/panel-card';
 import { STATE_CATEGORIES, type StateCategory } from '@/lib/domain';
 

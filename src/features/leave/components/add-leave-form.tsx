@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 
 import { ChoicePills } from '@/components/choice-pills';
-import { controlClass, Field } from '@/components/form-field';
+import { controlClass, Field } from '@/components/labelled-field';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 

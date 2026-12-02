@@ -8,7 +8,7 @@ import { XIcon } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 
-import { controlClass } from '@/components/form-field';
+import { controlClass } from '@/components/labelled-field';
 import { PanelCard } from '@/components/panel-card';
 
 import { HOURS_STEP, MAX_HOURS, MIN_HOURS, SETTINGS_COPY } from '../constants/settings-copy';

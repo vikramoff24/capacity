@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import { controlClass, Field } from '@/components/form-field';
+import { controlClass, Field } from '@/components/labelled-field';
 import { Button } from '@/components/ui/button';
 
 import { REPORTS_COPY } from '../constants/reports-copy';

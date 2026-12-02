@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 
-import { controlClass, Field } from '@/components/form-field';
+import { controlClass, Field } from '@/components/labelled-field';
 
 import { SETTINGS_COPY } from '../constants/settings-copy';
 import { useAzureDevOpsConnection } from '../hooks/use-azure-devops-connection';
