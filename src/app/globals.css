@@ -44,6 +44,15 @@
   --animate-pop-in: pop-in var(--token-motion-duration-pop) var(--token-motion-ease-pop) var(--delay, 0ms)
     both;
 
+  /* Motion spec #3 and #11: horizontal bars grow from nothing to their width (Reports "By person"). */
+  --animate-bar-grow: bar-grow var(--token-motion-duration-bars) var(--token-motion-ease-out) both;
+
+  @keyframes bar-grow {
+    from {
+      width: 0;
+    }
+  }
+
   /* Motion spec #1: cards fade up 14px from a blur. */
   @keyframes card-in {
     from {
@@ -116,5 +125,15 @@
     @apply min-h-dvh bg-background text-foreground;
     background-image: radial-gradient(60rem 40rem at 100% 100%, var(--glow), transparent 70%);
     background-attachment: fixed;
+  }
+  /* Reports → PDF is the browser's print dialog: no glow, no shadows, colours kept. */
+  @media print {
+    body {
+      background-image: none;
+      print-color-adjust: exact;
+    }
+    * {
+      box-shadow: none !important;
+    }
   }
 }

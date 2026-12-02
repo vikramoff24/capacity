@@ -26,7 +26,7 @@ export default function AppLayout({ children }: Readonly<{ children: ReactNode }
         {SKIP_LINK}
       </a>
       <div className="mx-auto flex min-h-dvh max-w-340 flex-col gap-5 p-page pb-28 app:pb-page">
-        <header className="flex flex-wrap items-center justify-between gap-3">
+        <header className="flex flex-wrap items-center justify-between gap-3 print:hidden">
           <Link
             href="/"
             className="flex min-h-11 items-center gap-2 rounded-pill bg-card py-2 pr-4 pl-3 text-sm font-medium shadow-card outline-none focus-visible:ring-2 focus-visible:ring-ring"
