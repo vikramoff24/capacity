@@ -1,6 +1,7 @@
 # Generated
 src/styles/tokens.generated.css
 src/lib/tokens.generated.ts
+public/mockServiceWorker.js
 pnpm-lock.yaml
 # Written by hand or by tools; Prettier would reflow them
 docs/

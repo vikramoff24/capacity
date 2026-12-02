@@ -35,7 +35,11 @@ export interface AdoMockIteration {
   finishDate: string;
 }
 
-const identity = (name: string) => ({ displayName: name, uniqueName: `${name.toLowerCase()}@example.com` });
+/** An Azure DevOps identity as `System.AssignedTo` holds it (`Yasir` → `yasir@example.com`). */
+export const adoIdentity = (name: string) => ({
+  displayName: name,
+  uniqueName: `${name.toLowerCase()}@example.com`,
+});
 
 interface Seed {
   id: number;
@@ -167,7 +171,7 @@ function seedItem(seed: Seed): AdoMockWorkItem {
     'System.IterationPath': inSprint23 ? SPRINT_23 : SPRINT_24,
     'System.ChangedDate': SEEDED_CHANGED_DATE,
   };
-  if (seed.assignee) fields['System.AssignedTo'] = identity(seed.assignee);
+  if (seed.assignee) fields['System.AssignedTo'] = adoIdentity(seed.assignee);
   if (seed.start) fields['Microsoft.VSTS.Scheduling.StartDate'] = adoDate(seed.start);
   if (seed.end) fields['Microsoft.VSTS.Scheduling.FinishDate'] = adoDate(seed.end);
   return { id: seed.id, rev: 1, fields };

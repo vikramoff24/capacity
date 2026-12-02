@@ -2,11 +2,11 @@ import { eq } from 'drizzle-orm';
 
 import { teams } from '@/db/schema';
 import type { Scoped } from '@/db/scoped';
-import { env } from '@/env';
 import { AdoError, createAzureDevOpsClient } from '@/integrations/azure-devops/client';
 import type { AdoConnectionConfig } from '@/integrations/azure-devops/types';
 import { type ActionFailure, actionFailure, actionOk, type ActionResult } from '@/lib/action-result';
 import { logger } from '@/lib/logger';
+import { getToday } from '@/lib/today';
 
 import { ADO_ERROR_MESSAGES, SETTINGS_MESSAGES } from '../constants/azure-devops';
 
@@ -48,11 +48,9 @@ export async function runConnectionTest(
   }
 }
 
-const DATE_PARTS = { year: 'numeric', month: '2-digit', day: '2-digit' } as const;
-
-/** Today (`YYYY-MM-DD`) in the team's timezone; `APP_TODAY` overrides the clock. Task 10's `getToday` replaces this. */
+/** Today (`YYYY-MM-DD`) in the team's timezone; `APP_TODAY` (and mock mode) override the clock. */
 export function teamToday(timezone: string, now = new Date()): string {
-  return env.APP_TODAY ?? new Intl.DateTimeFormat('en-CA', { ...DATE_PARTS, timeZone: timezone }).format(now);
+  return getToday(timezone, { now });
 }
 
 /** The team (within the scope's organisation), or `undefined` when it isn't one of the organisation's. */
