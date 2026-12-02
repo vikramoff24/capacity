@@ -45,6 +45,7 @@ _Last updated: 2026-12-02 IST by Claude Code (Tasks 1–10, 12–15 merged; 11, 
 **Process from now on:** stacked PRs merge into their base branch, not `main` (the lead merged #2–#6 that way on 2026-12-01). Every task PR targets `main` from now on. Task 7: wait for PR #7 to merge, then open its PR against `main`.
 
 ### Notes later tasks need
+- **Mock mode (Task 11):** `pnpm dev:mock` runs with no database, Clerk or secrets (in-memory PGlite seeded with November; today 2026-11-10; mock ADO with sync end to end via `POST /api/dev/azure-devops/tasks/:id` + `syncNow`/cron with `MOCK_CRON_SECRET`); `POST /api/dev/reset`. Mock + `APP_ENV=production` refuses to start. One shared MSW server (`src/mocks/node.ts` in `vitest.setup.ts`; ADO helpers add handlers to it). The browser scenario (`default/empty/error/slow`) resets all queries so they refetch through MSW. **CI now runs `pnpm e2e`** (14 tests incl. Overview). The query client retries once and never on a 4xx (live too). Outfit is self-hosted (`next/font/local` from `@fontsource/outfit@5.3.0`), so the build no longer downloads Google Fonts.
 - **Overview (Task 15b), rules for Tasks 16–17 (first-load budget 200 KB; the Overview is 192 KB):**
   - Use `LazyBars`, `LazyRing` and `LazyConfetti` from `src/components/lazy-charts.tsx`.
   - Pages import their loader from a per-view file (e.g. `src/server/overview-loader.ts`), never from `view-loaders.ts`, which pulls in every feature's hooks.
