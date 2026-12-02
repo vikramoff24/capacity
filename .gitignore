@@ -22,3 +22,7 @@ next-env.d.ts
 .claude/settings.local.json
 lighthouse-report/
 .claude/worktrees/
+
+# Design sync build output (Task 18): published by the design-sync skill, never committed.
+design-system/dist/
+design/as-built/

@@ -78,6 +78,9 @@ export default tseslint.config(
       'next-env.d.ts',
       '.husky/_/**',
       'pnpm-lock.yaml',
+      // Design sync build output (Task 18).
+      'design-system/dist/**',
+      'design/as-built/**',
       ...TOOL_MANDATED_NAMES,
     ],
   },

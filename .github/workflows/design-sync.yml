@@ -1,0 +1,48 @@
+# Design ↔ code sync, the CI half (plan Task 18). On every push to main it builds what the design-sync skill
+# publishes to the canvas: the Design System bundle and the "As built" screenshots. CI cannot reach claude.ai,
+# so publishing stays with Claude (.claude/skills/design-sync/SKILL.md), which downloads these artifacts.
+name: Design sync
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: design-sync
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Design System and as-built screenshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SKIP_ENV_VALIDATION: '1'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm tokens:check
+      - run: pnpm design-system:build
+      - run: pnpm exec playwright install --with-deps chromium
+      # Starts `pnpm dev:mock` on port 3400 (no database, Clerk or secrets) and saves every screen.
+      - run: pnpm screenshots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: design-system
+          path: design-system/dist/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: as-built
+          path: design/as-built/
+          if-no-files-found: error
