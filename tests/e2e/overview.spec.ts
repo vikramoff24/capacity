@@ -32,7 +32,9 @@ test.describe('Overview (mock mode)', () => {
     await page.goto('/');
     const attention = page.getByRole('region', { name: 'Needs attention' });
     await expect(attention.getByRole('listitem').first()).toContainText('80021');
-    await expect(page.getByRole('region', { name: 'Team load' })).toContainText('61%');
+    // The big counter itself (not just any 61% in the card) settles on 63 / 104 = 60.6% → 61%.
+    const counter = page.getByRole('region', { name: 'Team load' }).locator('.tabular-nums').first();
+    await expect(counter.locator('[aria-hidden="true"]')).toHaveText('61%');
   });
 
   test('theme toggle adds dark to <html> and survives a reload', async ({ page }) => {
