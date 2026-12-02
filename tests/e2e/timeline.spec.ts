@@ -20,6 +20,9 @@ test.describe('Timeline (mock mode)', () => {
     await expect(dayCell(page, 13)).toContainText('200%');
     await expect(dayCell(page, 9)).toContainText('Holiday');
     await expect(dayCell(page, 9)).toHaveAttribute('title', /Deepavali/);
+    const month = page.getByRole('region', { name: 'November 2026' });
+    await expect(month).toContainText(/(^|\D)11 days \/ 20 available/);
+    await expect(page.getByRole('complementary', { name: 'Aditiya' })).toContainText('Free days11 days');
   });
 
   test('reloading /timeline?person=aditiya&month=2026-11 reopens Aditiya’s November', async ({ page }) => {
