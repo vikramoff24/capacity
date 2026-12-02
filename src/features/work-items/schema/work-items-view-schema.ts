@@ -12,7 +12,9 @@ import {
   workItemSourceSchema,
 } from '@/lib/view-schemas';
 
-export const WORK_ITEMS_TABS = ['scheduled', 'backlog'] as const;
+import { WORK_ITEMS_TABS } from '../constants/work-items-tabs';
+
+export { WORK_ITEMS_TABS };
 
 const assigneeSchema = z.object({
   allocationId: idSchema,

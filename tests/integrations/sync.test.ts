@@ -7,7 +7,7 @@ import { allocations, workItems } from '@/db/schema';
 import { isReconcileDue } from '@/integrations/azure-devops/sync';
 import { ADO_MOCK_AREA_PATH, ADO_MOCK_PROJECT, adoDate } from '@/mocks/azure-devops/state';
 
-import { at, NOVEMBER_TASKS, setupSyncFixture,spyLogger, TOKEN } from './sync-fixture';
+import { at, NOVEMBER_TASKS, setupSyncFixture, spyLogger, TOKEN } from './sync-fixture';
 
 vi.mock('@/env', () => ({ env: { TOKEN_ENCRYPTION_KEY: randomBytes(32).toString('base64') } }));
 

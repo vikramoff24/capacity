@@ -25,7 +25,6 @@ export const TIMELINE_COPY = {
   noTasks: 'No tasks assigned. Free for new work.',
   thisMonth: 'This month',
   meters: { utilisation: 'Utilisation', leave: 'Leave', free: 'Free days' },
-  pickDayHint: 'Pick a day to see what is on it.',
   noTasksOnDay: 'Nothing assigned on this day.',
   closeDay: 'Close day',
 } as const;

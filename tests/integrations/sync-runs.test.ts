@@ -8,7 +8,7 @@ import { AdoError, createAzureDevOpsClient } from '@/integrations/azure-devops/c
 import { startRun } from '@/integrations/azure-devops/sync-runs';
 import type { AdoConnectionConfig } from '@/integrations/azure-devops/types';
 
-import { at, setupSyncFixture,spyLogger, TOKEN } from './sync-fixture';
+import { at, setupSyncFixture, spyLogger, TOKEN } from './sync-fixture';
 
 vi.mock('@/env', () => ({ env: { TOKEN_ENCRYPTION_KEY: randomBytes(32).toString('base64') } }));
 
