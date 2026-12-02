@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 
 import Link from 'next/link';
 
-import { LazyToaster } from '@/components/lazy-toaster';
 import { NavPills } from '@/components/nav-pills';
 import { ReducedMotionSetting } from '@/components/reduced-motion-setting';
 import { TeamProvider } from '@/components/team-provider';
@@ -46,7 +45,6 @@ export default async function AppLayout({ children }: Readonly<{ children: React
             {children}
           </main>
         </div>
-        <LazyToaster />
       </TeamProvider>
     </ReducedMotionSetting>
   );
