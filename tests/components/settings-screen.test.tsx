@@ -231,7 +231,7 @@ describe('SettingsScreen · team, mapping and appearance', () => {
   it('saves the working week when Friday is switched off', async () => {
     const user = userEvent.setup();
     renderScreen(<SettingsScreen />);
-    const friday = await screen.findByRole('button', { name: 'Friday' });
+    const friday = await screen.findByRole('button', { name: 'Fri' });
     expect(friday).toHaveAttribute('aria-pressed', 'true');
     await user.click(friday);
     await waitFor(() => expect(actions.settings.updateTeamSettings).toHaveBeenCalled());
@@ -246,7 +246,7 @@ describe('SettingsScreen · team, mapping and appearance', () => {
     const user = userEvent.setup();
     serveView('settings', { ...viewWith(null), team: { ...viewWith(null).team, workingWeekdays: [1] } });
     renderScreen(<SettingsScreen />);
-    await user.click(await screen.findByRole('button', { name: 'Monday' }));
+    await user.click(await screen.findByRole('button', { name: 'Mon' }));
     expect(await screen.findByText('Pick at least one working day')).toBeInTheDocument();
     expect(actions.settings.updateTeamSettings).not.toHaveBeenCalled();
   });

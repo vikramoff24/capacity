@@ -4,7 +4,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { buildLeaveView, leaveImpact, LeaveScreen } from '@/features/leave';
+import { buildLeaveView, LazyLeaveScreen as LeaveScreen, leaveImpact } from '@/features/leave';
 
 import { novemberData, renderScreen, serveView } from './view-harness';
 
@@ -36,14 +36,14 @@ describe('LeaveScreen', () => {
     expect(
       await screen.findByText('November 2026 · 16 leave days across the team · 2 holidays'),
     ).toBeInTheDocument();
-    const strip = screen.getByRole('table', { name: 'Leave by person and day' });
+    const strip = await screen.findByRole('table', { name: 'Leave by person and day' });
     const shrey = within(strip).getByRole('row', { name: /^Shrey/ });
     expect(within(shrey).getByText('10 Nov · Annual (approved)')).toBeInTheDocument();
     expect(within(strip).getAllByText('9 Nov · Deepavali').length).toBe(november.people.length);
     const register = screen.getByRole('region', { name: 'Leave register' });
     expect(within(register).getAllByRole('listitem')).toHaveLength(5);
     expect(
-      within(screen.getByRole('region', { name: 'Holidays' })).getByText('Deepavali'),
+      within(await screen.findByRole('region', { name: 'Holidays' })).getByText('Deepavali'),
     ).toBeInTheDocument();
   });
 

@@ -8,10 +8,12 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 import { SETTINGS_COPY } from '../constants/settings-copy';
 import { useSettings } from '../hooks/use-settings';
-import { AppearanceCard } from './appearance-card';
-import { AzureDevOpsCard } from './azure-devops-card';
-import { StateMappingTable } from './state-mapping-table';
-import { TeamCard } from './team-card';
+import {
+  LazyAppearanceCard,
+  LazyAzureDevOpsCard,
+  LazyStateMappingTable,
+  LazyTeamCard,
+} from './lazy-settings-cards';
 
 const COPY = SETTINGS_COPY;
 const SKELETON_CARDS = ['team', 'ado', 'states', 'appearance'];
@@ -60,13 +62,13 @@ export function SettingsScreen() {
       >
         {(view) => (
           <div className="grid items-start gap-gap app:grid-cols-2">
-            <TeamCard view={view} index={0} />
+            <LazyTeamCard view={view} index={0} />
             <div className="max-app:order-first">
-              <AzureDevOpsCard view={view} index={1} />
+              <LazyAzureDevOpsCard view={view} index={1} />
             </div>
-            <StateMappingTable view={view} index={2} />
+            <LazyStateMappingTable view={view} index={2} />
             <div className="flex flex-col gap-gap">
-              <AppearanceCard view={view} index={3} />
+              <LazyAppearanceCard view={view} index={3} />
               <ImportCard index={4} />
             </div>
           </div>

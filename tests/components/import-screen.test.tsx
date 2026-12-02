@@ -4,7 +4,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ImportScreen } from '@/features/imports';
+import { LazyImportScreen as ImportScreen } from '@/features/imports';
 
 import { renderScreen } from './view-harness';
 
@@ -55,7 +55,7 @@ describe('ImportScreen', () => {
   it('previews a workbook with its problems and confirms it', async () => {
     const user = userEvent.setup();
     renderScreen(<ImportScreen />);
-    await user.upload(screen.getByLabelText('File'), fileOf(1000));
+    await user.upload(await screen.findByLabelText('File'), fileOf(1000));
     await user.click(screen.getByRole('switch', { name: /Assignments sheet/ }));
     await user.click(screen.getByRole('button', { name: 'Preview' }));
     const preview = await screen.findByRole('region', { name: 'Preview · tracker.xlsx' });
@@ -73,7 +73,7 @@ describe('ImportScreen', () => {
   it('refuses a file over 5 MB without uploading it', async () => {
     const user = userEvent.setup();
     renderScreen(<ImportScreen />);
-    await user.upload(screen.getByLabelText('File'), fileOf(6 * MB));
+    await user.upload(await screen.findByLabelText('File'), fileOf(6 * MB));
     await user.click(screen.getByRole('button', { name: 'Preview' }));
     expect(await screen.findByText('That file is larger than 5 MB.')).toBeInTheDocument();
     expect(actions.previewImport).not.toHaveBeenCalled();
@@ -87,11 +87,11 @@ describe('ImportScreen', () => {
       message: 'The file has no ID column.',
     });
     renderScreen(<ImportScreen />);
-    await user.click(screen.getByRole('button', { name: 'Preview' }));
+    await user.click(await screen.findByRole('button', { name: 'Preview' }));
     expect(await screen.findByText('Choose a file to import')).toBeInTheDocument();
     await user.click(screen.getByRole('radio', { name: 'Azure DevOps CSV' }));
     await user.click(screen.getByRole('radio', { name: 'Days' }));
-    await user.upload(screen.getByLabelText('File'), fileOf(100, 'query.csv'));
+    await user.upload(await screen.findByLabelText('File'), fileOf(100, 'query.csv'));
     await user.click(screen.getByRole('button', { name: 'Preview' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('The file has no ID column.');
     const form: FormData = actions.previewImport.mock.calls[0]?.[0];

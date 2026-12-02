@@ -4,7 +4,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { buildReportsView, managerSummary, ReportsScreen } from '@/features/reports';
+import { buildReportsView, LazyReportsScreen as ReportsScreen, managerSummary } from '@/features/reports';
 
 import { novemberData, renderScreen, serveView } from './view-harness';
 
@@ -37,7 +37,7 @@ describe('ReportsScreen', () => {
     expect(tile('Leave')).toHaveTextContent('16d');
     expect(tile('Overload days')).toHaveTextContent('2Aditiya, 12–13 Nov');
     expect(screen.getByRole('img', { name: /^Aditiya: / })).toBeInTheDocument();
-    const summary = screen.getByRole('region', { name: 'Summary for your manager' });
+    const summary = await screen.findByRole('region', { name: 'Summary for your manager' });
     expect(summary).toHaveTextContent('November: 6 developers, 120 working days, 16 days of leave (13%).');
     expect(summary).toHaveTextContent('Aditiya overbooked on 12–13 Nov');
   });
@@ -62,7 +62,7 @@ describe('ReportsScreen', () => {
     renderScreen(<ReportsScreen today={TODAY} />, '?period=custom&from=2026-11-02&to=2026-11-06');
     await screen.findByRole('list', { name: 'Report figures' });
     expect(screen.getByText('2–6 Nov · past days from nightly snapshots')).toBeInTheDocument();
-    await user.clear(screen.getByLabelText('To'));
+    await user.clear(await screen.findByLabelText('To'));
     await user.type(screen.getByLabelText('To'), '2026-11-01');
     await user.click(screen.getByRole('button', { name: 'Show' }));
     expect(await screen.findByText('End date must be on or after start date')).toBeInTheDocument();

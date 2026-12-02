@@ -126,6 +126,28 @@
     background-image: radial-gradient(60rem 40rem at 100% 100%, var(--glow), transparent 70%);
     background-attachment: fixed;
   }
+  /*
+   * Reduce motion in CSS too, so server-rendered entry animations never run before hydration: the system
+   * preference, or the user's saved setting (`data-reduce-motion` from the app layout).
+   */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+  [data-reduce-motion] *,
+  [data-reduce-motion] ::before,
+  [data-reduce-motion] ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
   /* Reports → PDF is the browser's print dialog: no glow, no shadows, colours kept. */
   @media print {
     body {

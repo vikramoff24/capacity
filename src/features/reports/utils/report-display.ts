@@ -1,5 +1,5 @@
-import { monthOf, monthRange, plusDays, weekOf } from '@/lib/date-ranges';
 import { formatDayRange, formatDays, formatMonthName, formatPercent } from '@/lib/format';
+import { addIsoDays, isoMonthRange, isoWeekOf } from '@/lib/iso-dates';
 
 import { REPORTS_COPY } from '../constants/reports-copy';
 import type { ReportsView } from '../types/reports-view';
@@ -9,6 +9,7 @@ const COPY = REPORTS_COPY;
 const YEAR_DIGITS = 4;
 const SPARE_PEOPLE = 2;
 const MONTH_ABBREVIATION = 3;
+const MONTH_LENGTH = 7;
 
 export type ReportPeriodId = (typeof PERIOD_IDS)[number];
 
@@ -24,6 +25,7 @@ export interface ReportPeriod {
   short: string;
 }
 
+const monthOf = (d: string): string => d.slice(0, MONTH_LENGTH);
 const yearOf = (d: string) => Number(d.slice(0, YEAR_DIGITS));
 
 /** The range a period choice covers on `today`: this week (Mon–Sun), this month, or the URL's custom range. */
@@ -33,7 +35,7 @@ export function reportPeriod(
 ): ReportPeriod {
   const year = yearOf(today);
   if (id === 'week') {
-    const week = weekOf(today);
+    const week = isoWeekOf(today);
     const range = formatDayRange(week, year);
     return {
       id,
@@ -47,7 +49,7 @@ export function reportPeriod(
     const range = formatDayRange({ from, to }, year);
     return { id, from, to, label: COPY.subtitle.custom(range), name: range, short: COPY.short.custom };
   }
-  const month = monthRange(monthOf(today));
+  const month = isoMonthRange(monthOf(today));
   const name = formatMonthName(monthOf(today));
   return {
     id: 'month',
@@ -63,7 +65,7 @@ export function dayRuns(days: readonly string[], year: number): string {
   const runs: { from: string; to: string }[] = [];
   for (const d of [...days].sort()) {
     const last = runs.at(-1);
-    if (last && plusDays(last.to, 1) === d) last.to = d;
+    if (last && addIsoDays(last.to, 1) === d) last.to = d;
     else runs.push({ from: d, to: d });
   }
   return runs.map((r) => formatDayRange(r, year)).join(', ');

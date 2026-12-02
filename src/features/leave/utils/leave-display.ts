@@ -1,5 +1,5 @@
-import { plusDays } from '@/lib/date-ranges';
 import { formatDay, formatDays, formatMonthName } from '@/lib/format';
+import { addIsoDays, isoWeekOf } from '@/lib/iso-dates';
 
 import { LEAVE_COPY } from '../constants/leave-copy';
 import type { LeaveImpact, LeaveRow, LeaveView } from '../types/leave-view';
@@ -7,6 +7,8 @@ import type { LeaveImpact, LeaveRow, LeaveView } from '../types/leave-view';
 const COPY = LEAVE_COPY.form;
 const YEAR_DIGITS = 4;
 const MONTHS_IN_YEAR = 12;
+/** The phone strip shows Monday to Friday. */
+const WORKDAYS_SHOWN = 5;
 
 /** "November 2026" for `2026-11`. */
 export const monthTitle = (month: string): string =>
@@ -76,8 +78,7 @@ export function stripCells(view: LeaveView, personId: string): StripCell[] {
 export function phoneWeek(view: LeaveView): Set<string> {
   const inMonth = new Set(view.days.map((d) => d.date));
   const anchor = inMonth.has(view.today) ? view.today : (view.days[0]?.date ?? view.today);
-  const weekday = new Date(`${anchor}T00:00:00Z`).getUTCDay();
-  const monday = plusDays(anchor, -((weekday + 6) % 7));
-  const week = Array.from({ length: 5 }, (_, i) => plusDays(monday, i));
+  const monday = isoWeekOf(anchor).from;
+  const week = Array.from({ length: WORKDAYS_SHOWN }, (_, i) => addIsoDays(monday, i));
   return new Set(week.filter((d) => inMonth.has(d)));
 }

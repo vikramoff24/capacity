@@ -27,7 +27,7 @@ export function WorkingWeekPicker({ value, onChange }: WorkingWeekPickerProps) {
             key={day}
             type="button"
             aria-pressed={on}
-            aria-label={COPY.dayNames[day]}
+            title={COPY.dayNames[day]}
             onClick={() => toggle(day)}
             className={cn(
               'h-11 rounded-control border border-border text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring',

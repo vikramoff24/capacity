@@ -1,5 +1,7 @@
 'use client';
 
+import dynamic from 'next/dynamic';
+
 import { QueryState } from '@/components/query-state';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { cn } from '@/lib/cn';
@@ -8,14 +10,15 @@ import { REPORTS_COPY } from '../constants/reports-copy';
 import { useReport } from '../hooks/use-report';
 import { useReportPeriod } from '../hooks/use-report-period';
 import { ExportButtons } from './export-buttons';
-import { ManagerSummary } from './manager-summary';
 import { PeriodPicker } from './period-picker';
-import { PersonStackedBars } from './person-stacked-bars';
-import { ReportTiles } from './report-tiles';
 import { ReportsSkeleton } from './reports-skeleton';
-import { TrendCard } from './trend-card';
 
 const COPY = REPORTS_COPY;
+/* The report body (tiles, bars, summary with its toasts) loads lazily, out of the first-load JS (engineering
+   standards § 5); the server still renders it, so the first paint shows the figures. */
+const ReportBody = dynamic(() => import('./report-body').then((mod) => mod.ReportBody), {
+  loading: () => <ReportsSkeleton />,
+});
 
 /**
  * The Reports screen (canvas "Reports" and "Reports — mobile"): the period (in the URL), export, tiles,
@@ -47,22 +50,7 @@ export function ReportsScreen({ today }: { today: string }) {
         empty={<p className="rounded-card bg-card p-card text-sm shadow-card">{COPY.empty}</p>}
         skeleton={<ReportsSkeleton />}
       >
-        {(view) => (
-          <div className="flex flex-col gap-gap">
-            <ReportTiles view={view} />
-            <div className="flex flex-col items-start gap-gap app:flex-row">
-              <div className="w-full min-w-0 flex-1">
-                <PersonStackedBars view={view} index={1} />
-              </div>
-              <aside className="flex w-full flex-col gap-gap app:w-85 app:flex-none">
-                <ManagerSummary view={view} periodName={period.name} index={2} />
-                <div className="max-app:hidden print:hidden">
-                  <TrendCard utilisation={view.totals.utilisation} label={period.short} index={3} />
-                </div>
-              </aside>
-            </div>
-          </div>
-        )}
+        {(view) => <ReportBody view={view} period={period} />}
       </QueryState>
     </div>
   );

@@ -18,9 +18,14 @@ const COPY = SETTINGS_COPY.ado;
 
 type CardStatus = ConnectionView['status'] | 'none';
 
-const pillVariants = cva('flex-none rounded-pill px-2.5 py-1 text-[11px] text-brand-foreground', {
+const pillVariants = cva('flex-none rounded-pill px-2.5 py-1 text-[11px]', {
   variants: {
-    status: { connected: 'bg-success', expiring: 'bg-brand', stopped: 'bg-over', none: 'bg-hero-muted' },
+    status: {
+      connected: 'bg-success/25 text-hero-foreground',
+      expiring: 'bg-brand text-brand-foreground',
+      stopped: 'bg-over text-brand-foreground',
+      none: 'border border-hero-muted text-hero-foreground',
+    },
   },
 });
 
@@ -73,7 +78,7 @@ export function AzureDevOpsCard({ view, index }: { view: SettingsView; index?: n
       index={index}
       action={<span className={pillVariants({ status })}>{COPY.status[status]}</span>}
     >
-      {isMockMode() && <p className="-mt-2 text-xs text-brand">{COPY.mockMode}</p>}
+      {isMockMode() && <p className="-mt-2 text-xs text-hero-muted">{COPY.mockMode}</p>}
       {connection && (
         <p className="-mt-2 text-xs break-all text-hero-muted">
           {`${connection.organizationUrl.replace(/^https:\/\//, '')} / ${connection.project} / ${connection.areaPath}`}

@@ -2,7 +2,7 @@ import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import type { Metadata } from 'next';
 
 import { getDb } from '@/db/client';
-import { LeaveScreen } from '@/features/leave';
+import { LazyLeaveScreen } from '@/features/leave';
 import { getServerQueryClient } from '@/lib/query-client';
 import { CURRENT_TEAM, queryKeys } from '@/lib/query-keys';
 import { isoMonthSchema } from '@/lib/view-schemas';
@@ -28,7 +28,7 @@ export default async function LeavePage({ searchParams }: LeavePageProps) {
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <LeaveScreen />
+      <LazyLeaveScreen />
     </HydrationBoundary>
   );
 }

@@ -3,7 +3,7 @@ import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
 import { join } from 'node:path';
 
-import { DB_CASING, setMockDb } from '@/db/client';
+import { type Database, DB_CASING, setMockDb } from '@/db/client';
 import * as schema from '@/db/schema';
 import { seedNovember } from '@/db/seed';
 import { seedMockAdoConnection } from '@/integrations/azure-devops/mock-connection';
@@ -26,6 +26,7 @@ const MIGRATIONS_FOLDER = join(process.cwd(), 'drizzle');
 
 interface MockInstance {
   seed: MockSeed;
+  db: Database;
   close: () => Promise<void>;
 }
 
@@ -35,15 +36,19 @@ async function createMockDb(): Promise<MockInstance> {
   await migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
   const { orgId, teamId } = await seedNovember(db);
   await seedMockAdoConnection(db, { orgId, teamId });
-  setMockDb(db);
   logger.info('mock.db.ready', { orgId, teamId });
-  return { seed: { orgId, teamId }, close: () => client.close() };
+  return { seed: { orgId, teamId }, db, close: () => client.close() };
 }
 
 const current = (): Promise<MockInstance> | undefined => Reflect.get(globalThis, READY_KEY);
 
 function start(): Promise<MockInstance> {
-  const pending = createMockDb();
+  // Only the instance that is still current becomes `getDb()`'s database: a slower, superseded start (a reset
+  // during the first start) must never replace the newer one.
+  const pending: Promise<MockInstance> = createMockDb().then((instance) => {
+    if (current() === pending) setMockDb(instance.db);
+    return instance;
+  });
   Reflect.set(globalThis, READY_KEY, pending);
   // A failed start is forgotten, so the next request tries again.
   pending.catch(() => {

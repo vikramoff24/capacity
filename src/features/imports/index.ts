@@ -1,6 +1,5 @@
 export { confirmImport, previewImport } from './actions/import-actions';
-export { ImportScreen } from './components/import-screen';
-export { useConfirmImport, usePreviewImport } from './hooks/use-import-mutations';
+export { LazyImportScreen } from './components/lazy-import-screen';
 export {
   type ConfirmImportInput,
   confirmImportSchema,

@@ -1,7 +1,6 @@
 export { fetchReports } from './api/fetch-reports';
-export { ReportsScreen } from './components/reports-screen';
+export { LazyReportsScreen } from './components/lazy-reports-screen';
 export { ReportsSkeleton } from './components/reports-skeleton';
-export { useReport } from './hooks/use-report';
 export { EXPORT_FORMATS, type ExportFormat, exportParamsSchema } from './schema/export-params-schema';
 export { MAX_REPORT_DAYS, reportsParamsSchema, reportsViewSchema } from './schema/reports-view-schema';
 export type { ReportPersonRow, ReportsParams, ReportsView } from './types/reports-view';

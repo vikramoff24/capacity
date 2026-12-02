@@ -1,25 +1,19 @@
 'use client';
 
-import { useState } from 'react';
-
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import { parseAsString, useQueryState } from 'nuqs';
 
 import { QueryState } from '@/components/query-state';
-import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { cn } from '@/lib/cn';
 import { formatDays } from '@/lib/format';
 
 import { LEAVE_COPY } from '../constants/leave-copy';
 import { useLeave } from '../hooks/use-leave';
-import type { LeaveView } from '../types/leave-view';
 import { monthTitle, shiftMonth } from '../utils/leave-display';
-import { AddLeaveForm } from './add-leave-form';
-import { HolidaysCard } from './holidays-card';
+import { LazyAddLeave, LazyHolidaysCard, LazyLeaveStrip } from './lazy-leave-parts';
 import { LeaveRegister } from './leave-register';
 import { LeaveSkeleton } from './leave-skeleton';
-import { LeaveStrip } from './leave-strip';
 
 const COPY = LEAVE_COPY;
 const NAV_BUTTON =
@@ -48,46 +42,6 @@ function MonthNav({ month, onChange }: { month: string; onChange: (month: string
         <ChevronRightIcon aria-hidden className="size-4" />
       </button>
     </div>
-  );
-}
-
-/** Desktop: the hero "Add leave" card beside the content. Phones: a floating button opening a bottom sheet. */
-function AddLeave({ view }: { view: LeaveView }) {
-  const [open, setOpen] = useState(false);
-  const reduced = useReducedMotion();
-
-  return (
-    <>
-      <aside
-        aria-labelledby="add-leave-title"
-        className={cn(
-          'flex-none rounded-card bg-hero p-card text-hero-foreground shadow-card max-app:hidden app:w-80',
-          !reduced && 'animate-card-in',
-        )}
-      >
-        <h2 id="add-leave-title" className="mb-3.5 text-base font-medium">
-          {COPY.form.title}
-        </h2>
-        <AddLeaveForm view={view} />
-      </aside>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="fixed right-4.5 bottom-24 z-20 h-13 rounded-pill bg-brand px-5 text-sm font-medium text-brand-foreground shadow-card outline-none focus-visible:ring-2 focus-visible:ring-ring app:hidden"
-      >
-        {COPY.form.open}
-      </button>
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent
-          side="bottom"
-          className="rounded-t-[28px] border-0 bg-hero px-5 pt-3 pb-7 text-hero-foreground"
-        >
-          <SheetTitle className="text-lg font-medium text-hero-foreground">{COPY.form.title}</SheetTitle>
-          <SheetDescription className="sr-only">{COPY.form.title}</SheetDescription>
-          <AddLeaveForm view={view} onSaved={() => setOpen(false)} />
-        </SheetContent>
-      </Sheet>
-    </>
   );
 }
 
@@ -133,13 +87,13 @@ export function LeaveScreen() {
         {(view) => (
           <div className="flex flex-col items-start gap-gap app:flex-row">
             <div className="flex w-full min-w-0 flex-1 flex-col gap-gap">
-              <LeaveStrip view={view} index={0} />
+              <LazyLeaveStrip view={view} index={0} />
               <div className="grid w-full gap-gap app:grid-cols-[2fr_1fr]">
                 <LeaveRegister view={view} index={1} />
-                <HolidaysCard view={view} index={2} />
+                <LazyHolidaysCard view={view} index={2} />
               </div>
             </div>
-            <AddLeave view={view} />
+            <LazyAddLeave view={view} />
           </div>
         )}
       </QueryState>

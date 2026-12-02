@@ -1,10 +1,8 @@
+/** Public surface of the leave feature. Client hooks stay internal: a page's server graph must not reach them. */
 export { createHoliday, createLeave, previewLeaveImpact, updateLeave } from './actions/leave-actions';
 export { fetchLeave } from './api/fetch-leave';
-export { LeaveScreen } from './components/leave-screen';
+export { LazyLeaveScreen } from './components/lazy-leave-screen';
 export { LeaveSkeleton } from './components/leave-skeleton';
-export { useLeave } from './hooks/use-leave';
-export { useLeaveImpact } from './hooks/use-leave-impact';
-export { useCreateHoliday, useCreateLeave, useUpdateLeave } from './hooks/use-leave-mutations';
 export {
   type CreateHolidayInput,
   createHolidaySchema,

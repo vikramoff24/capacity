@@ -4,7 +4,7 @@ import { createLoader } from 'nuqs/server';
 
 import { getDb } from '@/db/client';
 import { resolveTeam } from '@/db/load-input';
-import { reportPeriod, ReportsScreen, reportUrlParsers } from '@/features/reports';
+import { LazyReportsScreen, reportPeriod, reportUrlParsers } from '@/features/reports';
 import { getServerQueryClient } from '@/lib/query-client';
 import { CURRENT_TEAM, queryKeys } from '@/lib/query-keys';
 import { getToday } from '@/lib/today';
@@ -35,7 +35,7 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <ReportsScreen today={today} />
+      <LazyReportsScreen today={today} />
     </HydrationBoundary>
   );
 }
