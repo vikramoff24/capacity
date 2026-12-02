@@ -4,7 +4,7 @@
  */
 import { expect, test } from '@playwright/test';
 
-import { dayCell, expectNoBlockingAxeViolations, resetMockData } from './e2e-helpers';
+import { dayCell, expectNoBlockingAxeViolations, gotoReady, resetMockData } from './e2e-helpers';
 
 const ADITIYA_NOVEMBER = '/timeline?person=aditiya&month=2026-11';
 
@@ -23,7 +23,7 @@ test.describe('Timeline (mock mode)', () => {
   });
 
   test('reloading /timeline?person=aditiya&month=2026-11 reopens Aditiya’s November', async ({ page }) => {
-    await page.goto('/timeline');
+    await gotoReady(page, '/timeline');
     await page.getByRole('button', { name: /Shrey/ }).first().click();
     await expect(page).toHaveURL(/person=shrey/);
     await page.goto(ADITIYA_NOVEMBER);

@@ -4,7 +4,10 @@
  */
 import { expect, type Page, test } from '@playwright/test';
 
-import { dayCell, expectNoBlockingAxeViolations, resetMockData } from './e2e-helpers';
+import { dayCell, expectNoBlockingAxeViolations, gotoReady, resetMockData } from './e2e-helpers';
+
+/** Sync now's first click loads (and under next dev compiles) the settings feature. */
+const SYNC_TIMEOUT_MS = 20_000;
 
 const details = (page: Page) => page.getByRole('complementary', { name: 'Task details' });
 
@@ -31,11 +34,12 @@ test.describe('Work items (mock mode)', () => {
   });
 
   test('the Azure DevOps item 98324 has no date nudge and links to Azure DevOps', async ({ page }) => {
-    await page.goto('/work?item=98324');
+    await gotoReady(page, '/work?item=98324');
     await expect(details(page)).toContainText('Azure DevOps · Task 98324');
     await expect(details(page).getByRole('button', { name: /working day/ })).toHaveCount(0);
     await expect(details(page).getByRole('link', { name: 'Open in Azure DevOps' })).toBeVisible();
     await page.getByRole('button', { name: 'Sync now' }).click();
+    await expect(page.getByText('Synced with Azure DevOps')).toBeVisible({ timeout: SYNC_TIMEOUT_MS });
     await expect(details(page)).toContainText('Dates come from Azure DevOps · synced just now');
     await expect(page.getByText('Azure DevOps Tasks · synced just now · checks every 5 min')).toBeVisible();
   });
@@ -47,9 +51,9 @@ test.describe('Work items (mock mode)', () => {
       data: { start: '2026-11-16', end: '2026-11-17' },
     });
     expect(moved.ok()).toBe(true);
-    await page.goto('/work');
+    await gotoReady(page, '/work');
     await page.getByRole('button', { name: 'Sync now' }).click();
-    await expect(page.getByText('Synced with Azure DevOps')).toBeVisible();
+    await expect(page.getByText('Synced with Azure DevOps')).toBeVisible({ timeout: SYNC_TIMEOUT_MS });
     await page.goto('/timeline?person=aditiya&month=2026-11');
     await expect(dayCell(page, 12)).not.toContainText('200%');
     await expect(dayCell(page, 12)).toHaveAccessibleName(/^12 Nov: 100% booked$/);
@@ -59,7 +63,7 @@ test.describe('Work items (mock mode)', () => {
 
   test('a manual item can be nudged › and keeps its new dates after reload', async ({ page }) => {
     // The only manual item in the seed (Referral) is in the backlog: give it dates first.
-    await page.goto('/work?tab=backlog');
+    await gotoReady(page, '/work?tab=backlog');
     await openReferral(page);
     const panel = details(page);
     await expect(panel).toContainText('Manual item');
@@ -67,7 +71,7 @@ test.describe('Work items (mock mode)', () => {
     await panel.getByLabel('End').fill('2026-11-17');
     await panel.getByRole('button', { name: 'Save details' }).click();
     await expect(page.getByText('Details saved')).toBeVisible();
-    await page.goto('/work');
+    await gotoReady(page, '/work');
     await openReferral(page);
     await expect(page).toHaveURL(/item=/);
     await expect(details(page).getByRole('status')).toHaveText('16–17 Nov');

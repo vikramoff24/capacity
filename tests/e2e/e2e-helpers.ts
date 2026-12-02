@@ -22,6 +22,15 @@ export async function resetMockData(page: Page) {
   expect(response.ok()).toBe(true);
 }
 
+/**
+ * Opens a page and waits until it is interactive: every chunk loaded (network idle) and the toaster (loaded after
+ * the page) mounted, so the next click is handled and its toast shown. Under `next dev` chunks compile on demand.
+ */
+export async function gotoReady(page: Page, url: string) {
+  await page.goto(url, { waitUntil: 'networkidle' });
+  await expect(page.locator('section[aria-label^="Notifications"]')).toBeAttached({ timeout: 20_000 });
+}
+
 /** The Timeline cell of a November day, found by its accessible name ("12 Nov: …"). */
 export const dayCell = (page: Page, day: number) =>
   page.getByRole('list', { name: 'November 2026' }).getByRole('button', { name: new RegExp(`^${day} Nov:`) });
