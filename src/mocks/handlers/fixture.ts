@@ -22,6 +22,7 @@ export const emptyTeamData = (): TeamData =>
 /** What the Settings route reads from the database, for the team in `data`. */
 export function settingsDataFor({ team, input }: TeamData): SettingsData {
   return {
+    today: input.today,
     team: {
       id: team.id,
       name: team.name,

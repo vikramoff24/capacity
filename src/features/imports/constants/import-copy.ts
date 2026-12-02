@@ -1,0 +1,38 @@
+/** Every string the Import screen shows (docs/engineering-standards.md § 6: copy lives with the feature). */
+export const IMPORT_COPY = {
+  title: 'Import',
+  back: '‹ Settings',
+  intro:
+    'Bring in the team’s Excel tracker or an Azure DevOps query export. Nothing is saved until you confirm the preview.',
+  kind: 'What are you importing?',
+  kinds: { excel: 'Excel tracker', azure_devops_csv: 'Azure DevOps CSV' },
+  file: 'File',
+  fileHint: {
+    excel: 'The tracker workbook (.xlsx), up to 5 MB.',
+    azure_devops_csv: 'A query exported as CSV, up to 5 MB.',
+  },
+  includeAssignments: 'Also import the Assignments sheet as work items',
+  effortUnit: 'Remaining Work is in',
+  units: { hours: 'Hours', days: 'Days' },
+  preview: 'Preview',
+  previewing: 'Reading the file…',
+  result: {
+    title: (fileName: string) => `Preview · ${fileName}`,
+    counts: 'What will be imported',
+    people: 'People',
+    leaves: 'Leave',
+    holidays: 'Holidays',
+    workItems: 'Work items',
+    allocations: 'Assignments',
+    problems: (n: number) => (n === 0 ? 'No problems found' : `${n} ${n === 1 ? 'problem' : 'problems'}`),
+    noProblems: 'Every row can be imported.',
+    row: (sheet: string, row: number) => `${sheet} · row ${row}`,
+    skipped: 'Skipped',
+    kept: 'Imported',
+    confirm: 'Confirm import',
+    confirming: 'Importing…',
+    cancel: 'Choose another file',
+  },
+  done: (created: number, updated: number) => `Imported · ${created} new, ${updated} updated`,
+  openPeople: 'Open People',
+} as const;

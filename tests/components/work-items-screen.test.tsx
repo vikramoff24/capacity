@@ -4,7 +4,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { WorkItemsScreen } from '@/features/work-items';
+import { LazyWorkItemsScreen as WorkItemsScreen } from '@/features/work-items';
 import { DESKTOP_MEDIA_QUERY } from '@/lib/constants';
 
 import { setMediaQuery } from './dom-setup';

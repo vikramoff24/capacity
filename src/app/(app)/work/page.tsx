@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { createLoader, type SearchParams } from 'nuqs/server';
 
 import { getDb } from '@/db/client';
-import { WorkItemsScreen, workItemsSearchParams } from '@/features/work-items';
+import { LazyWorkItemsScreen, workItemsSearchParams } from '@/features/work-items';
 import { getServerQueryClient } from '@/lib/query-client';
 import { CURRENT_TEAM, queryKeys } from '@/lib/query-keys';
 import { requireOrg } from '@/server/auth';
@@ -25,7 +25,7 @@ export default async function WorkItemsPage({ searchParams }: { searchParams: Pr
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <WorkItemsScreen />
+      <LazyWorkItemsScreen />
     </HydrationBoundary>
   );
 }

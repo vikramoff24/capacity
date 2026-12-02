@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { DEFAULT_END_FIELD, DEFAULT_START_FIELD, EFFORT_UNITS } from '@/db/schema';
+import { DEFAULT_END_FIELD, DEFAULT_START_FIELD, EFFORT_UNITS } from '@/lib/domain';
 
 /** Inputs of the Azure DevOps connection form and actions (the form and the actions share these schemas). */
 

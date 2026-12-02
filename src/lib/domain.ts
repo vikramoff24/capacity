@@ -32,3 +32,13 @@ export const RAW_STATE_FOR: Readonly<Record<StateCategory, string>> = {
   done: 'Closed',
   removed: 'Removed',
 };
+
+/** Azure DevOps connections (Task 12): providers, statuses, effort units and sync bookkeeping. */
+export const INTEGRATION_PROVIDERS = ['azure_devops'] as const;
+export const CONNECTION_STATUSES = ['connected', 'expiring', 'stopped'] as const;
+export type ConnectionStatus = (typeof CONNECTION_STATUSES)[number];
+export const EFFORT_UNITS = ['hours', 'days'] as const;
+export const SYNC_TRIGGERS = ['schedule', 'manual'] as const;
+export const SYNC_OUTCOMES = ['ok', 'partial', 'failed'] as const;
+export const DEFAULT_START_FIELD = 'Microsoft.VSTS.Scheduling.StartDate';
+export const DEFAULT_END_FIELD = 'Microsoft.VSTS.Scheduling.FinishDate';

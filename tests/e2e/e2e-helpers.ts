@@ -50,6 +50,17 @@ export async function gotoReady(page: Page, url: string) {
   await expect(page.locator('section[aria-label^="Notifications"]')).toBeAttached({ timeout: 20_000 });
 }
 
+/** November figures for the team, straight from the API (Task 17). */
+export async function novemberReport(page: Page) {
+  const response = await page.request.get('/api/v1/reports?from=2026-11-01&to=2026-11-30');
+  expect(response.ok()).toBe(true);
+  const body: {
+    totals: { available: number };
+    people: { name: string; working: number }[];
+  } = await response.json();
+  return body;
+}
+
 /** The Timeline cell of a November day, found by its accessible name ("12 Nov: …"). */
 export const dayCell = (page: Page, day: number) =>
   page.getByRole('list', { name: 'November 2026' }).getByRole('button', { name: new RegExp(`^${day} Nov:`) });

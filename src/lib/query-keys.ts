@@ -19,6 +19,15 @@ export const CURRENT_TEAM = 'current';
 /** The `teamId` field an action should get: none for the default team, so the server picks it. */
 export const teamInput = (teamId: string): { teamId?: string } => (teamId === CURRENT_TEAM ? {} : { teamId });
 
+/** The fields of an Add leave draft that change its impact. */
+export interface LeaveDraftKey {
+  personId: string;
+  from: string;
+  to: string;
+  halfLast: boolean;
+  status: 'approved' | 'pending';
+}
+
 export type WorkItemsTab = 'scheduled' | 'backlog';
 
 export const queryKeys = {
@@ -28,6 +37,20 @@ export const queryKeys = {
   people: (teamId: string) => ['people', teamId] as const,
   workItems: (teamId: string, tab: WorkItemsTab) => ['work-items', teamId, tab] as const,
   leave: (teamId: string, month: string | null) => ['leave', teamId, month] as const,
+  /** What a leave draft would affect; under `leave`, so a leave change refreshes it. */
+  leaveImpact: (teamId: string, draft: LeaveDraftKey | null) =>
+    draft === null
+      ? (['leave', teamId, 'impact'] as const)
+      : ([
+          'leave',
+          teamId,
+          'impact',
+          draft.personId,
+          draft.from,
+          draft.to,
+          draft.halfLast,
+          draft.status,
+        ] as const),
   reports: (teamId: string, from: string, to: string) => ['reports', teamId, from, to] as const,
   settings: (teamId: string) => ['settings', teamId] as const,
   /** Prefix of every key of `view` for the team; use it to invalidate. */
