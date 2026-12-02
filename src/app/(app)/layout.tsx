@@ -4,7 +4,6 @@ import Link from 'next/link';
 
 import { LazyToaster } from '@/components/lazy-toaster';
 import { NavPills } from '@/components/nav-pills';
-import { ReducedMotionSetting } from '@/components/reduced-motion-setting';
 import { TeamProvider } from '@/components/team-provider';
 import { CURRENT_TEAM } from '@/lib/query-keys';
 import { loadReduceMotion } from '@/server/user-preferences';
@@ -25,7 +24,7 @@ const TOAST_MOBILE_OFFSET = { bottom: 96 };
 export default async function AppLayout({ children }: Readonly<{ children: ReactNode }>) {
   const reduceMotion = await loadReduceMotion();
   return (
-    <ReducedMotionSetting value={reduceMotion}>
+    <div className="contents" data-reduce-motion={reduceMotion ? '' : undefined}>
       <TeamProvider teamId={CURRENT_TEAM}>
         <a
           href={`#${MAIN_ID}`}
@@ -50,6 +49,6 @@ export default async function AppLayout({ children }: Readonly<{ children: React
         </div>
         <LazyToaster position="bottom-center" mobileOffset={TOAST_MOBILE_OFFSET} />
       </TeamProvider>
-    </ReducedMotionSetting>
+    </div>
   );
 }
