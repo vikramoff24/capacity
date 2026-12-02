@@ -6,10 +6,10 @@ import { Controller, type FieldPath, type PathValue, useForm } from 'react-hook-
 import { zodResolver } from '@hookform/resolvers/zod';
 import { XIcon } from 'lucide-react';
 import Link from 'next/link';
-import { toast } from 'sonner';
 
 import { controlClass } from '@/components/labelled-field';
 import { PanelCard } from '@/components/panel-card';
+import { notify } from '@/lib/notify';
 
 import { HOURS_STEP, MAX_HOURS, MIN_HOURS, SETTINGS_COPY } from '../constants/settings-copy';
 import { useUpdateTeamSettings } from '../hooks/use-settings-mutations';
@@ -79,7 +79,10 @@ export function TeamCard({ view, index }: { view: SettingsView; index?: number }
     },
   });
   const save = form.handleSubmit((values) =>
-    update.mutate({ ...values, timezone: view.team.timezone }, { onSuccess: () => toast(COPY.saved) }),
+    update.mutate(
+      { ...values, timezone: view.team.timezone },
+      { onSuccess: () => void notify.success(COPY.saved) },
+    ),
   );
   const change = <K extends FieldPath<TeamSettingsFormValues>>(
     key: K,

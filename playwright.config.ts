@@ -19,8 +19,8 @@ export default defineConfig({
   // Mock mode: compile every route once before the tests (a fresh dev server compiles on first request).
   globalSetup: IS_MOCK ? './tests/e2e/global-warm-up.ts' : undefined,
   fullyParallel: true,
-  // Mock mode keeps one in-memory database per server, and tests reset and change it: one worker, so a test
-  // never sees another's leave, settings or Azure DevOps scenario.
+  // Mock mode has one in-memory database per server, and specs reset and change it (`/api/dev/reset`, a moved
+  // Azure DevOps ticket, a nudged item): run them one at a time so no spec sees another's half-done changes.
   workers: IS_MOCK ? 1 : undefined,
   // The dev server compiles each route on its first visit; give assertions room for that.
   expect: { timeout: 10_000 },

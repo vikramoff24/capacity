@@ -4,14 +4,13 @@ import { Controller, useForm } from 'react-hook-form';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { toast } from 'sonner';
 
 import { ChoicePills } from '@/components/choice-pills';
 import { controlClass, Field } from '@/components/labelled-field';
 import { PanelCard } from '@/components/panel-card';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
+import { notify } from '@/lib/notify';
 
 import { IMPORT_COPY } from '../constants/import-copy';
 import { useConfirmImport, usePreviewImport } from '../hooks/use-import-mutations';
@@ -31,7 +30,6 @@ const UNIT_CHOICES = [
  * problem, then Confirm. Files over 5 MB are refused before they are uploaded.
  */
 export function ImportScreen() {
-  const router = useRouter();
   const preview = usePreviewImport();
   const confirm = useConfirmImport();
   const form = useForm<ImportFormValues>({
@@ -48,9 +46,7 @@ export function ImportScreen() {
       { previewId: preview.data.previewId },
       {
         onSuccess: (result) => {
-          toast(COPY.done(result.created, result.updated), {
-            action: { label: COPY.openPeople, onClick: () => router.push('/people') },
-          });
+          void notify.success(COPY.done(result.created, result.updated));
           preview.reset();
           form.reset();
         },
@@ -70,6 +66,14 @@ export function ImportScreen() {
         <h1 className="text-[26px] font-normal tracking-tight app:text-[34px]">{COPY.title}</h1>
         <p className="mt-1 max-w-2xl text-[13px] text-muted-foreground">{COPY.intro}</p>
       </div>
+      {confirm.data && !preview.data && (
+        <p role="status" className="flex flex-wrap items-center gap-3 text-sm">
+          {COPY.done(confirm.data.created, confirm.data.updated)}
+          <Link href="/people" className="inline-flex min-h-11 items-center underline underline-offset-4">
+            {COPY.openPeople}
+          </Link>
+        </p>
+      )}
       {preview.data ? (
         <ImportPreview
           result={preview.data}

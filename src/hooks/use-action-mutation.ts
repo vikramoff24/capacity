@@ -3,6 +3,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { type ActionResult, MESSAGES, RequestError } from '@/lib/errors';
+import { notify } from '@/lib/notify';
 import { queryKeys, type ViewName } from '@/lib/query-keys';
 
 import { useTeamId } from './use-team-id';
@@ -32,9 +33,8 @@ export function useActionMutation<I, T>({ action, invalidates }: ActionMutationO
       Promise.all(
         invalidates.map((view) => queryClient.invalidateQueries({ queryKey: queryKeys.scope(view, teamId) })),
       ),
-    // sonner loads on the first error, so pages that only read never carry it in their first-load JS.
     onError: (error) => {
-      void import('sonner').then(({ toast }) => toast.error(error.message));
+      void notify.error(error.message);
     },
   });
 }

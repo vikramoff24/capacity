@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
 import { useTeamId } from '@/hooks/use-team-id';
 import { queryKeys } from '@/lib/query-keys';
@@ -13,5 +13,7 @@ export function useTimeline(personId: string | null, month: string | null) {
   return useQuery({
     queryKey: queryKeys.timeline(teamId, personId, month),
     queryFn: () => fetchTimeline({ teamId, personId, month }),
+    // Switching person or month keeps the previous grid on screen until the new one arrives.
+    placeholderData: keepPreviousData,
   });
 }

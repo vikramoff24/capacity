@@ -12,7 +12,6 @@ import './dom-setup';
 
 const actions = vi.hoisted(() => ({ previewImport: vi.fn(), confirmImport: vi.fn() }));
 vi.mock('@/features/imports/actions/import-actions', () => actions);
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 const PREVIEW = {
   previewId: '00000000-0000-4000-8000-000000000123',
@@ -67,7 +66,8 @@ describe('ImportScreen', () => {
     expect(within(preview).getByText('Leaves · row 4')).toBeInTheDocument();
     await user.click(within(preview).getByRole('button', { name: 'Confirm import' }));
     await waitFor(() => expect(actions.confirmImport).toHaveBeenCalledWith({ previewId: PREVIEW.previewId }));
-    expect(await screen.findByRole('button', { name: 'Preview' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Open People' })).toHaveAttribute('href', '/people');
+    expect(screen.getByRole('status')).toHaveTextContent('Imported · 2 new, 0 updated');
   });
 
   it('refuses a file over 5 MB without uploading it', async () => {

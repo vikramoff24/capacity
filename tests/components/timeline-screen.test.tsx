@@ -1,0 +1,81 @@
+// @vitest-environment jsdom
+/** Task 16: the Timeline screen over the November fixture (component tests until mock-mode e2e runs). */
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+
+import { TimelineScreen } from '@/features/timeline';
+
+import { renderScreen } from './screens-harness';
+
+import './dom-setup';
+
+const ADITIYA_NOVEMBER = '?person=aditiya&month=2026-11';
+
+const dayButton = (name: RegExp) => screen.getByRole('button', { name });
+
+describe('TimelineScreen', () => {
+  it('shows Aditiya at 200% on 12 and 13 Nov and the holiday on 9 Nov', async () => {
+    renderScreen(<TimelineScreen />, { searchParams: ADITIYA_NOVEMBER });
+    const grid = await screen.findByRole('list', { name: 'November 2026' });
+    expect(within(grid).getAllByRole('button')).toHaveLength(30);
+    expect(dayButton(/^12 Nov: 200% booked · over capacity/)).toHaveTextContent('200%');
+    expect(dayButton(/^13 Nov: 200%/)).toHaveTextContent('200%');
+    const holiday = dayButton(/^9 Nov: Holiday · Deepavali/);
+    expect(holiday).toHaveTextContent('Holiday');
+    expect(holiday).toHaveAttribute('title', '9 Nov · Deepavali');
+    expect(screen.getByRole('button', { name: /Aditiya/, pressed: true })).toBeInTheDocument();
+  });
+
+  it('lists Aditiya’s tasks this month with their health and the month figures', async () => {
+    renderScreen(<TimelineScreen />, { searchParams: ADITIYA_NOVEMBER });
+    const panel = await screen.findByRole('complementary', { name: 'Aditiya' });
+    expect(within(panel).getByText(/98324/)).toBeInTheDocument();
+    expect(within(panel).getAllByText('Overloaded').length).toBeGreaterThan(0);
+    expect(screen.getByText('2 days over')).toBeInTheDocument();
+  });
+
+  it('switching person writes ?person= and shows their month', async () => {
+    const onUrlUpdate = vi.fn();
+    renderScreen(<TimelineScreen />, { searchParams: ADITIYA_NOVEMBER, onUrlUpdate });
+    await screen.findByRole('list', { name: 'November 2026' });
+    await userEvent.click(screen.getByRole('button', { name: /Shrey/ }));
+    expect(onUrlUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({ queryString: expect.stringContaining('person=shrey') }),
+    );
+    expect(await screen.findByRole('complementary', { name: 'Shrey' })).toBeInTheDocument();
+    expect(dayButton(/^12 Nov: On leave/)).toHaveTextContent('Leave');
+  });
+
+  it('moves to the next month and back', async () => {
+    renderScreen(<TimelineScreen />, { searchParams: ADITIYA_NOVEMBER });
+    await screen.findByRole('list', { name: 'November 2026' });
+    await userEvent.click(screen.getByRole('button', { name: 'Next month' }));
+    expect(await screen.findByRole('list', { name: 'December 2026' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Previous month' }));
+    expect(await screen.findByRole('list', { name: 'November 2026' })).toBeInTheDocument();
+  });
+
+  it('picking a day shows what is on it, and Close day hides it', async () => {
+    renderScreen(<TimelineScreen />, { searchParams: ADITIYA_NOVEMBER });
+    await screen.findByRole('list', { name: 'November 2026' });
+    await userEvent.click(dayButton(/^12 Nov/));
+    const picked = screen.getByRole('region', { name: '12 Nov' });
+    expect(within(picked).getByText('200% booked · over capacity')).toBeInTheDocument();
+    expect(within(picked).getAllByRole('listitem')).toHaveLength(2);
+    await userEvent.click(screen.getByRole('button', { name: 'Close day' }));
+    expect(screen.queryByRole('region', { name: '12 Nov' })).not.toBeInTheDocument();
+    await userEvent.click(dayButton(/^28 Nov/));
+    expect(
+      within(screen.getByRole('region', { name: '28 Nov' })).getByText('Nothing assigned on this day.'),
+    ).toBeInTheDocument();
+  });
+
+  it('shows the error with Retry, and the empty team', async () => {
+    const { unmount } = renderScreen(<TimelineScreen />, { state: 'error' });
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Couldn.t load the timeline/);
+    unmount();
+    renderScreen(<TimelineScreen />, { state: 'empty' });
+    expect(await screen.findByRole('link', { name: 'Add people' })).toHaveAttribute('href', '/people');
+  });
+});

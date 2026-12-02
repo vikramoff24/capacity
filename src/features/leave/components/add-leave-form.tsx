@@ -3,12 +3,12 @@
 import { Controller, useForm } from 'react-hook-form';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { toast } from 'sonner';
 
 import { ChoicePills } from '@/components/choice-pills';
 import { controlClass, Field } from '@/components/labelled-field';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
+import { notify } from '@/lib/notify';
 
 import { LEAVE_COPY, LEAVE_TYPES } from '../constants/leave-copy';
 import { useLeaveImpact } from '../hooks/use-leave-impact';
@@ -91,7 +91,7 @@ export function AddLeaveForm({ view, onSaved }: AddLeaveFormProps) {
       },
       {
         onSuccess: () => {
-          toast(COPY.saved);
+          void notify.success(COPY.saved);
           form.reset({ ...v });
           onSaved?.();
         },

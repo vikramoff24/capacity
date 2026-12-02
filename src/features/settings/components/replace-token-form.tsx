@@ -4,9 +4,9 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { toast } from 'sonner';
 
 import { controlClass, Field } from '@/components/labelled-field';
+import { notify } from '@/lib/notify';
 
 import { SETTINGS_COPY } from '../constants/settings-copy';
 import { useAzureDevOpsConnection } from '../hooks/use-azure-devops-connection';
@@ -50,7 +50,7 @@ export function ReplaceTokenForm({ teamId, connection, onDone }: ReplaceTokenFor
       { ...values, teamId },
       {
         onSuccess: () => {
-          toast(COPY.tokenReplaced);
+          void notify.success(COPY.tokenReplaced);
           sync.mutate(undefined);
           onDone();
         },

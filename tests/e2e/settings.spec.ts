@@ -2,7 +2,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { makeTracker } from '../fixtures/make-tracker';
-import { expectNoBlockingAxeViolations, gotoHydrated, novemberReport, resetMockData } from './e2e-helpers';
+import { expectNoBlockingAxeViolations, gotoReady, novemberReport, resetMockData } from './e2e-helpers';
 
 const MB = 1024 * 1024;
 const adoCard = (page: Page) => page.getByRole('region', { name: 'Azure DevOps' });
@@ -19,7 +19,7 @@ test.beforeEach(async ({ page }) => {
 
 test.describe('Settings (mock mode)', () => {
   test('untoggling Friday makes November 16 working days per person', async ({ page }) => {
-    await gotoHydrated(page, '/settings');
+    await gotoReady(page, '/settings');
     const friday = page.getByRole('button', { name: 'Fri' });
     await expect(friday).toHaveAttribute('aria-pressed', 'true');
     await friday.click();
@@ -30,7 +30,7 @@ test.describe('Settings (mock mode)', () => {
   });
 
   test('the connection card says mock mode and never shows the saved token', async ({ page }) => {
-    await gotoHydrated(page, '/settings');
+    await gotoReady(page, '/settings');
     const card = adoCard(page);
     await expect(card.getByText('Mock mode: Azure DevOps is simulated')).toBeVisible();
     await expect(card.getByText('Read-only in this version')).toBeVisible();
@@ -43,7 +43,7 @@ test.describe('Settings (mock mode)', () => {
   test('with ado-unauthorized, Sync now stops the card; replacing the token reconnects it', async ({
     page,
   }) => {
-    await gotoHydrated(page, '/settings');
+    await gotoReady(page, '/settings');
     const card = adoCard(page);
     await expect(card.getByText('Connected', { exact: true })).toBeVisible();
     await setAdoScenario(page, 'ado-unauthorized');
@@ -66,7 +66,7 @@ test.describe('Settings (mock mode)', () => {
   for (const scheme of ['light', 'dark'] as const) {
     test(`passes axe in ${scheme} mode`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
-      await gotoHydrated(page, '/settings');
+      await gotoReady(page, '/settings');
       await expect(adoCard(page)).toBeVisible();
       await expectNoBlockingAxeViolations(page);
     });
@@ -92,7 +92,7 @@ test.describe('Import (mock mode)', () => {
         },
       ],
     });
-    await gotoHydrated(page, '/settings/import');
+    await gotoReady(page, '/settings/import');
     await page.getByLabel('File').setInputFiles({
       name: 'DeveloperCapacityLeaveTracker.xlsx',
       mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -111,7 +111,7 @@ test.describe('Import (mock mode)', () => {
   });
 
   test('refuses a 6 MB file with “That file is larger than 5 MB.”', async ({ page }) => {
-    await gotoHydrated(page, '/settings/import');
+    await gotoReady(page, '/settings/import');
     await page.getByLabel('File').setInputFiles({
       name: 'huge.xlsx',
       mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',

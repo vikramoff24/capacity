@@ -1,8 +1,7 @@
 'use client';
 
-import { toast } from 'sonner';
-
 import { PanelCard } from '@/components/panel-card';
+import { notify } from '@/lib/notify';
 
 import { REPORTS_COPY } from '../constants/reports-copy';
 import type { ReportsView } from '../types/reports-view';
@@ -23,8 +22,8 @@ export function ManagerSummary({
   const text = managerSummary(view, periodName);
   const copy = () =>
     navigator.clipboard.writeText(text).then(
-      () => toast(COPY.copied),
-      () => toast.error(COPY.copyFailed),
+      () => void notify.success(COPY.copied),
+      () => void notify.error(COPY.copyFailed),
     );
 
   return (

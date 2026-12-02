@@ -2,8 +2,6 @@
 
 import { useState } from 'react';
 
-import { toast } from 'sonner';
-
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -14,6 +12,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import { notify } from '@/lib/notify';
 
 import { SETTINGS_COPY } from '../constants/settings-copy';
 import { useAzureDevOpsConnection } from '../hooks/use-azure-devops-connection';
@@ -29,7 +28,7 @@ export function DisconnectButton({ teamId }: { teamId: string }) {
       { teamId },
       {
         onSuccess: () => {
-          toast(COPY.disconnected);
+          void notify.success(COPY.disconnected);
           setOpen(false);
         },
       },

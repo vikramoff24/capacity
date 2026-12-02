@@ -6,7 +6,7 @@
 import type { ReactElement } from 'react';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render } from '@testing-library/react';
+import { configure, render } from '@testing-library/react';
 import { delay, http, HttpResponse, type JsonBodyType } from 'msw';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { beforeEach } from 'vitest';
@@ -23,6 +23,8 @@ export const novemberData = teamDataFromInput(nov2026, TEAM);
 
 /* The shared MSW server (vitest.setup.ts) answers; `serveView` overrides one route for the test. */
 beforeEach(() => setMediaQuery(REDUCED_MOTION_MEDIA_QUERY, true));
+/* Screens load lazily (next/dynamic): give the first `findBy` room when the whole suite runs at once. */
+configure({ asyncUtilTimeout: 5_000 });
 
 export type Answer = JsonBodyType | 'error' | 'loading' | ((url: URL) => JsonBodyType);
 

@@ -53,10 +53,13 @@
     }
   }
 
-  /* Motion spec #1: cards fade up 14px from a blur. */
+  /*
+   * Motion spec #1: cards rise 14px out of a blur. No opacity: an element at opacity 0 is not a Largest
+   * Contentful Paint candidate until it shows, so a staggered fade made Lighthouse time LCP after hydration
+   * (Overview LCP 5 s on throttled mobile). Server-rendered content is painted, visible, on the first frame.
+   */
   @keyframes card-in {
     from {
-      opacity: 0;
       transform: translateY(14px);
       filter: blur(8px);
     }

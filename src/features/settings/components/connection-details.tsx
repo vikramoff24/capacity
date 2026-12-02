@@ -1,10 +1,10 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
 
 import { useTeamId } from '@/hooks/use-team-id';
 import { cn } from '@/lib/cn';
+import { notify } from '@/lib/notify';
 import { queryKeys } from '@/lib/query-keys';
 
 import { SETTINGS_COPY } from '../constants/settings-copy';
@@ -65,7 +65,7 @@ export function ConnectionDetails({ view, connection, onReplace }: ConnectionDet
   const syncNow = () =>
     sync.mutate(undefined, {
       onSuccess: (result) =>
-        toast(
+        void notify.success(
           result.status === 'running' ? COPY.syncRunning : COPY.syncResult(result.created + result.updated),
         ),
       onError: () => void queryClient.invalidateQueries({ queryKey: queryKeys.settings(teamId) }),

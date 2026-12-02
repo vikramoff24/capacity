@@ -1,10 +1,9 @@
 'use client';
 
-import { toast } from 'sonner';
-
 import { controlClass } from '@/components/labelled-field';
 import { PanelCard } from '@/components/panel-card';
 import { STATE_CATEGORIES, type StateCategory } from '@/lib/domain';
+import { notify } from '@/lib/notify';
 
 import { SETTINGS_COPY } from '../constants/settings-copy';
 import { useSetStateMapping } from '../hooks/use-settings-mutations';
@@ -37,7 +36,7 @@ export function StateMappingTable({ view, index }: { view: SettingsView; index?:
                 if (isCategory(category)) {
                   setMapping.mutate(
                     { rawState: m.rawState, category },
-                    { onSuccess: () => toast(COPY.saved) },
+                    { onSuccess: () => void notify.success(COPY.saved) },
                   );
                 }
               }}

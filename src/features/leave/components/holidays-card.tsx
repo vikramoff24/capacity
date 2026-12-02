@@ -4,13 +4,13 @@ import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { toast } from 'sonner';
 
 import { controlClass, Field } from '@/components/labelled-field';
 import { PanelCard } from '@/components/panel-card';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { formatDay, formatWeekday } from '@/lib/format';
+import { notify } from '@/lib/notify';
 
 import { LEAVE_COPY } from '../constants/leave-copy';
 import { useCreateHoliday } from '../hooks/use-leave-mutations';
@@ -29,7 +29,7 @@ function AddHolidayForm({ defaultDate, onDone }: { defaultDate: string; onDone: 
   const submit = form.handleSubmit((values) =>
     create.mutate(values, {
       onSuccess: () => {
-        toast(COPY.saved);
+        void notify.success(COPY.saved);
         onDone();
       },
     }),

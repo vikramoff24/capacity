@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import Link from 'next/link';
 
+import { LazyToaster } from '@/components/lazy-toaster';
 import { NavPills } from '@/components/nav-pills';
 import { ReducedMotionSetting } from '@/components/reduced-motion-setting';
 import { TeamProvider } from '@/components/team-provider';
@@ -11,6 +12,8 @@ import { loadReduceMotion } from '@/server/user-preferences';
 const BRAND = 'Capacity';
 const SKIP_LINK = 'Skip to content';
 const MAIN_ID = 'main';
+/** Keeps toasts above the floating bottom nav on phones. */
+const TOAST_MOBILE_OFFSET = { bottom: 96 };
 
 /**
  * The signed-in app shell (canvas "Overview — desktop" and "— mobile"): the brand pill, the top pill nav with
@@ -45,6 +48,7 @@ export default async function AppLayout({ children }: Readonly<{ children: React
             {children}
           </main>
         </div>
+        <LazyToaster position="bottom-center" mobileOffset={TOAST_MOBILE_OFFSET} />
       </TeamProvider>
     </ReducedMotionSetting>
   );

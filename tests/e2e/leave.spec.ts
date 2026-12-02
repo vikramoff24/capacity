@@ -1,7 +1,7 @@
 /** Task 17 e2e: the Leave screen in mock mode (seeded November data, today 10 Nov). */
 import { expect, test } from '@playwright/test';
 
-import { expectNoBlockingAxeViolations, gotoHydrated, novemberReport, resetMockData } from './e2e-helpers';
+import { expectNoBlockingAxeViolations, gotoReady, novemberReport, resetMockData } from './e2e-helpers';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
 
 test.describe('Leave (mock mode)', () => {
   test('shows November: 16 leave days, who is away and the register', async ({ page }) => {
-    await gotoHydrated(page, '/leave');
+    await gotoReady(page, '/leave');
     await expect(page.getByText('November 2026 · 16 leave days across the team · 2 holidays')).toBeVisible();
     const strip = page.getByRole('table', { name: 'Leave by person and day' });
     await expect(
@@ -25,7 +25,7 @@ test.describe('Leave (mock mode)', () => {
     page,
   }) => {
     const before = (await novemberReport(page)).totals.available;
-    await gotoHydrated(page, '/leave');
+    await gotoReady(page, '/leave');
     const form = page.getByRole('form', { name: 'Add leave' });
     await form.getByLabel('Person').selectOption({ label: 'Yasir' });
     await form.getByLabel('From').fill('2026-11-23');
@@ -35,14 +35,14 @@ test.describe('Leave (mock mode)', () => {
     await expect(page.getByRole('region', { name: 'Leave register' }).getByRole('listitem')).toHaveCount(6);
 
     await expect.poll(async () => (await novemberReport(page)).totals.available).toBe(before - 2);
-    await gotoHydrated(page, '/reports');
+    await gotoReady(page, '/reports');
     await expect(page.getByRole('list', { name: 'Report figures' })).toContainText(
       `of ${before - 2} available days`,
     );
   });
 
   test('keeps the month in the URL', async ({ page }) => {
-    await gotoHydrated(page, '/leave?month=2026-11');
+    await gotoReady(page, '/leave?month=2026-11');
     await page.getByRole('button', { name: 'Next month' }).click();
     await expect(page).toHaveURL(/month=2026-12/);
     await expect(page.getByText(/^December 2026 ·/)).toBeVisible();
@@ -53,7 +53,7 @@ test.describe('Leave (mock mode)', () => {
   for (const scheme of ['light', 'dark'] as const) {
     test(`passes axe in ${scheme} mode`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
-      await gotoHydrated(page, '/leave');
+      await gotoReady(page, '/leave');
       await expect(page.getByRole('table', { name: 'Leave by person and day' })).toBeVisible();
       await expectNoBlockingAxeViolations(page);
     });
