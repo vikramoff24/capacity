@@ -65,10 +65,7 @@ export function Bars({ items, className }: BarsProps) {
       <div className={cn('flex h-38 items-end justify-between gap-1 pt-6', className)}>
         {items.map((item) => (
           <Tooltip key={item.id} open={isOpen(item)} onOpenChange={handleOpenChange(item.id)}>
-            <TooltipTrigger
-              aria-label={`${item.name ?? item.label}, ${formatPercent(item.value)}`}
-              className="flex h-full min-w-0 flex-1 cursor-pointer flex-col items-center justify-end gap-1.5 rounded-control outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
+            <TooltipTrigger className="flex h-full min-w-0 flex-1 cursor-pointer flex-col items-center justify-end gap-1.5 rounded-control outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <span
                 className="flex h-full w-full items-end justify-center"
                 style={{ '--bar-height': barHeight(item.value) }}
@@ -80,7 +77,12 @@ export function Bars({ items, className }: BarsProps) {
                   transition={{ duration: toSeconds(DURATION_BARS), ease: EASE_OUT_POINTS }}
                 />
               </span>
-              <span className="text-xs text-muted-foreground">{item.label}</span>
+              {/* The name comes from the content, not aria-label: the visible initials would otherwise be
+                  missing from the accessible name (WCAG 2.5.3, axe label-content-name-mismatch). */}
+              <span aria-hidden className="text-xs text-muted-foreground">
+                {item.label}
+              </span>
+              <span className="sr-only">{`${item.name ?? item.label}, ${formatPercent(item.value)}`}</span>
             </TooltipTrigger>
             <TooltipContent
               side="top"

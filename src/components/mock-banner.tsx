@@ -27,7 +27,7 @@ const isScenario = (value: string): value is MockScenario => MOCK_SCENARIOS.some
 /**
  * The "Mock data" pill (plan, Task 11), fixed bottom-left on wide screens and just above the bottom nav on
  * phones, so nobody mistakes mock numbers for real ones. Its menu switches the MSW scenario; every query then
- * refetches under the new one.
+ * is fetched again under the new one.
  */
 export function MockBanner() {
   const queryClient = useQueryClient();
@@ -37,7 +37,8 @@ export function MockBanner() {
     if (!isScenario(value)) return;
     setMockScenario(value);
     setScenario(value);
-    void queryClient.invalidateQueries();
+    // Reset, not just invalidate: the screens show the new scenario's state, not the data they had.
+    void queryClient.resetQueries();
   };
 
   return (

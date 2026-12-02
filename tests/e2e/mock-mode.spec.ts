@@ -1,7 +1,6 @@
 /**
  * Task 11: the app runs in mock mode (`pnpm dev:mock`, started by Playwright) with no database, Clerk, Azure
  * DevOps or secrets: in-memory seeded November data, a mock user and MSW scenarios behind the "Mock data" pill.
- * The Overview screen arrives in Task 15; its KPI and error-card checks are `test.fixme` until then.
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
@@ -102,14 +101,22 @@ test('the banner switches the MSW scenario to error', async ({ page }) => {
   expect((await fetchInPage(page, '/api/v1/overview')).status).toBe(200);
 });
 
-// TODO(Task 15): the Overview screen does not exist yet; turn these on when it does.
-test.fixme('Overview shows the KPIs 6, 3, 1, 6', async ({ page }) => {
-  for (const value of ['6', '3', '1', '6']) await expect(page.getByText(value).first()).toBeVisible();
+test('Overview shows the KPIs 6, 3, 1, 6 next to the pill', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  const kpis = page
+    .getByRole('list', { name: 'Key figures' })
+    .getByRole('listitem')
+    .filter({ visible: true });
+  await expect.poll(() => kpis.locator('.tabular-nums').allInnerTexts()).toEqual(['6', '3', '1', '6']);
+  await expect(mockPill(page)).toBeVisible();
+  expect(await seriousViolations(page)).toEqual([]);
 });
 
-test.fixme('scenario error shows "Couldn\'t load the overview." with Retry', async ({ page }) => {
+test('scenario error from the banner shows the overview error with Retry', async ({ page }) => {
   await mockPill(page).click();
   await page.getByRole('menuitemradio', { name: 'Error' }).click();
-  await expect(page.getByText("Couldn't load the overview.")).toBeVisible();
+  // Next.js has its own (empty) alert, the route announcer: pick the error card by its text.
+  await expect(page.getByRole('alert').filter({ hasText: /Couldn.t load the overview\./ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
 });

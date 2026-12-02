@@ -13,8 +13,8 @@ const MockWorkerGate =
     : null;
 
 /**
- * Starts the MSW worker and shows the "Mock data" pill in mock mode (plan, Task 11); children render once the
- * worker runs. In live mode it renders its children as they are.
+ * Starts the MSW worker and shows the "Mock data" pill in mock mode (plan, Task 11). Children always render
+ * at once, so server rendering and prefetching work as in live mode.
  */
 export function MockProvider({ children }: { children: ReactNode }) {
   if (!MockWorkerGate) return children;

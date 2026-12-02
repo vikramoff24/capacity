@@ -1,6 +1,6 @@
 import { ClerkProvider } from '@clerk/nextjs';
 import type { Metadata } from 'next';
-import { Outfit } from 'next/font/google';
+import localFont from 'next/font/local';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 
 import { MockProvider } from '@/components/mock-provider';
@@ -11,9 +11,34 @@ import { isMockMode } from '@/mocks/mode';
 
 import './globals.css';
 
-const outfit = Outfit({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600'],
+/**
+ * Outfit 300/400/500/600, self-hosted from the exact-pinned `@fontsource/outfit` (Latin files; next/font
+ * needs literal paths), so the build makes no network request for fonts (Google Fonts downloads failed CI
+ * builds twice). Same `--font-outfit` variable and weights as before.
+ */
+const outfit = localFont({
+  src: [
+    {
+      path: '../../node_modules/@fontsource/outfit/files/outfit-latin-300-normal.woff2',
+      weight: '300',
+      style: 'normal',
+    },
+    {
+      path: '../../node_modules/@fontsource/outfit/files/outfit-latin-400-normal.woff2',
+      weight: '400',
+      style: 'normal',
+    },
+    {
+      path: '../../node_modules/@fontsource/outfit/files/outfit-latin-500-normal.woff2',
+      weight: '500',
+      style: 'normal',
+    },
+    {
+      path: '../../node_modules/@fontsource/outfit/files/outfit-latin-600-normal.woff2',
+      weight: '600',
+      style: 'normal',
+    },
+  ],
   variable: '--font-outfit',
   display: 'swap',
 });

@@ -1,9 +1,4 @@
-/**
- * Task 15 e2e: the Overview in mock mode (seeded November data, today 10 Nov).
- * TODO: enable once Task 11 mock mode is merged (`pnpm dev:mock`, the `mock` Playwright project and the
- * MSW scenario switch do not exist yet). Until then the panels are covered by component tests in
- * tests/components/overview-*.test.tsx.
- */
+/** Task 15 e2e: the Overview in mock mode (`pnpm e2e`: seeded November data, today 10 Nov). */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 
@@ -26,8 +21,7 @@ async function expectNoBlockingAxeViolations(page: Page) {
   expect(blocking.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
 }
 
-// enable once Task 11 mock mode is merged
-test.describe.fixme('Overview (mock mode)', () => {
+test.describe('Overview (mock mode)', () => {
   test('shows the November KPIs 6, 3, 1, 6', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
@@ -78,7 +72,8 @@ test.describe.fixme('Overview (mock mode)', () => {
   test('with scenario error it shows “Couldn’t load the overview.” and Retry', async ({ page }) => {
     await page.addInitScript((key) => window.localStorage.setItem(key, 'error'), SCENARIO_KEY);
     await page.goto('/');
-    await expect(page.getByRole('alert')).toContainText(/Couldn.t load the overview\./);
+    // Next.js has its own (empty) alert, the route announcer: pick the error card by its text.
+    await expect(page.getByRole('alert').filter({ hasText: /Couldn.t load the overview\./ })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
   });
 });
