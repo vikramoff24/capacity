@@ -4,8 +4,27 @@ import { expect, type Page } from '@playwright/test';
 
 const BLOCKING_IMPACTS = new Set(['serious', 'critical']);
 
+const ANIMATIONS_SETTLED_TIMEOUT_MS = 10_000;
+
+/**
+ * Waits until every finite CSS/Web animation has finished. Axe measures colour contrast on what is painted
+ * now, so scanning while cards still rise out of their blur gives random `color-contrast` failures.
+ * Infinite animations (spinners, pulses) are ignored.
+ */
+export async function waitForAnimationsToSettle(page: Page) {
+  await page.waitForFunction(
+    () =>
+      document
+        .getAnimations()
+        .every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity),
+    undefined,
+    { timeout: ANIMATIONS_SETTLED_TIMEOUT_MS },
+  );
+}
+
 /** Fails on any serious or critical axe violation (docs/react-coding-standards.md § 8). */
 export async function expectNoBlockingAxeViolations(page: Page) {
+  await waitForAnimationsToSettle(page);
   const { violations } = await new AxeBuilder({ page }).analyze();
   const blocking = violations.filter((v) => v.impact && BLOCKING_IMPACTS.has(v.impact));
   const where = (v: (typeof blocking)[number]) =>

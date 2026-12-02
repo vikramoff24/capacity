@@ -1,0 +1,52 @@
+# Fallback scheduler for the cron routes, for when Vercel Cron can't run them (docs/deploy.md, "Crons").
+#
+# Vercel's Hobby plan runs crons at most once a day, so the 5-minute Azure DevOps sync in vercel.json needs a
+# paid plan. On Hobby, use this workflow for the sync instead:
+#   1. Repository → Settings → Secrets and variables → Actions:
+#        secret   CRON_SECRET  = the production CRON_SECRET (same value as in Vercel)
+#        variable APP_URL      = the production URL, e.g. https://capacity.example.com (no trailing slash)
+#   2. Remove the azure-devops-sync entry from vercel.json (keep the nightly snapshot there; Hobby allows it).
+#   3. Uncomment the `schedule:` block below and merge.
+# GitHub runs scheduled workflows on a best-effort basis (often a few minutes late, sometimes skipped under load),
+# which is fine for a sync that only fetches what changed since the last run.
+#
+# Disabled by default: it only runs when started by hand (Actions → Cron fallback → Run workflow).
+name: Cron fallback
+
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: Which cron route to call
+        type: choice
+        options: [azure-devops-sync, snapshot]
+        default: azure-devops-sync
+  # schedule:
+  #   - cron: '*/5 * * * *' # azure-devops-sync, every 5 minutes (UTC)
+  #   - cron: '0 19 * * *' # snapshot, 00:30 Asia/Kolkata (only if vercel.json no longer schedules it)
+
+concurrency:
+  group: cron-fallback-${{ github.event.schedule || inputs.job }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  call:
+    name: Call cron route
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Call the route with CRON_SECRET
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          JOB: ${{ github.event.schedule == '0 19 * * *' && 'snapshot' || inputs.job || 'azure-devops-sync' }}
+        run: |
+          if [ -z "$APP_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "::error::Set the APP_URL variable and the CRON_SECRET secret first (see the top of this file)."
+            exit 1
+          fi
+          curl --fail-with-body --silent --show-error --max-time 300 \
+            --header "Authorization: Bearer $CRON_SECRET" \
+            "$APP_URL/api/cron/$JOB"

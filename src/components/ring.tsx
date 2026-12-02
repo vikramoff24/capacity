@@ -39,6 +39,11 @@ const TICK_WAVE_REACH = 5;
 const TICK_OPACITY_REST = 0.35;
 const TICK_OPACITY_PEAK = 1;
 const PERCENT = 100;
+/** Tick coordinates are rounded to this many decimals: Node and the browser disagree in the last digits of
+ * `Math.cos`/`Math.sin`, which made the server's SVG differ from the client's (a hydration mismatch). */
+const COORD_DECIMALS = 3;
+const COORD_SCALE = 10 ** COORD_DECIMALS;
+const coord = (n: number): number => Math.round(n * COORD_SCALE) / COORD_SCALE;
 
 interface Tick {
   id: number;
@@ -57,10 +62,10 @@ function ticksFor(value: number): Tick[] {
     const outer = near ? TICK_OUTER_NEAR : TICK_OUTER;
     return {
       id: k,
-      x1: CENTER + TICK_INNER * Math.cos(angle),
-      y1: CENTER + TICK_INNER * Math.sin(angle),
-      x2: CENTER + outer * Math.cos(angle),
-      y2: CENTER + outer * Math.sin(angle),
+      x1: coord(CENTER + TICK_INNER * Math.cos(angle)),
+      y1: coord(CENTER + TICK_INNER * Math.sin(angle)),
+      x2: coord(CENTER + outer * Math.cos(angle)),
+      y2: coord(CENTER + outer * Math.sin(angle)),
       near,
     };
   });
