@@ -22,3 +22,6 @@ next-env.d.ts
 .claude/settings.local.json
 lighthouse-report/
 .claude/worktrees/
+
+# QA audit output (screenshots, findings)
+qa-artifacts/
