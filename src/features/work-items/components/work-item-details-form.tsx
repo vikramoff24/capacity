@@ -4,11 +4,11 @@ import { useId } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { toast } from 'sonner';
 
 import { FormField } from '@/components/form-field';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import { notify } from '@/lib/notify';
 
 import { WORK_ITEMS_COPY } from '../constants/work-items-copy';
 import { useSetAllocation, useUpdateWorkItem } from '../hooks/use-work-item-mutations';
@@ -43,7 +43,7 @@ export default function WorkItemDetailsForm({ row }: { row: WorkItemRow }) {
     try {
       if (changes.item) await update.mutateAsync(changes.item);
       for (const allocation of changes.allocations) await setAllocation.mutateAsync(allocation);
-      toast.success(COPY.saved);
+      void notify.success(COPY.saved);
     } catch {
       // The mutation hook has already shown the error; the values stay in the form to retry.
     }

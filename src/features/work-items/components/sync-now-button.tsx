@@ -1,22 +1,22 @@
 'use client';
 
 import { RefreshCwIcon } from 'lucide-react';
-import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
-import { useSyncNow } from '@/features/settings';
+import { notify } from '@/lib/notify';
 
 import { WORK_ITEMS_COPY } from '../constants/work-items-copy';
+import { useSyncNowLazy } from '../hooks/use-sync-now-lazy';
 
 /** "Sync now": pulls Azure DevOps at once instead of waiting for the 5-minute poll; every view refreshes. */
 export function SyncNowButton() {
-  const sync = useSyncNow();
+  const sync = useSyncNowLazy();
   const run = () =>
     sync.mutate(undefined, {
       onSuccess: (result) =>
         result.status === 'running'
-          ? toast(WORK_ITEMS_COPY.syncRunning)
-          : toast.success(WORK_ITEMS_COPY.synced),
+          ? notify.info(WORK_ITEMS_COPY.syncRunning)
+          : notify.success(WORK_ITEMS_COPY.synced),
     });
   return (
     <Button

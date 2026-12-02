@@ -3,7 +3,6 @@
 import { useForm } from 'react-hook-form';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { toast } from 'sonner';
 
 import { FormField } from '@/components/form-field';
 import { Button } from '@/components/ui/button';
@@ -15,6 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { notify } from '@/lib/notify';
 
 import { PEOPLE_COPY } from '../constants/people-copy';
 import { useCreatePerson } from '../hooks/use-person-mutations';
@@ -47,7 +47,7 @@ export default function AddPersonDialog({ open, onOpenChange }: AddPersonDialogP
   const submit = form.handleSubmit(async (values) => {
     await create.mutateAsync(toCreatePersonInput(values)).then(
       () => {
-        toast.success(PEOPLE_COPY.added);
+        void notify.success(PEOPLE_COPY.added);
         form.reset();
         onOpenChange(false);
       },

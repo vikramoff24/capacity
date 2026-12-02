@@ -1,9 +1,9 @@
 'use client';
 
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
-import { toast } from 'sonner';
 
 import { formatDayRange } from '@/lib/format';
+import { notify } from '@/lib/notify';
 
 import { WORK_ITEMS_COPY } from '../constants/work-items-copy';
 import { useUpdateWorkItem } from '../hooks/use-work-item-mutations';
@@ -30,7 +30,7 @@ interface DateNudgerProps {
 export function DateNudger({ id, nudge, window, currentYear }: DateNudgerProps) {
   const update = useUpdateWorkItem();
   const move = (to: DateWindow) =>
-    update.mutate({ id, ...to }, { onSuccess: () => toast.success(COPY.moved) });
+    update.mutate({ id, ...to }, { onSuccess: () => void notify.success(COPY.moved) });
   return (
     <div className="flex items-center justify-between gap-2 rounded-control bg-background p-2">
       <button

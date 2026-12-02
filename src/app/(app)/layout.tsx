@@ -2,9 +2,9 @@ import type { ReactNode } from 'react';
 
 import Link from 'next/link';
 
+import { LazyToaster } from '@/components/lazy-toaster';
 import { NavPills } from '@/components/nav-pills';
 import { TeamProvider } from '@/components/team-provider';
-import { Toaster } from '@/components/ui/sonner';
 import { CURRENT_TEAM } from '@/lib/query-keys';
 
 const BRAND = 'Capacity';
@@ -43,7 +43,7 @@ export default function AppLayout({ children }: Readonly<{ children: ReactNode }
           {children}
         </main>
       </div>
-      <Toaster position="bottom-center" mobileOffset={TOAST_MOBILE_OFFSET} />
+      <LazyToaster position="bottom-center" mobileOffset={TOAST_MOBILE_OFFSET} />
     </TeamProvider>
   );
 }
