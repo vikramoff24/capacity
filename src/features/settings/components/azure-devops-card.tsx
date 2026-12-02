@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { cva } from 'class-variance-authority';
 
 import { PanelCard } from '@/components/panel-card';
+import { isMockMode } from '@/mocks/mode';
 
 import { SETTINGS_COPY } from '../constants/settings-copy';
 import type { ConnectionView, SettingsView } from '../types/settings-view';
@@ -72,6 +73,7 @@ export function AzureDevOpsCard({ view, index }: { view: SettingsView; index?: n
       index={index}
       action={<span className={pillVariants({ status })}>{COPY.status[status]}</span>}
     >
+      {isMockMode() && <p className="-mt-2 text-xs text-brand">{COPY.mockMode}</p>}
       {connection && (
         <p className="-mt-2 text-xs break-all text-hero-muted">
           {`${connection.organizationUrl.replace(/^https:\/\//, '')} / ${connection.project} / ${connection.areaPath}`}

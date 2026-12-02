@@ -8,12 +8,12 @@ import type { ReactElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import { delay, http, HttpResponse, type JsonBodyType } from 'msw';
-import { setupServer } from 'msw/node';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
-import { afterAll, afterEach, beforeAll, beforeEach } from 'vitest';
+import { beforeEach } from 'vitest';
 
 import { REDUCED_MOTION_MEDIA_QUERY } from '@/lib/constants';
 import { teamDataFromInput } from '@/lib/team-data';
+import { server } from '@/mocks/node';
 
 import { nov2026 } from '../fixtures/nov-2026';
 import { setMediaQuery } from './dom-setup';
@@ -21,18 +21,14 @@ import { setMediaQuery } from './dom-setup';
 export const TEAM = { id: 'team-1', name: 'Frontend', timezone: 'Asia/Kolkata' };
 export const novemberData = teamDataFromInput(nov2026, TEAM);
 
-export const viewServer = setupServer();
-
-beforeAll(() => viewServer.listen({ onUnhandledRequest: 'error' }));
+/* The shared MSW server (vitest.setup.ts) answers; `serveView` overrides one route for the test. */
 beforeEach(() => setMediaQuery(REDUCED_MOTION_MEDIA_QUERY, true));
-afterEach(() => viewServer.resetHandlers());
-afterAll(() => viewServer.close());
 
 export type Answer = JsonBodyType | 'error' | 'loading' | ((url: URL) => JsonBodyType);
 
 /** Serves `GET /api/v1/<view>` with `answer` (a body, a function of the URL, an error or never). */
 export function serveView(view: string, answer: Answer): void {
-  viewServer.use(
+  server.use(
     http.get(`*/api/v1/${view}`, async ({ request }) => {
       if (answer === 'loading') await delay('infinite');
       if (answer === 'error') {
