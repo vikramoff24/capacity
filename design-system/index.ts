@@ -5,13 +5,16 @@
  * `pnpm design-system:build` bundles this file; React is external (the canvas provides it).
  */
 export { Bars } from '@/components/bars';
+export { ChoicePills } from '@/components/choice-pills';
 export { Confetti } from '@/components/confetti';
 export { CountUp } from '@/components/count-up';
 export { FilterChips } from '@/components/filter-chips';
 export { FormField } from '@/components/form-field';
 export { HealthChip, healthChipVariants } from '@/components/health-chip';
 export { InitialsAvatar } from '@/components/initials-avatar';
+export { controlClass, Field } from '@/components/labelled-field';
 export { NavPillIndicator } from '@/components/nav-pill-indicator';
+export { PanelCard, PanelSkeleton } from '@/components/panel-card';
 export { QueryState } from '@/components/query-state';
 export { Ring } from '@/components/ring';
 export { ThemeToggle } from '@/components/theme-toggle';
