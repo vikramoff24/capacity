@@ -16,7 +16,8 @@ const cellVariants = cva(
   {
     variants: {
       working: { true: 'bg-background', false: 'bg-background/50 text-muted-foreground' },
-      today: { true: 'outline-2 -outline-offset-2 outline-foreground', false: '' },
+      // `outline-solid`: the base `outline-none` sets the style to none, which hid the outline (QA-13).
+      today: { true: 'outline-2 -outline-offset-2 outline-solid outline-foreground', false: '' },
       picked: { true: 'bg-muted ring-2 ring-foreground', false: '' },
     },
   },
@@ -69,7 +70,8 @@ function DayCell({
 export function MonthGrid({ label, days, ...props }: MonthGridProps) {
   const cells = monthCells(days);
   return (
-    <div className="flex flex-col gap-1.5">
+    // Phones: the grid takes most of the card's side padding so each day is at least 44 × 44 at 390px (QA-10).
+    <div className="flex flex-col gap-1.5 max-app:-mx-3.5">
       <div aria-hidden="true" className="grid grid-cols-7 gap-1 text-xs text-muted-foreground app:gap-1.5">
         {TIMELINE_COPY.weekdays.map((d, i) => (
           <span key={d}>

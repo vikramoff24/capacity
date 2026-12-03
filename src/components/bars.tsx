@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 
 import { cva } from 'class-variance-authority';
 import { motion } from 'motion/react';
@@ -30,6 +30,8 @@ interface BarsProps {
   className?: string;
 }
 
+const noSubscription = () => () => undefined;
+
 /** Keeps a 0% bar visible as a dot, like the canvas. */
 const MIN_BAR_PERCENT = 4;
 const FULL_PERCENT = 100;
@@ -55,14 +57,25 @@ const barHeight = (value: number): string =>
 export function Bars({ items, className }: BarsProps) {
   const reduced = useReducedMotion();
   const [activeId, setActiveId] = useState<string | null>(null);
+  // The pills stay inside the chart (QA-08): Radix shifts them within this box instead of the viewport, so the
+  // resting "200% on 12–13 Nov" pill of the first bar never sticks out past the card's edge.
+  const [chart, setChart] = useState<HTMLDivElement | null>(null);
 
-  const isOpen = (item: BarItem) => activeId === item.id || (activeId === null && item.highlight === true);
+  // The resting tip opens only after hydration: an open tooltip puts Radix's generated id in the trigger's
+  // `aria-describedby`, and that id differed between server and browser (a hydration mismatch).
+  const hydrated = useSyncExternalStore(
+    noSubscription,
+    () => true,
+    () => false,
+  );
+  const isOpen = (item: BarItem) =>
+    hydrated && (activeId === item.id || (activeId === null && item.highlight === true));
   const handleOpenChange = (id: string) => (open: boolean) =>
     setActiveId((current) => (open ? id : current === id ? null : current));
 
   return (
     <TooltipProvider delayDuration={0}>
-      <div className={cn('flex h-38 items-end justify-between gap-1 pt-6', className)}>
+      <div ref={setChart} className={cn('flex h-44 items-end justify-between gap-1 pt-8', className)}>
         {items.map((item) => (
           <Tooltip key={item.id} open={isOpen(item)} onOpenChange={handleOpenChange(item.id)}>
             <TooltipTrigger className="flex h-full min-w-0 flex-1 cursor-pointer flex-col items-center justify-end gap-1.5 rounded-control outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -87,6 +100,9 @@ export function Bars({ items, className }: BarsProps) {
             <TooltipContent
               side="top"
               sideOffset={4}
+              collisionBoundary={chart}
+              collisionPadding={0}
+              sticky="always"
               className={cn(
                 'rounded-pill bg-brand px-2 py-0.5 text-xs font-semibold text-brand-foreground [&_svg]:hidden',
                 reduced ? 'animate-none' : 'duration-(--token-motion-duration-pop) ease-pop',
