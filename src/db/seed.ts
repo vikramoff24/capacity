@@ -20,7 +20,8 @@ import { SEED } from './seed-constants';
 export { SEED };
 
 const NUMERIC_ID = /^\d+$/;
-const PERSON_ROLE = 'Developer';
+/** Canvas "Timeline": the panel reads "React developer · Frontend" (role from the data, QA-18). */
+const PERSON_ROLE = 'React developer';
 const PERSON_SKILLS = ['React'];
 
 export interface SeedOptions {

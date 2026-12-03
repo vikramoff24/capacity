@@ -1,6 +1,8 @@
 /** Words on the Work items screen (canvas "Work items" and "Work — mobile"). */
 export const WORK_ITEMS_COPY = {
   title: 'Work items',
+  /** Canvas "Work items — mobile" (QA-18). */
+  phoneTitle: 'Work',
   subtitle: (synced: string) => `Azure DevOps Tasks · ${synced} · checks every 5 min`,
   syncNow: 'Sync now',
   syncing: 'Syncing…',
@@ -28,7 +30,8 @@ export const WORK_ITEMS_COPY = {
     assignee: 'Assignee',
     remaining: 'Remaining',
     dates: 'Dates',
-    nudgeHint: 'Nudge by one working day',
+    /** Canvas "Work items": manual and Excel items can move (QA-18); Azure DevOps dates are read-only. */
+    datesMovable: 'Dates · drag on Timeline or nudge here',
     earlier: 'Move one working day earlier',
     later: 'Move one working day later',
     moved: 'Dates moved',
