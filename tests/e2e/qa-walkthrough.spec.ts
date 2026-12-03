@@ -46,7 +46,6 @@ test.describe('navigation', () => {
 
   for (const name of ['Leave', 'Reports', 'Settings']) {
     test(`the ${name} link reaches a page, not a 404`, async ({ page }) => {
-      test.fail(true, 'QA-07: Leave, Reports and Settings are linked from the nav but 404 on main (Task 17)');
       await openPage(page, '/');
       await page.getByRole('link', { name, exact: true }).first().click();
       await expect(page).toHaveURL(new RegExp(`/${name.toLowerCase()}$`));

@@ -49,16 +49,26 @@ interface KnownFinding {
 const TIMELINE_ROUTES = ['/timeline', '/timeline?person=aditiya&month=2026-11'];
 
 /**
- * Findings from the QA audit of main on 2 Dec 2026 (ids as in the QA report); remove an entry when its fix
- * lands, and the check then guards against regressions.
+ * Findings from the QA audit of main on 2 Dec 2026 (ids as in the QA report): each entry marks its checks
+ * `test.fail()`. Remove the entry when its fix lands, and the check then guards against regressions.
  */
 const KNOWN_FINDINGS: KnownFinding[] = [
+  // QA-01: Timeline month grid chips clipped at 820
   { id: 'QA-01', check: 'clipped', routes: TIMELINE_ROUTES, viewports: ['tablet'] },
+  // QA-02: Overview 4-column bento cramped at 820 (Needs attention titles cut)
   { id: 'QA-02', check: 'clipped', routes: ['/'], viewports: ['tablet'] },
+  // QA-09: Overview text truncated with no title at 1440
   { id: 'QA-09', check: 'clipped', routes: ['/'], viewports: ['desktop'] },
+  // QA-03: Overview scrolls sideways at 390 (Team load card 429px wide)
   { id: 'QA-03', check: 'hscroll', routes: ['/'], viewports: ['phone'] },
+  // QA-04: "No dates" chip contrast on the selected Backlog row
   { id: 'QA-04', check: 'axe', routes: ['/work?tab=backlog'], viewports: ['desktop', 'tablet'] },
+  // QA-10: Timeline day cells 41×48 at 390
   { id: 'QA-10', check: 'touch', routes: TIMELINE_ROUTES, viewports: ['phone'] },
+  // T17-1: Leave "Who's away" scroll region not keyboard-focusable at 820 (axe scrollable-region-focusable)
+  { id: 'T17-1', check: 'axe', routes: ['/leave'], viewports: ['tablet'] },
+  // T17-2: Settings working-week day buttons 39×44 at 390
+  { id: 'T17-2', check: 'touch', routes: ['/settings'], viewports: ['phone'] },
 ];
 
 interface Combo {
@@ -88,24 +98,14 @@ async function settle(page: Page) {
 }
 
 /**
- * QA-07: until Task 17 the nav links to /leave, /reports and /settings 404, and `next start` prefetches them on
- * every page (`next dev` doesn't). Drop those requests and their console lines; delete this once the pages exist.
- * Also drops the `next dev` hydration-mismatch error (known, fixed elsewhere).
+ * Console lines from known findings, dropped so the console check still catches anything new.
+ * QA-19: under `next dev` a hydration attribute mismatch is still logged on /, /leave, /reports, /settings and
+ * the phone Work screens after #23 (`next start` doesn't log it). Delete this filter when it is fixed.
  */
-const UNBUILT_PREFETCH = /^HTTP 404: .*\/(leave|reports|settings)\?_rsc=/;
-function withoutUnbuiltPagePrefetch(allProblems: string[]): string[] {
-  // The dev-only hydration mismatch behind the "2 Issues" overlay is being fixed separately; drop it with that fix.
-  const problems = allProblems.filter((p) => !p.includes('A tree hydrated but some attributes'));
-  let skipped = problems.filter((p) => UNBUILT_PREFETCH.test(p)).length;
-  return problems.filter((p) => {
-    if (UNBUILT_PREFETCH.test(p)) return false;
-    if (skipped > 0 && p.includes('Failed to load resource') && p.includes('404')) {
-      skipped -= 1;
-      return false;
-    }
-    return true;
-  });
-}
+const KNOWN_CONSOLE_LINES = [/A tree hydrated but some attributes of the server rendered HTML/];
+
+const withoutKnownConsoleLines = (problems: string[]) =>
+  problems.filter((p) => !KNOWN_CONSOLE_LINES.some((known) => known.test(p)));
 
 const CHECK_TITLES: Record<Check, string> = {
   hscroll: 'no horizontal page scroll',
@@ -154,7 +154,7 @@ async function auditRoute(page: Page, { route, viewport, theme }: Combo) {
     clipped: await clippedText(page),
     overlap: [...new Set([...atTop, ...atBottom])],
     touch: phone ? await smallTouchTargets(page) : [],
-    console: withoutUnbuiltPagePrefetch(consoleProblems),
+    console: withoutKnownConsoleLines(consoleProblems),
     axe: await axeBlocking(page),
     nav: await navPlacement(page, phone),
   };
