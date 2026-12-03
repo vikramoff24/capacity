@@ -128,7 +128,7 @@ describe('CapacityWeekCard', () => {
   it('shows the week ring at 94%, tight', async () => {
     renderOverview(<CapacityWeekCard />);
     const card = await screen.findByRole('region', { name: 'Capacity this week' });
-    expect(card).toHaveTextContent('9–15 Nov');
+    expect(card).toHaveTextContent('10–13 Nov');
     expect(await within(card).findByRole('img')).toHaveAccessibleName(
       '16 of 17 available days assigned this week (Tight)',
     );
@@ -147,6 +147,11 @@ describe('NeedsAttentionCard', () => {
     expect(rows).toHaveLength(6);
     expect(rows[0]).toHaveTextContent('80021 PA linked PHARMA Automation – Claims');
     expect(rows[0]).toHaveTextContent('Overdue · Vaibhav · ended 4 Nov');
+    // Truncated text can still be read in full on hover (QA-09).
+    expect(rows[0]?.querySelector('[title]')).toHaveAttribute(
+      'title',
+      '80021 PA linked PHARMA Automation – Claims · Overdue · Vaibhav · ended 4 Nov',
+    );
     expect(rows[5]).toHaveTextContent('Overloaded 12–13 Nov');
     expect(rows[5]).toHaveTextContent('Over · Aditiya · 200%');
     expect(within(card).getByRole('link', { name: 'See all 6' })).toHaveAttribute('href', '/work');

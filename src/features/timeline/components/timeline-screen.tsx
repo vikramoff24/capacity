@@ -16,7 +16,7 @@ import { shiftMonth } from '../utils/timeline-display';
 import { MonthGrid } from './month-grid';
 import { MonthHeader } from './month-header';
 import { PersonList } from './person-list';
-import { PersonPanel } from './person-panel';
+import { DayCard, PersonPanel } from './person-panel';
 
 const PEOPLE_LINK = '/people';
 
@@ -33,20 +33,50 @@ function EmptyTeam() {
 
 function TimelineSkeleton() {
   return (
-    <div className="flex flex-col gap-gap app:flex-row">
-      <Skeleton className="h-16 rounded-card-mobile bg-muted app:h-96 app:w-56 app:rounded-card" />
-      <Skeleton className="h-96 flex-1 rounded-card-mobile bg-muted app:rounded-card" />
-      <Skeleton className="h-64 rounded-card-mobile bg-muted app:h-96 app:w-72 app:rounded-card" />
+    <div className="flex flex-col gap-gap xl:flex-row">
+      <Skeleton className="h-16 rounded-card-mobile bg-muted xl:h-96 xl:w-56 xl:rounded-card" />
+      <Skeleton className="h-96 flex-1 rounded-card-mobile bg-muted xl:rounded-card" />
+      <Skeleton className="h-64 rounded-card-mobile bg-muted xl:h-96 xl:w-72 xl:rounded-card" />
     </div>
   );
 }
 
+/** Phones only (canvas "Timeline — mobile"): the picked day, or today when it is in this month. */
+function PhoneDayCard({
+  view,
+  pickedDay,
+  onClose,
+}: {
+  view: TimelineView;
+  pickedDay: string | null;
+  onClose: () => void;
+}) {
+  const shown = pickedDay ?? view.today;
+  const day = view.days.find((d) => d.date === shown);
+  if (!day) return null;
+  return (
+    <div className="app:hidden">
+      <DayCard
+        day={day}
+        tasks={view.tasks}
+        currentYear={Number(view.today.slice(0, 4))}
+        onClose={pickedDay ? onClose : undefined}
+      />
+    </div>
+  );
+}
+
+/**
+ * Three columns (team, month, person) only from `xl` (1280px): narrower, the month grid squeezed its chips
+ * until they clipped (QA-01), so below that the columns stack as in the canvas.
+ */
 function TimelineBody({ view }: { view: TimelineView }) {
   const params = useTimelineParams();
   const monthLabel = `${formatMonthName(view.month)} ${view.month.slice(0, 4)}`;
   const gridKey = `${view.person?.id ?? ''}-${view.month}`;
+  const closeDay = () => params.pickDay(null);
   return (
-    <div className="flex flex-col gap-gap app:flex-row app:items-stretch">
+    <div className="flex flex-col gap-gap xl:flex-row xl:items-stretch">
       <PersonList people={view.people} selectedId={view.person?.id ?? null} onPick={params.pickPerson} />
       <section
         aria-label={monthLabel}
@@ -55,6 +85,7 @@ function TimelineBody({ view }: { view: TimelineView }) {
         <MonthHeader
           figures={view.figures}
           monthLabel={monthLabel}
+          month={view.month}
           onPrevious={() => params.pickMonth(shiftMonth(view.month, -1))}
           onNext={() => params.pickMonth(shiftMonth(view.month, 1))}
         />
@@ -66,8 +97,9 @@ function TimelineBody({ view }: { view: TimelineView }) {
           pickedDay={params.day}
           onPick={params.pickDay}
         />
+        <PhoneDayCard view={view} pickedDay={params.day} onClose={closeDay} />
       </section>
-      <PersonPanel view={view} pickedDay={params.day} onCloseDay={() => params.pickDay(null)} />
+      <PersonPanel view={view} pickedDay={params.day} onCloseDay={closeDay} />
     </div>
   );
 }

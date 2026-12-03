@@ -38,6 +38,7 @@ const TICK_WIDTH = 1.5;
 const TICK_WAVE_REACH = 5;
 const TICK_OPACITY_REST = 0.35;
 const TICK_OPACITY_PEAK = 1;
+const TICK_PULSE = [TICK_OPACITY_REST, TICK_OPACITY_PEAK, TICK_OPACITY_REST];
 const PERCENT = 100;
 /** Tick coordinates are rounded to this many decimals: Node and the browser disagree in the last digits of
  * `Math.cos`/`Math.sin`, which made the server's SVG differ from the client's (a hydration mismatch). */
@@ -89,29 +90,34 @@ export function Ring({ value, label, 'aria-label': ariaLabel, className }: RingP
       className={cn('relative mx-auto aspect-square w-full max-w-50', className)}
     >
       <svg viewBox={`0 0 ${VIEWBOX} ${VIEWBOX}`} className="block size-full" aria-hidden="true">
-        {ticks.map((tick) => (
-          <motion.line
-            key={tick.id}
-            x1={tick.x1}
-            y1={tick.y1}
-            x2={tick.x2}
-            y2={tick.y2}
-            className="stroke-foreground"
-            strokeWidth={TICK_WIDTH}
-            initial={{ opacity: tick.near ? TICK_OPACITY_PEAK : TICK_OPACITY_REST }}
-            animate={
-              tick.near && !reduced
-                ? { opacity: [TICK_OPACITY_REST, TICK_OPACITY_PEAK, TICK_OPACITY_REST] }
-                : undefined
-            }
-            transition={{
-              duration: toSeconds(DURATION_TICK_PULSE),
-              repeat: Infinity,
-              ease: 'easeInOut',
-              delay: toSeconds((tick.id % TICK_WAVE_REACH) * DURATION_TICK_OFFSET),
-            }}
-          />
-        ))}
+        {ticks.map((tick) => {
+          const pulses = tick.near && !reduced;
+          return (
+            <motion.line
+              key={tick.id}
+              x1={tick.x1}
+              y1={tick.y1}
+              x2={tick.x2}
+              y2={tick.y2}
+              className="stroke-foreground"
+              strokeWidth={TICK_WIDTH}
+              initial={{ opacity: tick.near ? TICK_OPACITY_PEAK : TICK_OPACITY_REST }}
+              // Reduced motion animates to a fixed opacity with no repeat: `undefined` would leave a pulse that
+              // started before the preference was known (server render, first paint) running forever (QA-12).
+              animate={{ opacity: pulses ? TICK_PULSE : tick.near ? TICK_OPACITY_PEAK : TICK_OPACITY_REST }}
+              transition={
+                pulses
+                  ? {
+                      duration: toSeconds(DURATION_TICK_PULSE),
+                      repeat: Infinity,
+                      ease: 'easeInOut',
+                      delay: toSeconds((tick.id % TICK_WAVE_REACH) * DURATION_TICK_OFFSET),
+                    }
+                  : { duration: 0 }
+              }
+            />
+          );
+        })}
         <circle
           cx={CENTER}
           cy={CENTER}
