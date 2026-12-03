@@ -36,7 +36,7 @@ How this project applies them is in "Project decisions" at the end.
 - All file and folder names are `kebab-case` (`invoice-details/`, `user-profile-card.tsx`, `use-invoice-data.ts`).
 - Component names inside files stay `PascalCase`; TypeScript types follow standard TS naming.
 - **Applies to every file and folder in the repository**: source, tests, fixtures, scripts, configs, docs, migrations and assets (`nov-2026.ts`, `2026-11-30-stage-1a.md`, `use-reduced-motion.ts`). Dots separate a name from its role (`next.config.ts`, `person-schema.test.ts`); each part is kebab-case.
-- **The only exceptions are names a tool requires exactly**, and the lint rule ignores just these: Next.js route segments (`[id]`, `[[...sign-in]]`, `(app)`, `@modal`), `.github/pull_request_template.md` (GitHub only reads that name), `README.md`, `LICENSE`, `CLAUDE.md` and `SKILL.md` (Claude), and drizzle-kit migration files in `drizzle/` (it always writes `0000_<name>.sql`; we pass a kebab-case `--name`, e.g. `0000_initial-schema.sql`).
+- **The only exceptions are names a tool requires exactly**, and the lint rule ignores just these: Next.js route segments (`[id]`, `[[...sign-in]]`, `(app)`, `@modal`), `.github/pull_request_template.md` (GitHub only reads that name), `README.md`, `LICENSE`, `CLAUDE.md` and `SKILL.md` (Claude), `AGENTS.md` (other coding agents), and drizzle-kit migration files in `drizzle/` (it always writes `0000_<name>.sql`; we pass a kebab-case `--name`, e.g. `0000_initial-schema.sql`).
 
 ## File & Folder Structure
 - Feature-based folders: `feature/{components,hooks,api,types,utils,constants,schema,validation}/` + `index.ts`.

@@ -56,3 +56,4 @@ Append a new entry at the bottom at the end of every session.
 - **Design sync:** the Design System artifact was created (https://claude.ai/artifact/B7C6nuzUgZFKqJM7mekJyh). It isn't installed on the canvas yet; the work is on `design-record-sync` (local wip).
 - **Also:** the lead asked for a live agents dashboard. It was a local page at http://127.0.0.1:3600, built from the scratchpad and not in the repo, and was stopped at session end.
 - **Next:** see status.md "In progress": merge #26, finish `fix-qa-a11y`, `qa-ui-audit` and the design sync, then the go-live inputs.
+- **Later (2026-12-03):** the lead merged #26. I pushed #28 (`fix-qa-a11y`, partial; gates pass) and pushed `qa-ui-audit` without a PR (its marks still need updating). Added `docs/handover.md` (fixes analysis, QA status table, next steps) and `AGENTS.md` for a different coding agent. All agents stopped at the lead's request to save tokens.
