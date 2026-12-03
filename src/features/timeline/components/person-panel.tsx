@@ -120,9 +120,9 @@ export function PersonPanel({ view, pickedDay, onCloseDay }: PersonPanelProps) {
   return (
     <aside
       aria-label={person.name}
-      className="flex flex-col gap-4 rounded-card-mobile bg-card p-card shadow-card lg:w-72 lg:shrink-0 lg:self-start lg:rounded-card"
+      className="flex flex-col gap-4 rounded-card-mobile bg-card p-card shadow-card xl:w-72 xl:shrink-0 xl:self-start xl:rounded-card"
     >
-      <div className="flex flex-col items-center gap-1 text-center max-lg:flex-row max-lg:gap-3 max-lg:text-left">
+      <div className="flex flex-col items-center gap-1 text-center max-xl:flex-row max-xl:gap-3 max-xl:text-left">
         <InitialsAvatar initials={person.initials} size="lg" />
         <div>
           <h2 className="text-lg">{person.name}</h2>

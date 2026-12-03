@@ -33,10 +33,10 @@ function EmptyTeam() {
 
 function TimelineSkeleton() {
   return (
-    <div className="flex flex-col gap-gap lg:flex-row">
-      <Skeleton className="h-16 rounded-card-mobile bg-muted lg:h-96 lg:w-56 lg:rounded-card" />
-      <Skeleton className="h-96 flex-1 rounded-card-mobile bg-muted lg:rounded-card" />
-      <Skeleton className="h-64 rounded-card-mobile bg-muted lg:h-96 lg:w-72 lg:rounded-card" />
+    <div className="flex flex-col gap-gap xl:flex-row">
+      <Skeleton className="h-16 rounded-card-mobile bg-muted xl:h-96 xl:w-56 xl:rounded-card" />
+      <Skeleton className="h-96 flex-1 rounded-card-mobile bg-muted xl:rounded-card" />
+      <Skeleton className="h-64 rounded-card-mobile bg-muted xl:h-96 xl:w-72 xl:rounded-card" />
     </div>
   );
 }
@@ -66,13 +66,17 @@ function PhoneDayCard({
   );
 }
 
+/**
+ * Three columns (team, month, person) only from `xl` (1280px): narrower, the month grid squeezed its chips
+ * until they clipped (QA-01), so below that the columns stack as in the canvas.
+ */
 function TimelineBody({ view }: { view: TimelineView }) {
   const params = useTimelineParams();
   const monthLabel = `${formatMonthName(view.month)} ${view.month.slice(0, 4)}`;
   const gridKey = `${view.person?.id ?? ''}-${view.month}`;
   const closeDay = () => params.pickDay(null);
   return (
-    <div className="flex flex-col gap-gap lg:flex-row lg:items-stretch">
+    <div className="flex flex-col gap-gap xl:flex-row xl:items-stretch">
       <PersonList people={view.people} selectedId={view.person?.id ?? null} onPick={params.pickPerson} />
       <section
         aria-label={monthLabel}

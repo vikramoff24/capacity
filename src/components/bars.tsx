@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 
 import { cva } from 'class-variance-authority';
 import { motion } from 'motion/react';
@@ -29,6 +29,8 @@ interface BarsProps {
   items: BarItem[];
   className?: string;
 }
+
+const noSubscription = () => () => undefined;
 
 /** Keeps a 0% bar visible as a dot, like the canvas. */
 const MIN_BAR_PERCENT = 4;
@@ -59,7 +61,15 @@ export function Bars({ items, className }: BarsProps) {
   // resting "200% on 12–13 Nov" pill of the first bar never sticks out past the card's edge.
   const [chart, setChart] = useState<HTMLDivElement | null>(null);
 
-  const isOpen = (item: BarItem) => activeId === item.id || (activeId === null && item.highlight === true);
+  // The resting tip opens only after hydration: an open tooltip puts Radix's generated id in the trigger's
+  // `aria-describedby`, and that id differed between server and browser (a hydration mismatch).
+  const hydrated = useSyncExternalStore(
+    noSubscription,
+    () => true,
+    () => false,
+  );
+  const isOpen = (item: BarItem) =>
+    hydrated && (activeId === item.id || (activeId === null && item.highlight === true));
   const handleOpenChange = (id: string) => (open: boolean) =>
     setActiveId((current) => (open ? id : current === id ? null : current));
 

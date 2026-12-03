@@ -37,7 +37,8 @@ test.describe('Overview (mock mode)', () => {
     await expect(attention.getByRole('listitem').first()).toContainText('80021');
     // The big counter itself (not just any 61% in the card) settles on 63 / 104 = 60.6% → 61%.
     const counter = page.getByRole('region', { name: 'Team load' }).locator('.tabular-nums').first();
-    await expect(counter.locator('[aria-hidden="true"]')).toHaveText('61%');
+    // Its text is the final value, once or twice (the counting copy next to the screen-reader copy).
+    await expect(counter).toHaveText(/^(61%){1,2}$/);
   });
 
   test('theme toggle adds dark to <html> and survives a reload', async ({ page }) => {
