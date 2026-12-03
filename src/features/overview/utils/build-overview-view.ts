@@ -58,6 +58,17 @@ const withoutHeadcount = ({ people: _people, ...figures }: TeamSummary) => figur
 
 const named = (input: EngineInput, personId: string) => ({ personId, name: personName(input, personId) });
 
+/**
+ * "Capacity this week" covers today to the week's last working day (canvas: "10–13 Nov" on Tue 10 Nov);
+ * on a day after that (the weekend) it shows the whole week.
+ */
+function restOfWeek(input: EngineInput, week: Period): Period {
+  const working = eachDay(week.from, week.to).filter((d) => workingDayValue(input.calendar, d) > NONE);
+  const last = working.at(-1);
+  if (last === undefined || input.today > last || input.today < week.from) return week;
+  return { from: input.today, to: last };
+}
+
 /** The Overview screen (canvas "Overview"): KPIs, free time, load, capacity, attention list, away, week. */
 export function buildOverviewView(data: TeamData): OverviewView {
   const { input } = data;
@@ -67,7 +78,8 @@ export function buildOverviewView(data: TeamData): OverviewView {
   const twoWeeks = { from: today, to: plusDays(today, NEXT_TWO_WEEKS_DAYS - 1) };
   const grid = gridCovering(input, [week, month, twoWeeks, healthRange(input)]);
   const monthFigures = periodSummary(input, month, grid);
-  const weekFigures = periodSummary(input, week, grid);
+  const capacityRange = restOfWeek(input, week);
+  const capacityFigures = periodSummary(input, capacityRange, grid);
   const free = periodSummary(input, twoWeeks, grid);
   const attention = needsAttention(data, { health: healthByItem(input, grid), grid });
   const people = activePeople(input);
@@ -98,7 +110,7 @@ export function buildOverviewView(data: TeamData): OverviewView {
         available: p.available,
       })),
     },
-    capacityThisWeek: { ...withoutHeadcount(weekFigures.team), ...week },
+    capacityThisWeek: { ...withoutHeadcount(capacityFigures.team), ...capacityRange },
     needsAttention: attention,
     awayThisWeek: awayIn(input, week),
     week: weekStrip(input, { grid, week }),

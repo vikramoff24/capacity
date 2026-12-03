@@ -10,12 +10,12 @@ import type { TimelineView } from '../types/timeline-view';
 type TimelinePerson = TimelineView['people'][number];
 
 const personVariants = cva(
-  'flex min-h-11 shrink-0 items-center gap-2.5 rounded-control px-2 py-1.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring app:w-full',
+  'flex min-h-11 shrink-0 items-center gap-2.5 rounded-control px-2 py-1.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring xl:w-full',
   {
     variants: {
       selected: {
         true: 'bg-foreground text-background',
-        false: 'bg-transparent hover:bg-muted max-app:bg-card max-app:shadow-card',
+        false: 'bg-transparent hover:bg-muted max-xl:bg-card max-xl:shadow-card',
       },
     },
   },
@@ -35,10 +35,10 @@ export function PersonList({ people, selectedId, onPick }: PersonListProps) {
   return (
     <nav
       aria-label={TIMELINE_COPY.team}
-      className="rounded-card-mobile app:w-56 app:shrink-0 app:self-start app:rounded-card app:bg-card app:p-4 app:shadow-card"
+      className="rounded-card-mobile xl:w-56 xl:shrink-0 xl:self-start xl:rounded-card xl:bg-card xl:p-4 xl:shadow-card"
     >
-      <h2 className="mb-2 px-1.5 text-sm font-medium max-app:sr-only">{TIMELINE_COPY.team}</h2>
-      <ul className="flex gap-2 overflow-x-auto pb-1 app:flex-col app:gap-0.5 app:overflow-visible app:pb-0">
+      <h2 className="mb-2 px-1.5 text-sm font-medium max-xl:sr-only">{TIMELINE_COPY.team}</h2>
+      <ul className="flex gap-2 overflow-x-auto pb-1 xl:flex-col xl:gap-0.5 xl:overflow-visible xl:pb-0">
         {people.map((p) => {
           const selected = p.id === selectedId;
           return (
@@ -52,7 +52,7 @@ export function PersonList({ people, selectedId, onPick }: PersonListProps) {
                 <InitialsAvatar initials={p.initials} />
                 <span className="flex min-w-0 flex-col leading-tight">
                   <span className="text-sm">{p.name}</span>
-                  <span className="truncate text-xs opacity-75 max-app:hidden">
+                  <span className="truncate text-xs opacity-75 max-xl:hidden">
                     {p.skills.join(', ') || p.role}
                   </span>
                 </span>

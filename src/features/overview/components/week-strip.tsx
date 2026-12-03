@@ -52,6 +52,7 @@ function Chip({ event, order }: { event: WeekEvent; order: number }) {
   const reduced = useReducedMotion();
   return (
     <li
+      title={`${event.title} · ${event.detail}`}
       className={cn(chipVariants({ tone: event.tone }), !reduced && 'animate-pop-in')}
       style={{
         '--start': event.start,
@@ -113,7 +114,10 @@ export function WeekStrip({ index, className }: { index?: number; className?: st
     >
       {(view) => (
         <PanelCard
-          title={formatDayRange(view.capacityThisWeek, Number(view.today.slice(0, 4)))}
+          title={formatDayRange(
+            { from: view.week[0]?.date ?? view.today, to: view.week.at(-1)?.date ?? view.today },
+            Number(view.today.slice(0, 4)),
+          )}
           index={index}
           className={className}
         >

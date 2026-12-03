@@ -67,19 +67,44 @@ describe('TimelineScreen', () => {
     expect(await screen.findByRole('list', { name: 'November 2026' })).toBeInTheDocument();
   });
 
-  it('picking a day shows what is on it, and Close day hides it', async () => {
+  it('picking a day shows what is on it in the panel, and Close day hides it', async () => {
     renderScreen(<TimelineScreen />, { searchParams: ADITIYA_NOVEMBER });
     await screen.findByRole('list', { name: 'November 2026' });
+    const panel = () => screen.getByRole('complementary', { name: 'Aditiya' });
     await userEvent.click(dayButton(/^12 Nov/));
-    const picked = screen.getByRole('region', { name: '12 Nov' });
+    const picked = within(panel()).getByRole('region', { name: '12 Nov' });
     expect(within(picked).getByText('200% booked · over capacity')).toBeInTheDocument();
     expect(within(picked).getAllByRole('listitem')).toHaveLength(2);
-    await userEvent.click(screen.getByRole('button', { name: 'Close day' }));
-    expect(screen.queryByRole('region', { name: '12 Nov' })).not.toBeInTheDocument();
+    await userEvent.click(within(panel()).getByRole('button', { name: 'Close day' }));
+    expect(within(panel()).queryByRole('region', { name: '12 Nov' })).not.toBeInTheDocument();
     await userEvent.click(dayButton(/^28 Nov/));
     expect(
-      within(screen.getByRole('region', { name: '28 Nov' })).getByText('Nothing assigned on this day.'),
+      within(within(panel()).getByRole('region', { name: '28 Nov' })).getByText(
+        'Nothing assigned on this day.',
+      ),
     ).toBeInTheDocument();
+  });
+
+  it('on phones shows today under the grid until a day is picked, and the summary line (QA-17)', async () => {
+    renderScreen(<TimelineScreen />, { searchParams: ADITIYA_NOVEMBER });
+    const month = await screen.findByRole('region', { name: 'November 2026' });
+    expect(month).toHaveTextContent('55% utilised · Nov');
+    expect(month).toHaveTextContent('0 days leave · 2 days over');
+    const today = within(month).getByRole('region', { name: '10 Nov' });
+    expect(today).toHaveTextContent('100% booked');
+    expect(within(today).queryByRole('button', { name: 'Close day' })).not.toBeInTheDocument();
+    await userEvent.click(dayButton(/^12 Nov/));
+    const picked = within(month).getByRole('region', { name: '12 Nov' });
+    await userEvent.click(within(picked).getByRole('button', { name: 'Close day' }));
+    expect(within(month).getByRole('region', { name: '10 Nov' })).toBeInTheDocument();
+  });
+
+  it('outlines today (QA-13)', async () => {
+    renderScreen(<TimelineScreen />, { searchParams: ADITIYA_NOVEMBER });
+    await screen.findByRole('list', { name: 'November 2026' });
+    const today = dayButton(/^10 Nov/);
+    expect(today).toHaveClass('outline-solid');
+    expect(today).not.toHaveClass('outline-none');
   });
 
   it('shows the error with Retry, and the empty team', async () => {
