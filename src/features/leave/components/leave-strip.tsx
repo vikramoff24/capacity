@@ -47,7 +47,16 @@ export function LeaveStrip({ view, index }: { view: LeaveView; index?: number })
 
   return (
     <PanelCard title={COPY.title} index={index}>
-      <div className="overflow-x-auto">
+      {/* A scroll area keyboard users can reach and scroll (axe scrollable-region-focusable). */}
+      <div
+        role="region"
+        aria-label={COPY.scrollLabel}
+        // A labelled scroll region must be focusable so keyboard users can scroll it (WCAG 2.1.1, axe rule
+        // scrollable-region-focusable); jsx-a11y does not know this pattern.
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={0}
+        className="overflow-x-auto rounded-control outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
         <table className="w-full min-w-0 table-fixed border-separate border-spacing-0.75 app:min-w-190">
           <caption className="sr-only">{COPY.caption}</caption>
           <thead>

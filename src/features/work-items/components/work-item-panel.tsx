@@ -121,7 +121,7 @@ export function WorkItemPanel(props: PanelProps) {
         <Tile label={COPY.remaining} value={remainingText(row)} />
       </div>
       <section aria-label={COPY.dates} className="flex flex-col gap-1.5">
-        <div className="text-xs text-muted-foreground">{row.nudge ? COPY.nudgeHint : COPY.dates}</div>
+        <div className="text-xs text-muted-foreground">{row.nudge ? COPY.datesMovable : COPY.dates}</div>
         <Dates {...props} />
       </section>
       <DailyLoad pct={row.dailyLoadPct} />

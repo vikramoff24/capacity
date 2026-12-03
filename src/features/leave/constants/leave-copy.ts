@@ -9,6 +9,7 @@ export const LEAVE_COPY = {
   strip: {
     title: 'Who’s away',
     caption: 'Leave by person and day',
+    scrollLabel: 'Who’s away by day (scrolls sideways)',
     person: 'Person',
     holiday: 'holiday',
     weekend: 'not a working day',
