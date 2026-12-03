@@ -19,7 +19,7 @@ _Last updated: 2026-12-03 IST by Claude Code (session closed by the lead; hand-o
 - Session memory: `CLAUDE.md`, `docs/progress/`, and Claude Code hooks (`SessionStart` prints this file, the last session and decisions; `Stop` blocks ending a session until this file is updated), plus checkpoints after every plan step and an automatic snapshot (`auto-snapshot.md`) rewritten after every edit, before compaction and at session end, so a usage-limit cut-off loses at most the current step.
 
 ## In progress (exact next actions for the next session)
-1. **PR #26 `fix-qa-layout`** (QA-01/02/03/06/08/09/10/12/13/17): pushed, CI running at close. Merge when green. Lead to confirm the 1280px breakpoints and the ring's today → Friday range.
+1. **PR #26 `fix-qa-layout`: merged** (QA-01/02/03/06/08/09/10/12/13/17). The lead should still confirm the 1280px breakpoints and the ring's today → Friday range.
 2. **`fix-qa-a11y`** (local only, worktree `.claude/worktrees/agent-a47385405edb7a2dc`). Head `dc378d5` fixed QA-04 (selected-row contrast), T17-1 (focusable Leave strip) and 44px targets; `e229f7d` is an unfinished **wip** checkpoint (people screen, work panel copy, seed, mock-worker-gate). **Next:** finish QA-05/11/16/18 and T17-3/T17-4, run typecheck, lint, tests and the specs for the touched screens (not on port 3101 if anything else is running), then push and open a PR.
 3. **`qa-ui-audit`** (local only, worktree `.claude/worktrees/agent-a8039ba36b8d81051`): the reusable `tests/e2e/ui-audit.spec.ts` + qa-walkthrough specs + `playwright.audit.config.ts` (port 3300). Main and Task 17 are merged in; `5b87c3c` is a **wip** checkpoint (marks being updated). **Next:** remove the `test.fail` marks of findings fixed in #26 and `fix-qa-a11y`, add T17-1/T17-2 if still open, make the specs pass, push, PR. Findings list: see the session log of 2026-12-02/03.
 4. **First design sync: PAUSED INDEFINITELY by the lead (2026-12-03).** Don't work on `design-record-sync` (worktree `../capacity-design-sync`, wip `5b6e1a4`), the Design System artifact (https://claude.ai/artifact/B7C6nuzUgZFKqJM7mekJyh) or the canvas, and don't run the design-sync skill, until the lead explicitly says to resume. Leave the branch and the artifact as they are.
@@ -82,7 +82,7 @@ _Last updated: 2026-12-03 IST by Claude Code (session closed by the lead; hand-o
 - **Health:** `not_started_near_end` = ≤ 2 working days after today up to the due date. Overdue items get `reasons: []`. Task 16 shows `overloaded_in_window` as the canvas "Overloaded" chip. All 14 November items match the canvas.
 
 ## Next actions
-1. Next session: read this file, `git worktree list`, then items 1–3 above in order (merge #26 → finish `fix-qa-a11y` → finish `qa-ui-audit`). Item 4 (design sync) is paused: skip it.
+1. Next session: read this file, `git worktree list`, then items 1–3 above in order (finish `fix-qa-a11y` → finish `qa-ui-audit`; fresh agents were started on both on 2026-12-03, so check their branches first). Item 4 (design sync) is paused: skip it.
 2. Lead: branch protection on `main` (`docs/contributing.md`); go-live inputs per `docs/deploy.md`.
 
 ## Blockers
