@@ -45,7 +45,14 @@ describe('buildOverviewView(nov2026)', () => {
       load: 63,
       free: 43,
     });
-    expect(view.capacityThisWeek).toMatchObject({ from: '2026-11-09', to: '2026-11-15' });
+    // Canvas: today to the week's last working day (Tue 10 – Fri 13 Nov); 9 Nov is a holiday, so the
+    // figures equal the whole week's.
+    expect(view.capacityThisWeek).toMatchObject({
+      from: '2026-11-10',
+      to: '2026-11-13',
+      working: 24,
+      leave: 7,
+    });
     expect(Math.round(view.capacityThisWeek.utilisation * 100)).toBe(94);
     expect(view.week).toHaveLength(7);
     expect(view.week[0]).toMatchObject({ date: '2026-11-09', holiday: 'Deepavali', isWorkingDay: false });

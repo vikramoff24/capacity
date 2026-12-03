@@ -12,7 +12,7 @@ const CARDS = [
 
 function Cards() {
   return (
-    <div className="grid gap-gap app:grid-cols-4">
+    <div className="grid grid-cols-1 gap-gap app:grid-cols-2 lg:grid-cols-4">
       {CARDS.map((card) => (
         <Skeleton
           key={card.id}

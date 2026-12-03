@@ -55,7 +55,11 @@ function Meter({ label, value, ratio }: { label: string; value: string; ratio: n
   );
 }
 
-function PickedDay({
+/**
+ * One day of the person's month: what it is and the tasks on it. The panel shows it for the picked day; on
+ * phones it sits under the grid and shows today until a day is picked (canvas "Timeline — mobile").
+ */
+export function DayCard({
   day,
   tasks,
   currentYear,
@@ -64,21 +68,24 @@ function PickedDay({
   day: TimelineDay;
   tasks: TimelineTask[];
   currentYear: number;
-  onClose: () => void;
+  /** Shows the close button (only for a day the user picked). */
+  onClose?: () => void;
 }) {
   const onDay = tasksOn(tasks, day.date);
   return (
     <section aria-label={formatDay(day.date, currentYear)} className="rounded-control bg-background p-3">
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-sm font-medium">{formatDay(day.date, currentYear)}</h3>
-        <button
-          type="button"
-          aria-label={TIMELINE_COPY.closeDay}
-          onClick={onClose}
-          className="grid size-11 place-items-center rounded-pill outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring app:size-8"
-        >
-          <XIcon className="size-4" aria-hidden />
-        </button>
+        {onClose && (
+          <button
+            type="button"
+            aria-label={TIMELINE_COPY.closeDay}
+            onClick={onClose}
+            className="grid size-11 place-items-center rounded-pill outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring app:size-8"
+          >
+            <XIcon className="size-4" aria-hidden />
+          </button>
+        )}
       </div>
       <p className="text-sm">{dayStatus(day)}</p>
       {onDay.length === NONE ? (
@@ -113,16 +120,20 @@ export function PersonPanel({ view, pickedDay, onCloseDay }: PersonPanelProps) {
   return (
     <aside
       aria-label={person.name}
-      className="flex flex-col gap-4 rounded-card-mobile bg-card p-card shadow-card app:w-72 app:shrink-0 app:self-start app:rounded-card"
+      className="flex flex-col gap-4 rounded-card-mobile bg-card p-card shadow-card lg:w-72 lg:shrink-0 lg:self-start lg:rounded-card"
     >
-      <div className="flex flex-col items-center gap-1 text-center max-app:flex-row max-app:gap-3 max-app:text-left">
+      <div className="flex flex-col items-center gap-1 text-center max-lg:flex-row max-lg:gap-3 max-lg:text-left">
         <InitialsAvatar initials={person.initials} size="lg" />
         <div>
           <h2 className="text-lg">{person.name}</h2>
           {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
         </div>
       </div>
-      {day && <PickedDay day={day} tasks={tasks} currentYear={currentYear} onClose={onCloseDay} />}
+      {day && (
+        <div className="max-app:hidden">
+          <DayCard day={day} tasks={tasks} currentYear={currentYear} onClose={onCloseDay} />
+        </div>
+      )}
       <section>
         <h3 className="mb-1 text-xs font-medium">{TIMELINE_COPY.tasksThisMonth}</h3>
         {tasks.length === NONE ? (
