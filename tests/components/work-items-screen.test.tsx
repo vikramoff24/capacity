@@ -73,11 +73,15 @@ describe('WorkItemsScreen', () => {
     expect(within(details).getByText('Dates come from Azure DevOps · synced 2 min ago')).toBeInTheDocument();
     expect(await within(details).findByLabelText('Estimate (days)')).toBeInTheDocument();
     expect(within(details).queryByLabelText('Start')).not.toBeInTheDocument();
+    expect(within(details).getByText('Dates')).toBeInTheDocument();
+    expect(within(details).queryByText('Dates · drag on Timeline or nudge here')).not.toBeInTheDocument();
   });
 
   it('nudges a manual item one working day later through updateWorkItem', async () => {
     renderScreen(<WorkItemsScreen />);
     await openItem(/Capture and log login source IPs/);
+    // QA-18: manual and Excel items say how their dates move.
+    expect(within(panel()).getByText('Dates · drag on Timeline or nudge here')).toBeInTheDocument();
     await userEvent.click(within(panel()).getByRole('button', { name: 'Move one working day later' }));
     await waitFor(() =>
       expect(actions.updateWorkItem).toHaveBeenCalledWith({
