@@ -46,30 +46,11 @@ interface KnownFinding {
   themes?: readonly Theme[];
 }
 
-const TIMELINE_ROUTES = ['/timeline', '/timeline?person=aditiya&month=2026-11'];
-
 /**
  * Findings from the QA audit of main on 2 Dec 2026 (ids as in the QA report): each entry marks its checks
  * `test.fail()`. Remove the entry when its fix lands, and the check then guards against regressions.
  */
-const KNOWN_FINDINGS: KnownFinding[] = [
-  // QA-01: Timeline month grid chips clipped at 820
-  { id: 'QA-01', check: 'clipped', routes: TIMELINE_ROUTES, viewports: ['tablet'] },
-  // QA-02: Overview 4-column bento cramped at 820 (Needs attention titles cut)
-  { id: 'QA-02', check: 'clipped', routes: ['/'], viewports: ['tablet'] },
-  // QA-09: Overview text truncated with no title at 1440
-  { id: 'QA-09', check: 'clipped', routes: ['/'], viewports: ['desktop'] },
-  // QA-03: Overview scrolls sideways at 390 (Team load card 429px wide)
-  { id: 'QA-03', check: 'hscroll', routes: ['/'], viewports: ['phone'] },
-  // QA-04: "No dates" chip contrast on the selected Backlog row
-  { id: 'QA-04', check: 'axe', routes: ['/work?tab=backlog'], viewports: ['desktop', 'tablet'] },
-  // QA-10: Timeline day cells 41×48 at 390
-  { id: 'QA-10', check: 'touch', routes: TIMELINE_ROUTES, viewports: ['phone'] },
-  // T17-1: Leave "Who's away" scroll region not keyboard-focusable at 820 (axe scrollable-region-focusable)
-  { id: 'T17-1', check: 'axe', routes: ['/leave'], viewports: ['tablet'] },
-  // T17-2: Settings working-week day buttons 39×44 at 390
-  { id: 'T17-2', check: 'touch', routes: ['/settings'], viewports: ['phone'] },
-];
+const KNOWN_FINDINGS: KnownFinding[] = [];
 
 interface Combo {
   route: string;

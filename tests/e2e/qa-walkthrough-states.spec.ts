@@ -47,8 +47,6 @@ test.describe('mock scenarios from the pill menu', () => {
 
   for (const screen of SCREENS) {
     test(`${screen.url}: the stored error scenario applies on reload`, async ({ page }) => {
-      // Under `next start` Timeline and Work ignore it, under `next dev` the Overview sometimes does: not stable.
-      test.fixme(true, 'QA-05: a stored mock scenario is applied inconsistently on reload');
       await openPage(page, screen.url);
       await page.evaluate(
         ([key]) => {
@@ -88,10 +86,11 @@ test.describe('keyboard', () => {
   });
 
   test('focus returns to “Add person” after Esc', async ({ page }) => {
-    test.fail(true, 'QA-11: focus lands on the search box, not the button that opened the dialog');
     await openPage(page, '/people');
     await page.getByRole('button', { name: 'Add person' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
     await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden();
     await expect(page.getByRole('button', { name: 'Add person' })).toBeFocused({ timeout: 2_000 });
   });
 });
@@ -99,8 +98,6 @@ test.describe('keyboard', () => {
 test.describe('reduced motion', () => {
   for (const url of ['/', '/timeline', '/work', '/people']) {
     test(`${url}: no animation is still running a second after load`, async ({ page }) => {
-      if (url === '/')
-        test.fail(true, 'QA-12: the Capacity ring’s tick marks keep pulsing with reduced motion');
       await openPage(page, url);
       await page.waitForTimeout(1_000);
       const running = await page.evaluate(() =>

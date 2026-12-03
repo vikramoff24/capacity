@@ -23,10 +23,11 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe('navigation', () => {
-  const PAGES = [
+  const PAGES: Array<{ link: string; url: RegExp; heading: string | RegExp; phoneHeading?: string }> = [
     { link: 'Overview', url: /\/$/, heading: /Good (morning|afternoon|evening)|Hello/ },
     { link: 'Timeline', url: /\/timeline/, heading: 'Timeline' },
-    { link: 'Work', url: /\/work/, heading: 'Work items' },
+    // QA-18: the Work page heading shortens to "Work" at phone widths.
+    { link: 'Work', url: /\/work/, heading: 'Work items', phoneHeading: 'Work' },
     { link: 'People', url: /\/people/, heading: 'People' },
   ];
 
@@ -60,7 +61,9 @@ test.describe('navigation', () => {
     for (const target of PAGES.filter((p) => p.link !== 'People')) {
       await nav.getByRole('link', { name: target.link, exact: true }).click();
       await expect(page).toHaveURL(target.url, { timeout: NAV_TIMEOUT_MS });
-      await expect(page.getByRole('heading', { level: 1, name: target.heading })).toBeVisible();
+      await expect(
+        page.getByRole('heading', { level: 1, name: target.phoneHeading ?? target.heading }),
+      ).toBeVisible();
     }
   });
 });
@@ -246,7 +249,6 @@ test.describe('Overview', () => {
   });
 
   test('the Team load pill stays inside its card', async ({ page }) => {
-    test.fail(true, 'QA-08: the resting “200% on 12–13 Nov” pill sticks out past the card’s left edge');
     await openPage(page, '/');
     const card = await page.getByRole('region', { name: 'Team load' }).boundingBox();
     const pill = await page.getByRole('tooltip', { name: /on 12–13 Nov/ }).boundingBox();

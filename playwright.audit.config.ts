@@ -14,13 +14,32 @@ const COMMAND = process.env.AUDIT_DEV
 
 export default defineConfig({
   testDir: './tests/e2e',
-  testMatch: /(ui-audit|qa-walkthrough[\w-]*)\.spec\.ts/,
-  fullyParallel: true,
   workers: process.env.AUDIT_WORKERS ? Number(process.env.AUDIT_WORKERS) : 4,
   reporter: [['list'], ['json', { outputFile: 'qa-artifacts/audit-results.json' }]],
   outputDir: 'qa-artifacts/test-results',
   timeout: 60_000,
   use: { ...devices['Desktop Chrome'], baseURL: BASE_URL, trace: 'retain-on-failure' },
+  // `ui-audit` is read-only and safe in parallel; the walkthrough specs share and reset the single in-memory
+  // mock database, so they run one file at a time (sequentially within each file) after `ui-audit` finishes.
+  projects: [
+    {
+      name: 'ui-audit',
+      testMatch: /ui-audit\.spec\.ts/,
+      fullyParallel: true,
+    },
+    {
+      name: 'qa-walkthrough',
+      testMatch: /qa-walkthrough\.spec\.ts/,
+      fullyParallel: false,
+      dependencies: ['ui-audit'],
+    },
+    {
+      name: 'qa-walkthrough-states',
+      testMatch: /qa-walkthrough-states\.spec\.ts/,
+      fullyParallel: false,
+      dependencies: ['qa-walkthrough'],
+    },
+  ],
   webServer: {
     command: COMMAND,
     url: BASE_URL,
