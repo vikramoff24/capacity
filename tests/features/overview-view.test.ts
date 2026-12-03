@@ -73,4 +73,27 @@ describe('buildOverviewView(nov2026)', () => {
     expect(empty.kpis).toEqual({ teamSize: 0, onLeaveToday: 0, overloadedThisWeek: 0, needAttention: 0 });
     expect(overviewViewSchema.parse(empty).teamLoad.utilisation).toBe(0);
   });
+
+  it('builds a requested week while keeping top-level KPIs and teamLoad anchored to today', () => {
+    const nextWeek = buildOverviewView(teamDataFromInput(nov2026, TEAM), { week: '2026-11-18' });
+    expect(overviewViewSchema.parse(nextWeek)).toEqual(nextWeek);
+    expect(nextWeek.week.map((d) => d.date)).toEqual([
+      '2026-11-16',
+      '2026-11-17',
+      '2026-11-18',
+      '2026-11-19',
+      '2026-11-20',
+      '2026-11-21',
+      '2026-11-22',
+    ]);
+    expect(nextWeek.capacityThisWeek).toMatchObject({ from: '2026-11-16', to: '2026-11-22' });
+    expect(nextWeek.awayThisWeek.map((a) => a.name)).toEqual(['Shrey']);
+    expect(nextWeek.kpis).toEqual(view.kpis);
+    expect(nextWeek.teamLoad.month).toBe('2026-11');
+
+    const prevWeek = buildOverviewView(teamDataFromInput(nov2026, TEAM), { week: '2026-11-02' });
+    expect(prevWeek.week[0]?.date).toBe('2026-11-02');
+    expect(prevWeek.capacityThisWeek).toMatchObject({ from: '2026-11-02', to: '2026-11-08' });
+    expect(prevWeek.awayThisWeek.map((a) => a.name)).toEqual(['Vaibhav']);
+  });
 });

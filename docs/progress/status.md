@@ -1,13 +1,13 @@
 # Status
 
-_Last updated: 2026-12-03 IST (PRs #27–#29 merged; `qa-ui-audit` green and ready for PR)_
+_Last updated: 2026-12-03 IST (PR #30 merged; QA-15 Overview week navigation ready for PR)_
 
 > **Corrected 2026-12-01:** the claude.ai session's commits never reached this repo; the files were committed as one baseline commit on `main`.
 
 ## Where we are
-- **Start here: `docs/handover.md`** (state, fixes analysis, QA status, next steps) and `AGENTS.md` (rules for any coding agent). PRs #26–#29 are merged into `main`; `qa-ui-audit` passes all audit, walkthrough, and CI gates and is ready to PR and merge.
+- **Start here: `docs/handover.md`** (state, fixes analysis, QA status, next steps) and `AGENTS.md` (rules for any coding agent). PRs #26–#30 are merged into `main`; `feat/overview-week-nav` adds `‹ ›` week navigation (QA-15) to Overview.
 - **Stage 1a: all 18 plan tasks are merged into `main`** (PRs #1–#25). The whole app runs in mock mode: `pnpm install && pnpm dev:mock` → http://localhost:3000 (Overview, Timeline, Work, People, Leave, Reports, Settings + Import).
-- **Remaining for 1a:** merge `qa-ui-audit`, decide on QA-14 / QA-15, add the live-mode first-team setup screen, finish the first design sync once unpaused, and the lead's go-live inputs (Clerk, Postgres, hosting, ADO token: `docs/deploy.md`).
+- **Remaining for 1a:** merge `fix/ring-reduced-motion` (PR #31) and `feat/overview-week-nav`, add the live-mode first-team setup screen, finish the first design sync once unpaused, and the lead's go-live inputs (Clerk, Postgres, hosting, ADO token: `docs/deploy.md`).
 - **Way of working (decisions.md):** Claude works autonomously; independent tasks run as parallel subagents, each in its own git worktree, never pushing; the main session reviews, pushes and opens one PR per task against `main`. Keep it to **≤ 3 heavy agents**: more overloads the machine (load 50–70) and the DB tests time out in pre-push.
 
 ## Done
@@ -20,10 +20,10 @@ _Last updated: 2026-12-03 IST (PRs #27–#29 merged; `qa-ui-audit` green and rea
 - Session memory: `CLAUDE.md`, `docs/progress/`, and Claude Code hooks (`SessionStart` prints this file, the last session and decisions; `Stop` blocks ending a session until this file is updated), plus checkpoints after every plan step and an automatic snapshot (`auto-snapshot.md`) rewritten after every edit, before compaction and at session end, so a usage-limit cut-off loses at most the current step.
 
 ## In progress (exact next actions for the next session)
-1. **PRs #26, #27, #28 (`fix-qa-a11y`), #29: all merged into `main`.** PR #28 included QA-04, T17-1, T17-2, T17-3 (Settings pill + `StateMappingTable` `w-36` alignment), T17-4 (Reports "Over 100%" segment + list join), QA-05, QA-11, QA-16, and QA-18. The lead should still confirm the 1280px breakpoints and the ring's today → Friday range.
-2. **`qa-ui-audit`** (worktree `.claude/worktrees/agent-a8039ba36b8d81051`, ready for PR): merged `main`, cleared all resolved `KNOWN_FINDINGS`/`test.fail`/`test.fixme` marks, gave `<Switch>` (`src/components/ui/switch.tsx`) a 44×44 touch target for `/settings` at 390px, captured `e.currentTarget` as the `Add person` opener (`src/features/people/components/people-screen.tsx`) and waited for the dynamic dialog before Esc in `qa-walkthrough-states.spec.ts`, updated `qa-walkthrough.spec.ts` for the phone `'Work'` heading (QA-18), and serialized the mutating walkthrough projects after parallel `ui-audit` in `playwright.audit.config.ts`. All 456 audit tests and 501 `pnpm e2e` tests pass. **Next:** merge the `qa-ui-audit` PR once CI is green, then remove merged agent worktrees.
+1. **PRs #26–#30: all merged into `main`.** PR #31 (`fix/ring-reduced-motion`) is open for the `Ring` reduced-motion CI fix.
+2. **`feat/overview-week-nav` (QA-15, ready for PR):** adds `?week=YYYY-MM-DD` to `overviewParamsSchema`, `buildOverviewView`, `loadOverviewView`, `OverviewPage` prefetch, `fetchOverview`, `useOverview` (via `OverviewWeekProvider`), and `‹ prev / next ›` pill buttons in `WeekStrip` (`PanelCard` `leading` + `action`). Top-level KPIs, `freeNextTwoWeeks`, `teamLoad`, and `needsAttention` stay anchored to `today` while `week`, `capacityThisWeek`, and `awayThisWeek` follow the selected week. `useWeekParam` keeps `/(app)` first-load JS at `196.25 kB` (< `200 kB`).
 3. **First design sync: PAUSED INDEFINITELY by the lead (2026-12-03).** Don't work on `design-record-sync` (worktree `../capacity-design-sync`, wip `5b6e1a4`), the Design System artifact (https://claude.ai/artifact/B7C6nuzUgZFKqJM7mekJyh) or the canvas, and don't run the design-sync skill, until the lead explicitly says to resume. Leave the branch and the artifact as they are.
-4. **Open QA items not assigned yet:** QA-14 (bell/avatar: no data in 1a; lead to decide), QA-15 (‹ › week navigation needs a week parameter on the overview API: its own task if the lead wants it).
+4. **Open QA items not assigned yet:** QA-14 (bell/avatar: no data in 1a; lead to decide).
 5. **Live-mode gap:** onboarding creates the organisation but there is no **first-team setup** screen (design doc §16.4). Needed before real use.
 
 **Cleanup when convenient:** old merged task worktrees under `.claude/worktrees/` (`git worktree list`), the local junk branch `fix-audit-uuid`, and the remote junk branch `task-14-snapshots` (deleting it was blocked for Claude).

@@ -31,7 +31,7 @@ export interface LeaveDraftKey {
 export type WorkItemsTab = 'scheduled' | 'backlog';
 
 export const queryKeys = {
-  overview: (teamId: string) => ['overview', teamId] as const,
+  overview: (teamId: string, week: string | null = null) => ['overview', teamId, week] as const,
   timeline: (teamId: string, personId: string | null, month: string | null) =>
     ['timeline', teamId, personId, month] as const,
   people: (teamId: string) => ['people', teamId] as const,

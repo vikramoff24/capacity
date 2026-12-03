@@ -67,6 +67,7 @@ test.describe('Overview (mock mode)', () => {
   test('with reduced motion the KPI shows its final value at once', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
+    await expect(page.getByRole('list', { name: 'Key figures' })).toBeVisible();
     expect(await kpiValues(page)).toEqual(['6', '3', '1', '6']);
   });
 
@@ -85,5 +86,22 @@ test.describe('Overview (mock mode)', () => {
     // Next.js has its own (empty) alert, the route announcer: pick the error card by its text.
     await expect(page.getByRole('alert').filter({ hasText: /Couldn.t load the overview\./ })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
+  });
+
+  test('navigates Overview weeks with ‹ › and keeps ?week= across reload (QA-15)', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await expect(page.getByRole('region', { name: '9–15 Nov' })).toBeVisible();
+
+    await page.getByRole('button', { name: '16 Nov (next week)' }).click();
+    await expect(page).toHaveURL(/\?week=2026-11-16/);
+    await expect(page.getByRole('region', { name: '16–22 Nov' })).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByRole('region', { name: '16–22 Nov' })).toBeVisible();
+
+    await page.getByRole('button', { name: '9 Nov (previous week)' }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole('region', { name: '9–15 Nov' })).toBeVisible();
   });
 });

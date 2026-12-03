@@ -1,14 +1,16 @@
 'use client';
 
 import { cva } from 'class-variance-authority';
+import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 
 import { QueryState } from '@/components/query-state';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { cn } from '@/lib/cn';
-import { formatDayRange } from '@/lib/format';
+import { formatDay, formatDayRange } from '@/lib/format';
+import { addIsoDays, isoWeekOf } from '@/lib/iso-dates';
 
 import { OVERVIEW_COPY, WEEK_CHIP_STAGGER_MS } from '../constants/overview-copy';
-import { useOverview } from '../hooks/use-overview';
+import { useOverview, useOverviewWeek } from '../hooks/use-overview';
 import type { OverviewView } from '../types/overview-view';
 import { weekColumns, type WeekEvent, weekEvents } from '../utils/overview-display';
 import { PanelCard, PanelSkeleton } from './panel-card';
@@ -16,6 +18,10 @@ import { PanelCard, PanelSkeleton } from './panel-card';
 const COPY = OVERVIEW_COPY.week;
 /** The chips start popping in after the cards have entered (canvas: first chip at 0.5 s). */
 const CHIPS_START_MS = 500;
+const DAYS_IN_WEEK = 7;
+const YEAR_DIGITS = 4;
+const NAV_BUTTON =
+  'inline-flex min-h-11 items-center gap-1 rounded-pill border border-border px-3.5 text-xs text-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring';
 
 const dayVariants = cva('mx-auto mt-1 grid size-7 place-items-center rounded-full text-sm', {
   variants: { today: { true: 'bg-foreground text-background', false: 'text-foreground' } },
@@ -103,6 +109,7 @@ function Strip({ view }: { view: OverviewView }) {
 /** The week strip (canvas, bottom of the Overview): the working days with holidays, leave and overloads. */
 export function WeekStrip({ index, className }: { index?: number; className?: string }) {
   const query = useOverview();
+  const { setWeek } = useOverviewWeek();
 
   return (
     <QueryState
@@ -112,18 +119,48 @@ export function WeekStrip({ index, className }: { index?: number; className?: st
       empty={null}
       skeleton={<PanelSkeleton className={className} />}
     >
-      {(view) => (
-        <PanelCard
-          title={formatDayRange(
-            { from: view.week[0]?.date ?? view.today, to: view.week.at(-1)?.date ?? view.today },
-            Number(view.today.slice(0, 4)),
-          )}
-          index={index}
-          className={className}
-        >
-          <Strip view={view} />
-        </PanelCard>
-      )}
+      {(view) => {
+        const year = Number(view.today.slice(0, YEAR_DIGITS));
+        const currentMonday = isoWeekOf(view.today).from;
+        const weekStart = view.week[0]?.date ?? currentMonday;
+        const prevMonday = addIsoDays(weekStart, -DAYS_IN_WEEK);
+        const nextMonday = addIsoDays(weekStart, DAYS_IN_WEEK);
+        const prevLabel = formatDay(prevMonday, year);
+        const nextLabel = formatDay(nextMonday, year);
+        const pick = (target: string) => setWeek(target === currentMonday ? null : target);
+        const title = formatDayRange({ from: weekStart, to: view.week.at(-1)?.date ?? view.today }, year);
+        return (
+          <PanelCard
+            title={<span aria-live="polite">{title}</span>}
+            leading={
+              <button
+                type="button"
+                aria-label={COPY.previousWeek(prevLabel)}
+                onClick={() => pick(prevMonday)}
+                className={NAV_BUTTON}
+              >
+                <ChevronLeftIcon className="size-3.5" aria-hidden />
+                {prevLabel}
+              </button>
+            }
+            action={
+              <button
+                type="button"
+                aria-label={COPY.nextWeek(nextLabel)}
+                onClick={() => pick(nextMonday)}
+                className={NAV_BUTTON}
+              >
+                {nextLabel}
+                <ChevronRightIcon className="size-3.5" aria-hidden />
+              </button>
+            }
+            index={index}
+            className={className}
+          >
+            <Strip view={view} />
+          </PanelCard>
+        );
+      }}
     </QueryState>
   );
 }

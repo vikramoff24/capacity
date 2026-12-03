@@ -77,6 +77,8 @@ export const OVERVIEW_COPY = {
     empty: 'Nothing planned this week.',
     days: 'Days',
     listLabel: 'This week',
+    previousWeek: (day: string) => `${day} (previous week)`,
+    nextWeek: (day: string) => `${day} (next week)`,
   },
 } as const;
 
