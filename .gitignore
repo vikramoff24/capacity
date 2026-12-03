@@ -23,6 +23,9 @@ next-env.d.ts
 lighthouse-report/
 .claude/worktrees/
 
+# QA audit output (screenshots, findings)
+qa-artifacts/
+
 # Design sync build output (Task 18): published by the design-sync skill, never committed.
 design-system/dist/
 design/as-built/

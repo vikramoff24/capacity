@@ -76,6 +76,7 @@ export default tseslint.config(
       'coverage/**',
       'playwright-report/**',
       'test-results/**',
+      'qa-artifacts/**',
       'next-env.d.ts',
       '.husky/_/**',
       'pnpm-lock.yaml',

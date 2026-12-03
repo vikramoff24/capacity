@@ -57,11 +57,11 @@ function PeopleList({ view, filter, q }: { view: PeopleView; filter: PeopleFilte
   );
 }
 
-function EmptyTeam({ onAdd }: { onAdd: () => void }) {
+function EmptyTeam({ onAdd }: { onAdd: (trigger?: HTMLElement | null) => void }) {
   return (
     <Card className="items-start gap-3 rounded-card border-0 p-card shadow-card">
       <p className="text-sm">{PEOPLE_COPY.emptyTeam}</p>
-      <Button type="button" className="h-11 rounded-pill px-5" onClick={onAdd}>
+      <Button type="button" className="h-11 rounded-pill px-5" onClick={(e) => onAdd(e.currentTarget)}>
         {PEOPLE_COPY.addPerson}
       </Button>
     </Card>
@@ -78,8 +78,9 @@ export function PeopleScreen() {
   const [adding, setAdding] = useState(false);
   /* The dialog unmounts when it closes, so focus goes back to the button that opened it by hand (QA-11). */
   const opener = useRef<HTMLElement | null>(null);
-  const openAdd = () => {
-    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  const openAdd = (trigger?: HTMLElement | null) => {
+    opener.current =
+      trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     setAdding(true);
   };
   const changeAdding = (open: boolean) => {
@@ -103,7 +104,7 @@ export function PeopleScreen() {
           <Button
             type="button"
             className="h-11 rounded-pill px-4 max-app:fixed max-app:right-4.5 max-app:bottom-24 max-app:z-20 max-app:h-13 max-app:bg-brand max-app:px-5 max-app:text-brand-foreground max-app:shadow-card max-app:hover:bg-brand/90 app:h-10"
-            onClick={openAdd}
+            onClick={(e) => openAdd(e.currentTarget)}
           >
             <PlusIcon className="size-4" aria-hidden />
             {PEOPLE_COPY.addPerson}
