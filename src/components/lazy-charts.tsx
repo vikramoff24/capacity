@@ -8,7 +8,7 @@ import dynamic from 'next/dynamic';
  * chart's size, so nothing shifts when it arrives. Screens use these; tests may use the eager components.
  */
 export const LazyBars = dynamic(() => import('./bars').then((mod) => mod.Bars), {
-  loading: () => <div aria-hidden="true" className="h-38" />,
+  loading: () => <div aria-hidden="true" className="h-44" />,
 });
 
 export const LazyRing = dynamic(() => import('./ring').then((mod) => mod.Ring), {

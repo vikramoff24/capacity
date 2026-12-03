@@ -68,7 +68,11 @@ function Row({ row, resolved, burst, onToggle, phoneHidden }: RowProps) {
       >
         {row.initials}
       </span>
-      <div className={cn('min-w-0 flex-1', resolved && 'line-through opacity-50')}>
+      {/* The full text on hover, where the card is too narrow for it (QA-09). */}
+      <div
+        title={`${row.title} · ${row.tag} · ${row.detail}`}
+        className={cn('min-w-0 flex-1', resolved && 'line-through opacity-50')}
+      >
         <p className="truncate text-sm">{row.title}</p>
         <p className="truncate text-xs text-hero-muted">
           {row.tag} · {row.detail}

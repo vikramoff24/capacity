@@ -19,8 +19,10 @@ import { OverviewSkeleton } from './overview-skeleton';
 import { TeamLoadCard } from './team-load-card';
 import { WeekStrip } from './week-strip';
 
-/* Canvas "Overview": the desktop bento, and on phones (canvas "Overview — mobile") only the KPIs,
-   Needs attention and Team load, in that order. */
+/* Canvas "Overview": the 4-column bento from `xl` (1280px); two columns between the `app` breakpoint and
+   `xl`, where four left Needs attention under 200px wide (QA-02); on phones (canvas "Overview — mobile") one
+   column (`grid-cols-1`, so a wide card can never widen the page, QA-03) with only the KPIs, Needs
+   attention and Team load, in that order. */
 const PHONE_HIDDEN = 'max-app:hidden';
 
 function EmptyTeam() {
@@ -55,7 +57,7 @@ export function OverviewScreen({ userName }: { userName: string | null }) {
         skeleton={<OverviewSkeleton cardsOnly />}
       >
         {() => (
-          <div className="grid gap-gap app:grid-cols-4">
+          <div className="grid grid-cols-1 gap-gap app:grid-cols-2 xl:grid-cols-4">
             <FreeNextTwoWeeks index={0} className={PHONE_HIDDEN} />
             <TeamLoadCard index={1} />
             <CapacityWeekCard index={2} className={PHONE_HIDDEN} />
