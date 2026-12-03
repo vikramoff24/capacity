@@ -5,6 +5,7 @@ _Last updated: 2026-12-03 IST by Claude Code (session closed by the lead; hand-o
 > **Corrected 2026-12-01:** the claude.ai session's commits never reached this repo; the files were committed as one baseline commit on `main`.
 
 ## Where we are
+- **Start here: `docs/handover.md`** (state, fixes analysis, QA status, next steps) and `AGENTS.md` (rules for any coding agent). At hand-over: #27 (docs) and #28 (`fix-qa-a11y`, partial) are open; `qa-ui-audit` is pushed but not merged.
 - **Stage 1a: all 18 plan tasks are merged into `main`** (PRs #1–#25). The whole app runs in mock mode: `pnpm install && pnpm dev:mock` → http://localhost:3000 (Overview, Timeline, Work, People, Leave, Reports, Settings + Import).
 - **Remaining for 1a:** merge the QA follow-ups below, finish the first design sync (publish to the canvas), and the lead's go-live inputs (Clerk, Postgres, hosting, ADO token: `docs/deploy.md`).
 - **Way of working (decisions.md):** Claude works autonomously; independent tasks run as parallel subagents, each in its own git worktree, never pushing; the main session reviews, pushes and opens one PR per task against `main`. Keep it to **≤ 3 heavy agents**: more overloads the machine (load 50–70) and the DB tests time out in pre-push.

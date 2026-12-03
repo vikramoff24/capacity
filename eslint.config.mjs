@@ -49,6 +49,7 @@ const TOOL_MANDATED_NAMES = [
   '**/README.md',
   '**/LICENSE',
   '**/CLAUDE.md',
+  '**/AGENTS.md',
   '**/SKILL.md',
   'drizzle/*.sql',
   'drizzle/meta/*.json',
