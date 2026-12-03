@@ -1,0 +1,14 @@
+/*
+ * Stylesheet for the component bundle: the app's global styles (Tailwind, tokens, shadcn variables, motion
+ * keyframes) plus every utility the shared components use. Built by `pnpm design-system:build`.
+ */
+@import '../src/app/globals.css';
+
+@source '../src/components';
+@source '../src/hooks';
+@source '../src/lib';
+
+/* The app sets --font-outfit through next/font; on the canvas the page loads Outfit itself. */
+:root {
+  --font-outfit: 'Outfit';
+}
