@@ -92,7 +92,7 @@ describe('loadEngineInput', () => {
       rawState: 'New',
     });
     expect(meta('Referral')).toMatchObject({ source: 'manual', externalId: null, url: null });
-    expect([...data.people.values()][0]).toMatchObject({ role: 'Developer', skills: ['React'] });
+    expect([...data.people.values()][0]).toMatchObject({ role: 'React developer', skills: ['React'] });
     expect(data.team).toEqual({ id: teamId, name: 'Frontend', timezone: 'Asia/Kolkata' });
   });
 

@@ -38,3 +38,22 @@ Append a new entry at the bottom at the end of every session.
 - **Running:** Tasks 11, 13 and 15b in parallel worktrees.
 - **Next:** review and merge each; then Tasks 16 ∥ 17; then 18.
 - **Later (2026-12-02):** merged #17 (Task 13 ADO sync) and #18 (Task 15b app shell + Overview; flaky Google Fonts build re-run). Task 11 is done and finishing the 15b leftovers; Tasks 16 and 17 started. All three agents hit the usage limit and were resumed after it reset.
+
+## 2026-12-02 → 2026-12-03 · Claude Code · stage 1a completed in mock mode; session closed by the lead
+- **Merged:** #20 (Task 11 mock mode), #21 (Task 16), #22 (deploy readiness), #23 (UI fixes + flaky e2e + test timeouts), #24 (Task 17), #25 (Task 18 tooling). **All 18 plan tasks are in `main`.**
+- **Incidents and fixes:**
+  - The Overview LCP was 5 s because `card-in` started at opacity 0. Now rise + blur.
+  - CountUp froze in background tabs (that was the 60%/1.5 seen in the browser; the data was right).
+  - The ring tick and tooltip hydration mismatches are fixed.
+  - axe ran mid-animation (flaky contrast failures): it now waits for animations to settle.
+  - The theme-toggle test clicked before hydration.
+  - DB tests timed out under heavy machine load. Hooks now allow 60 s; keep to 3 or fewer agents.
+  - The `/work` size budget is fixed with a lazy screen.
+- **QA audit:** 0 blocker, 5 major, 17 minor.
+  - The layout ones are fixed in PR #26.
+  - The accessibility ones are partly fixed on `fix-qa-a11y` (local wip).
+  - The audit specs are on `qa-ui-audit` (local wip).
+- **Design sync:** the Design System artifact was created (https://claude.ai/artifact/B7C6nuzUgZFKqJM7mekJyh). It isn't installed on the canvas yet; the work is on `design-record-sync` (local wip).
+- **Also:** the lead asked for a live agents dashboard. It was a local page at http://127.0.0.1:3600, built from the scratchpad and not in the repo, and was stopped at session end.
+- **Next:** see status.md "In progress": merge #26, finish `fix-qa-a11y`, `qa-ui-audit` and the design sync, then the go-live inputs.
+- **Later (2026-12-03):** the lead merged #26. I pushed #28 (`fix-qa-a11y`, partial; gates pass) and pushed `qa-ui-audit` without a PR (its marks still need updating). Added `docs/handover.md` (fixes analysis, QA status table, next steps) and `AGENTS.md` for a different coding agent. All agents stopped at the lead's request to save tokens.

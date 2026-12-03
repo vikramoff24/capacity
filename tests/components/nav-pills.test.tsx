@@ -78,4 +78,12 @@ describe('NavPills', () => {
     expect(within(navs().bottom).getByRole('link', { name: 'More' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('link', { name: 'Settings' })).not.toHaveAttribute('aria-current');
   });
+
+  it.each(['/settings', '/settings/import'])('shows Settings as the current page on %s', (path) => {
+    pathname.current = path;
+    render(<NavPills />);
+    const settings = screen.getByRole('link', { name: 'Settings' });
+    expect(settings).toHaveAttribute('aria-current', 'page');
+    expect(settings).toHaveClass('bg-foreground', 'text-background');
+  });
 });
