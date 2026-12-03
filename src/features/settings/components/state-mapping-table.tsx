@@ -2,6 +2,7 @@
 
 import { controlClass } from '@/components/labelled-field';
 import { PanelCard } from '@/components/panel-card';
+import { cn } from '@/lib/cn';
 import { STATE_CATEGORIES, type StateCategory } from '@/lib/domain';
 import { notify } from '@/lib/notify';
 
@@ -40,7 +41,7 @@ export function StateMappingTable({ view, index }: { view: SettingsView; index?:
                   );
                 }
               }}
-              className={`${controlClass()} w-auto rounded-pill`}
+              className={cn(controlClass(), 'w-36 flex-none rounded-pill')}
             >
               {STATE_CATEGORIES.map((c) => (
                 <option key={c} value={c}>

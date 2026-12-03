@@ -5,6 +5,7 @@ import { cva } from 'class-variance-authority';
 import { HealthChip } from '@/components/health-chip';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { cn } from '@/lib/cn';
+import { healthTone } from '@/lib/health-display';
 
 import { WORK_ITEMS_COPY } from '../constants/work-items-copy';
 import type { WorkItemRow } from '../types/work-items-view';
@@ -12,6 +13,9 @@ import { assigneeNames, datesText, itemHandle, sourceLabel, stateText } from '..
 
 const ROW_STAGGER_MS = 30;
 const COLUMNS = WORK_ITEMS_COPY.columns;
+
+/** The dashed "No dates" chip in the row's ink on the yellow selected row. */
+const ON_SELECTED_ROW = 'border-brand-foreground text-brand-foreground';
 
 const rowVariants = cva('', {
   variants: { selected: { true: 'bg-brand text-brand-foreground', false: 'hover:bg-muted' } },
@@ -72,7 +76,11 @@ export function WorkItemTable({ rows, selectedId, currentYear, onOpen }: WorkIte
                 <td className="px-2.5">{stateText(row)}</td>
                 <td className="px-2.5 tabular-nums">{loadText(row)}</td>
                 <td className="rounded-r-control px-2.5">
-                  <HealthChip item={row} />
+                  {/* On the yellow selected row a quiet chip takes the row's ink (contrast ≥ 4.5:1). */}
+                  <HealthChip
+                    item={row}
+                    className={selected && healthTone(row) === 'no_dates' ? ON_SELECTED_ROW : undefined}
+                  />
                 </td>
               </tr>
             );

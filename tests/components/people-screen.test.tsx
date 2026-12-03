@@ -90,6 +90,17 @@ describe('PeopleScreen', () => {
     );
   });
 
+  it('returns focus to Add person after Esc closes the dialog (QA-11)', async () => {
+    renderScreen(<PeopleScreen />);
+    await tableNames();
+    const button = screen.getByRole('button', { name: 'Add person' });
+    await userEvent.click(button);
+    await screen.findByRole('dialog', { name: 'Add person' });
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await waitFor(() => expect(button).toHaveFocus());
+  });
+
   it('keeps the dialog open when adding fails, and Cancel closes it', async () => {
     createPerson.mockResolvedValue({ ok: false, code: 'UNEXPECTED', message: 'Nope' });
     renderScreen(<PeopleScreen />);

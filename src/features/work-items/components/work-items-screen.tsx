@@ -104,7 +104,10 @@ export function WorkItemsScreen() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-normal tracking-tight app:text-display">{WORK_ITEMS_COPY.title}</h1>
+          <h1 className="text-3xl font-normal tracking-tight app:text-display">
+            <span className="app:hidden">{WORK_ITEMS_COPY.phoneTitle}</span>
+            <span className="max-app:hidden">{WORK_ITEMS_COPY.title}</span>
+          </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {WORK_ITEMS_COPY.subtitle(syncedText(view?.syncedMinutesAgo ?? null))}
           </p>

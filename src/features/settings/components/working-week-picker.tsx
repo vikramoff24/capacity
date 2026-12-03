@@ -19,7 +19,11 @@ export function WorkingWeekPicker({ value, onChange }: WorkingWeekPickerProps) {
     onChange(value.includes(day) ? value.filter((d) => d !== day) : [...value, day].sort((a, b) => a - b));
 
   return (
-    <div role="group" aria-label={COPY.workingWeek} className="grid grid-cols-7 gap-1.5">
+    <div
+      role="group"
+      aria-label={COPY.workingWeek}
+      className="grid grid-cols-[repeat(auto-fill,minmax(44px,1fr))] gap-1.5"
+    >
       {WEEK_ORDER.map((day) => {
         const on = value.includes(day);
         return (
@@ -30,7 +34,7 @@ export function WorkingWeekPicker({ value, onChange }: WorkingWeekPickerProps) {
             title={COPY.dayNames[day]}
             onClick={() => toggle(day)}
             className={cn(
-              'h-11 rounded-control border border-border text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              'h-11 min-w-11 rounded-control border border-border text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring',
               on ? 'bg-foreground text-background' : 'text-muted-foreground',
             )}
           >

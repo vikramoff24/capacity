@@ -71,10 +71,11 @@ export function dayRuns(days: readonly string[], year: number): string {
   return runs.map((r) => formatDayRange(r, year)).join(', ');
 }
 
+/** "a", "a and b", "a, b and c". */
 const joinAnd = (parts: string[]): string =>
   parts.length <= 1
     ? (parts[0] ?? '')
-    : `${parts.slice(0, -1).join(', ')},${COPY.summary.and}${parts.at(-1) ?? ''}`;
+    : `${parts.slice(0, -1).join(', ')}${COPY.summary.and}${parts.at(-1) ?? ''}`;
 
 const daysNumber = (days: number) => formatDays(days).replace(/ days?$/, '');
 

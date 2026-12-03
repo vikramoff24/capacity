@@ -8,6 +8,7 @@ import { usePathname } from 'next/navigation';
 
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/cn';
 
 /** The solid ink pill behind the active nav item. */
 const NAV_PILL_CLASS = 'absolute inset-0 -z-10 rounded-pill bg-foreground';
@@ -116,7 +117,10 @@ export function NavPills() {
         <Button
           asChild
           variant="outline"
-          className="hidden h-11 rounded-pill border-0 bg-card px-4 shadow-card app:inline-flex"
+          className={cn(
+            'hidden h-11 rounded-pill border-0 bg-card px-4 shadow-card app:inline-flex',
+            settingsActive && 'bg-foreground text-background hover:bg-foreground/90 hover:text-background',
+          )}
         >
           <Link href={SETTINGS_HREF} aria-current={settingsActive ? 'page' : undefined}>
             <SettingsIcon aria-hidden />

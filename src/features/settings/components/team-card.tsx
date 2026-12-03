@@ -9,6 +9,7 @@ import Link from 'next/link';
 
 import { controlClass } from '@/components/labelled-field';
 import { PanelCard } from '@/components/panel-card';
+import { cn } from '@/lib/cn';
 import { notify } from '@/lib/notify';
 
 import { HOURS_STEP, MAX_HOURS, MIN_HOURS, SETTINGS_COPY } from '../constants/settings-copy';
@@ -51,7 +52,7 @@ function SkillAdder({ onAdd }: { onAdd: (skill: string) => void }) {
             add();
           }
         }}
-        className={`${controlClass()} w-36`}
+        className={cn(controlClass(), 'w-36')}
       />
       <button
         type="button"

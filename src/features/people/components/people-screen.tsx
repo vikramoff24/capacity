@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { PlusIcon, SearchIcon } from 'lucide-react';
 import dynamic from 'next/dynamic';
@@ -76,6 +76,16 @@ export function PeopleScreen() {
   const query = usePeople();
   const [{ filter, q }, setParams] = useQueryStates(peopleSearchParams);
   const [adding, setAdding] = useState(false);
+  /* The dialog unmounts when it closes, so focus goes back to the button that opened it by hand (QA-11). */
+  const opener = useRef<HTMLElement | null>(null);
+  const openAdd = () => {
+    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setAdding(true);
+  };
+  const changeAdding = (open: boolean) => {
+    setAdding(open);
+    if (!open) requestAnimationFrame(() => opener.current?.focus());
+  };
   const counts = query.data ? filterCounts(query.data.people) : null;
   const chips = PEOPLE_FILTERS.map((value) => ({
     value,
@@ -89,10 +99,11 @@ export function PeopleScreen() {
         <h1 className="text-3xl font-normal tracking-tight app:text-display">{PEOPLE_COPY.title}</h1>
         <div className="flex flex-wrap gap-2 max-app:w-full">
           <SearchBox value={q} onChange={(next) => void setParams({ q: next || null })} />
+          {/* Desktop: beside the search. Phones: the canvas's yellow floating button above the bottom nav (QA-16). */}
           <Button
             type="button"
-            className="h-11 rounded-pill px-4 max-app:w-full app:h-10"
-            onClick={() => setAdding(true)}
+            className="h-11 rounded-pill px-4 max-app:fixed max-app:right-4.5 max-app:bottom-24 max-app:z-20 max-app:h-13 max-app:bg-brand max-app:px-5 max-app:text-brand-foreground max-app:shadow-card max-app:hover:bg-brand/90 app:h-10"
+            onClick={openAdd}
           >
             <PlusIcon className="size-4" aria-hidden />
             {PEOPLE_COPY.addPerson}
@@ -109,12 +120,12 @@ export function PeopleScreen() {
         query={query}
         errorMessage={PEOPLE_COPY.loadError}
         isEmpty={(view) => view.counts.all === 0}
-        empty={<EmptyTeam onAdd={() => setAdding(true)} />}
+        empty={<EmptyTeam onAdd={openAdd} />}
         skeleton={<Skeleton className="h-96 w-full rounded-card bg-muted" />}
       >
         {(view) => <PeopleList view={view} filter={filter} q={q} />}
       </QueryState>
-      {adding && <AddPersonDialog open={adding} onOpenChange={setAdding} />}
+      {adding && <AddPersonDialog open={adding} onOpenChange={changeAdding} />}
     </div>
   );
 }

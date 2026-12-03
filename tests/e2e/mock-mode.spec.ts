@@ -123,3 +123,20 @@ test('scenario error from the banner shows the overview error with Retry', async
   await expect(page.getByRole('alert').filter({ hasText: /Couldn.t load the overview\./ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
 });
+
+// QA-05: a scenario saved in localStorage holds on reload, also where the page streams in or re-renders.
+for (const path of ['/timeline', '/work']) {
+  test(`a saved error scenario holds on reload of ${path}`, async ({ page }) => {
+    await page.goto(path, { waitUntil: 'networkidle' });
+    await page.evaluate(() => window.localStorage.setItem('cp-mock-scenario', 'error'));
+    for (let i = 0; i < 2; i += 1) {
+      await page.reload({ waitUntil: 'networkidle' });
+      await expect(
+        page
+          .getByRole('alert')
+          .filter({ hasText: /Couldn.t load/ })
+          .first(),
+      ).toBeVisible();
+    }
+  });
+}
