@@ -1,14 +1,13 @@
 # Status
 
-_Last updated: 2026-12-02 IST by Claude Code (Tasks 1–10, 12–15 merged; 11, 16, 17 running)_
+_Last updated: 2026-12-03 IST by Claude Code (session closed by the lead; hand-over for a fresh session)_
 
-> **Corrected 2026-12-01:** the claude.ai session's commits (14eb5af …) never reached this repo; it had no commits and an empty GitHub remote. The files were committed as one baseline commit on `main`.
+> **Corrected 2026-12-01:** the claude.ai session's commits never reached this repo; the files were committed as one baseline commit on `main`.
 
 ## Where we are
-- **Stage:** 1a (single user; read-only Azure DevOps sync with the lead's PAT + 5-minute polling; runs fully in mock mode).
-- **Phase:** build. Subagent-driven (decisions.md). Each task is on its own branch, **stacked** on the previous one, with a PR targeting the previous branch.
-- **Current tasks (parallel worktrees from `main`, agents never push):** Task 11 mock mode (`task-11-mock-mode`; done, finishing the 15b leftovers: overview e2e, mock user name, self-hosted Outfit font); Task 16 (`task-16-timeline-people-work`); Task 17 (`task-17-leave-reports-settings`). 16 and 17 add e2e after Task 11 merges (message them then). Merged: PRs #1–#18. Last: Task 18 (design sync).
-- **Current tasks (parallel, 2026-12-01):** Task 9 (main checkout, `task-09-ado-csv-import`); Task 10 (worktree, `task-10-data-layer`, from `task-14-nightly-snapshots`); Task 12 core (worktree, `task-12-ado-connection`, from `main`; mock-mode wiring left for Task 11); Task 15a shared UI (worktree, `task-15a-shared-components`). Task 14 is in PR #10.
+- **Stage 1a: all 18 plan tasks are merged into `main`** (PRs #1–#25). The whole app runs in mock mode: `pnpm install && pnpm dev:mock` → http://localhost:3000 (Overview, Timeline, Work, People, Leave, Reports, Settings + Import).
+- **Remaining for 1a:** merge the QA follow-ups below, finish the first design sync (publish to the canvas), and the lead's go-live inputs (Clerk, Postgres, hosting, ADO token: `docs/deploy.md`).
+- **Way of working (decisions.md):** Claude works autonomously; independent tasks run as parallel subagents, each in its own git worktree, never pushing; the main session reviews, pushes and opens one PR per task against `main`. Keep it to **≤ 3 heavy agents**: more overloads the machine (load 50–70) and the DB tests time out in pre-push.
 
 ## Done
 - Excel tracker analysed (workbook bugs listed in the design doc §1).
@@ -19,30 +18,15 @@ _Last updated: 2026-12-02 IST by Claude Code (Tasks 1–10, 12–15 merged; 11, 
 - `design/tokens.json` created from the canvas values.
 - Session memory: `CLAUDE.md`, `docs/progress/`, and Claude Code hooks (`SessionStart` prints this file, the last session and decisions; `Stop` blocks ending a session until this file is updated), plus checkpoints after every plan step and an automatic snapshot (`auto-snapshot.md`) rewritten after every edit, before compaction and at session end, so a usage-limit cut-off loses at most the current step.
 
-## In progress
-- **Recovery after a cut-off:** `git worktree list` and `git branch -a` show every agent's branch. Each agent commits `wip:` after every step and never pushes; the main session reviews, pushes and opens one PR per task against `main`. Next in line: Task 11 (mock mode) once Task 10 is reviewed; then the Overview screen (Task 15) and the mock-mode wiring for Task 12; then 13 ∥ 16 ∥ 17; then 18.
-- **Parallel work (from 2026-12-01):** independent tasks run at the same time; parallel agents work in their own git worktrees and branch from `main`. Only the main session edits status.md, session-log.md and decisions.md.
-- **Task 14 (snapshots)** is running in a worktree on `task-14-snapshots` (from `main`), alongside Task 8. If the session dies: look for that branch (`git worktree list`, `git branch -a`), check its `wip:` commits and continue from the first unchecked Task 14 step.
-- **Task 15a (shared UI components)** is running in a worktree on `task-15a-shared-components` (from `main`): nav pills, count-up, bars, ring, confetti, query state, reduced-motion hook. Task 15 steps stay unticked until the screens are done. If the session dies: `git worktree list`, check its `wip:` commits, and continue.
-- **Dependency order from here:** 9 needs 8; 10 needs 2–9; 11 needs 10; then 12 ∥ 15; then 13 ∥ 16 ∥ 17 (13 needs 12; 17 needs 8–15); 18 last.
+## In progress (exact next actions for the next session)
+1. **PR #26 `fix-qa-layout`: merged** (QA-01/02/03/06/08/09/10/12/13/17). The lead should still confirm the 1280px breakpoints and the ring's today → Friday range.
+2. **`fix-qa-a11y`** (local only, worktree `.claude/worktrees/agent-a47385405edb7a2dc`). Head `dc378d5` fixed QA-04 (selected-row contrast), T17-1 (focusable Leave strip) and 44px targets; `e229f7d` is an unfinished **wip** checkpoint (people screen, work panel copy, seed, mock-worker-gate). **Next:** finish QA-05/11/16/18 and T17-3/T17-4, run typecheck, lint, tests and the specs for the touched screens (not on port 3101 if anything else is running), then push and open a PR.
+3. **`qa-ui-audit`** (local only, worktree `.claude/worktrees/agent-a8039ba36b8d81051`): the reusable `tests/e2e/ui-audit.spec.ts` + qa-walkthrough specs + `playwright.audit.config.ts` (port 3300). Main and Task 17 are merged in; `5b87c3c` is a **wip** checkpoint (marks being updated). **Next:** remove the `test.fail` marks of findings fixed in #26 and `fix-qa-a11y`, add T17-1/T17-2 if still open, make the specs pass, push, PR. Findings list: see the session log of 2026-12-02/03.
+4. **First design sync: PAUSED INDEFINITELY by the lead (2026-12-03).** Don't work on `design-record-sync` (worktree `../capacity-design-sync`, wip `5b6e1a4`), the Design System artifact (https://claude.ai/artifact/B7C6nuzUgZFKqJM7mekJyh) or the canvas, and don't run the design-sync skill, until the lead explicitly says to resume. Leave the branch and the artifact as they are.
+5. **Open QA items not assigned yet:** QA-14 (bell/avatar: no data in 1a; lead to decide), QA-15 (‹ › week navigation needs a week parameter on the overview API: its own task).
+6. **Live-mode gap:** onboarding creates the organisation but there is no **first-team setup** screen (design doc §16.4). Needed before real use.
 
-- **Task 8:** done on `task-08-excel-import` (`parseTrackerWorkbook` in `src/import/excel.ts`; types/zod in `src/import/types.ts`; 39 import tests). Next: review and PR to `main`. Gotcha: `pnpm lint` also lints the Task 14 worktree under `.claude/worktrees/` and fails there; use `--ignore-pattern '.claude/**'` until it's gone. **Implementer's choices, lead to confirm:** extra problem codes `unknown_status`, `duplicate_person`, `duplicate_allocation` (DB allows one allocation per person × item), `no_title`, and `ImportProblem.skipped`; unknown person → assignment keeps the item but skips the allocation, leave row skipped; unknown/blank Status → `in_progress` (On Hold → `not_started`), unknown/blank Approval → `pending`, Cancelled leave → `rejected`; Allocation % → % -formatted cells × 100, else ≤ 1 is a fraction and > 1 already a %; Leave Type containing "half" → half day on the last day, holiday name/notes "half" → half holiday; rows with the same ADO id (or same title when unlinked) merge into one item spanning all their dates, type `Assignment`; text dates are day-first (`10/11/2026`); a missing sheet or required column throws `TrackerFormatError`.
-- **Task 9:** reviewed 2026-12-01 (254 tests; import coverage 100% lines / 97.8% branches); PR open against `main`.
-
-### Finished, reviewed and merged: Tasks 1–7 are all in `main` (PRs #7 and #8 merged 2026-12-01, CI green)
-| Task | Branch | PR | Tests after |
-|---|---|---|---|
-| 1 Scaffold, Clerk, gates | `task-01-scaffold` | #1 → main | 34 |
-| 2 DB schema, `scoped()` | `task-02-db-schema` | #2 → task-01 | 52 |
-| 3 Engine types, calendar, `nov2026` | `task-03-engine-calendar` | #3 → task-02 | 72 |
-| 4 Availability and leave | `task-04-availability` | #4 → task-03 | 87 |
-| 5 Load grid | `task-05-load-grid` | #5 → task-04 | 119 |
-| 6 Item health | `task-06-item-health` | #6 → task-05 | 163 |
-| 2–6 into `main` (+ benchmark CI fix) | `task-06-item-health` | **#7 → main** | 163 |
-| 7 Period summaries | `task-07-period-summaries` | #8 → main | 175 |
-| 8 Excel import | `task-08-excel-import` | #9 → main | 213 |
-
-**Process from now on:** stacked PRs merge into their base branch, not `main` (the lead merged #2–#6 that way on 2026-12-01). Every task PR targets `main` from now on. Task 7: wait for PR #7 to merge, then open its PR against `main`.
+**Cleanup when convenient:** old merged task worktrees under `.claude/worktrees/` (`git worktree list`), the local junk branch `fix-audit-uuid`, and the remote junk branch `task-14-snapshots` (deleting it was blocked for Claude).
 
 ### Notes later tasks need
 - **QA layout fixes (fix-qa-layout):** QA-01/02/03/06/08/09/10/12/13/17 fixed. The Timeline shows three columns only from 1280px (the canvas says 900, but chips still clipped at 1024); the Overview is 1 → 2 (820) → 4 (1280) columns; the ring covers today → Friday (10–13 Nov); a hydration error from the Team load tooltip is fixed. QA-15 (‹ › week navigation) needs a week parameter on the overview view and API: a separate task. The lead should confirm the breakpoints and the ring range.
@@ -98,15 +82,18 @@ _Last updated: 2026-12-02 IST by Claude Code (Tasks 1–10, 12–15 merged; 11, 
 - **Health:** `not_started_near_end` = ≤ 2 working days after today up to the due date. Overdue items get `reasons: []`. Task 16 shows `overloaded_in_window` as the canvas "Overloaded" chip. All 14 November items match the canvas.
 
 ## Next actions
-1. Review Tasks 9, 14 and 15a as each finishes (all running); open a PR against `main` for each; then Task 10. Offer the lead a local preview page for the shared components.
-2. Lead: set branch protection on `main` (`docs/contributing.md`).
-3. Lead: Clerk keys (see open questions).
+1. Next session: read this file, `git worktree list`, then items 1–3 above in order (finish `fix-qa-a11y` → finish `qa-ui-audit`; fresh agents were started on both on 2026-12-03, so check their branches first). Item 4 (design sync) is paused: skip it.
+2. Lead: branch protection on `main` (`docs/contributing.md`); go-live inputs per `docs/deploy.md`.
 
 ## Blockers
 - None for Tasks 1–16 in mock mode.
 - Using the real Azure DevOps (Tasks 12–13 work in mock mode without it) waits on IT approval of the token; see design doc §16.
 
 ## Open questions for the lead
+- **UI choices from the QA fixes:** Timeline and Overview breakpoints at 1280px (the canvas says 820/900); the Capacity ring covers today → Friday; motion spec #1 is now rise + blur without fade (LCP fix); QA-14 bell/avatar.
+- **Task 17 choices:** sprint-dates toggle read-only; working-week labels Mon…Sun; PDF = browser print.
+- **Task 12/13 choices:** only `dev.azure.com` / `*.visualstudio.com` URLs; `datesFromSprint` not stored; the sync never sends an estimate.
+- **Go-live decisions** (`docs/deploy.md`): Vercel Pro vs Hobby + Actions cron, custom domain for Clerk, Entra app, Neon backups, PAT scope.
 - **Clerk dashboard (by hand):** create a dev instance; enable Organizations; sign-up **Restricted**; Email + Microsoft sign-in; create a test user; put the keys in `.env.local`.
 - **Confirm the fixture's canvas guesses** (listed above).
 - **Task 9 implementer choices:** links null without `projectUrl`; blank Remaining Work falls back to Original Estimate; zone-less timestamps read as UTC and only ISO dates accepted; new problem codes `no_id` and `duplicate_item`; re-import keeps the app's own estimate, notes, pinned % and per-person dates; ADO allocations follow Assigned To (others removed); an empty preview marks nothing missing. OK?
