@@ -57,7 +57,6 @@ export const integrationConnections = pgTable(
       .references(() => teams.id, { onDelete: 'cascade' }),
     provider: integrationProvider().notNull().default('azure_devops'),
     organizationUrl: text().notNull(),
-    project: text().notNull(),
     tokenCiphertext: text().notNull(),
     tokenIv: text().notNull(),
     tokenTag: text().notNull(),

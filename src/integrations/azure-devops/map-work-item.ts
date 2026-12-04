@@ -45,8 +45,8 @@ export interface MapWorkItemContext extends EffortUnit {
   endField: string;
   stateMap: Readonly<Record<string, StateCategory>>;
   people: readonly AdoPersonRef[];
-  /** `https://dev.azure.com/{org}/{project}`, for the work item and parent links. */
-  projectUrl: string;
+  /** `https://dev.azure.com/{org}`, combined with `System.TeamProject` for item and parent links. */
+  organizationUrl: string;
   /** Parent work item id → title (parents are User Stories or Bugs, fetched apart). */
   parentTitles: ReadonlyMap<number, string>;
 }
@@ -59,6 +59,7 @@ export interface MappedWorkItem {
 
 const F = {
   type: 'System.WorkItemType',
+  teamProject: 'System.TeamProject',
   title: 'System.Title',
   state: 'System.State',
   assignedTo: 'System.AssignedTo',
@@ -111,12 +112,18 @@ function readTitle(m: Mapping): string {
   return `Task ${m.item.id}`;
 }
 
+const itemProjectUrl = (item: AdoWorkItem, organizationUrl: string): string => {
+  const base = organizationUrl.replace(/\/+$/, '');
+  const project = text(item.fields[F.teamProject]).trim();
+  return project ? `${base}/${encodeURIComponent(project)}` : base;
+};
+
 function readParent(m: Mapping): Pick<NewWorkItem, 'parentTitle' | 'parentUrl'> {
   const parent = field(m, F.parent);
   if (typeof parent !== 'number') return { parentTitle: null, parentUrl: null };
   return {
     parentTitle: m.ctx.parentTitles.get(parent) ?? null,
-    parentUrl: adoWorkItemUrl(m.ctx.projectUrl, parent),
+    parentUrl: adoWorkItemUrl(itemProjectUrl(m.item, m.ctx.organizationUrl), parent),
   };
 }
 
@@ -179,7 +186,7 @@ export function mapWorkItem(item: AdoWorkItem, ctx: MapWorkItemContext): MappedW
     key,
     source: 'azure_devops',
     externalId,
-    url: adoWorkItemUrl(ctx.projectUrl, externalId),
+    url: adoWorkItemUrl(itemProjectUrl(item, ctx.organizationUrl), externalId),
     title: readTitle(m),
     type: text(field(m, F.type)) || 'Task',
     ...readState(m),

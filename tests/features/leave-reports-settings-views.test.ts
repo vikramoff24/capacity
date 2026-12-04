@@ -96,7 +96,6 @@ describe('buildSettingsView connection', () => {
     expect(buildSettingsView(base).connection).toBeNull();
     const connection = {
       organizationUrl: 'https://dev.azure.com/acme',
-      project: 'Acme',
       tokenLast4: 'abcd',
       tokenExpiresOn: '2027-02-28',
       status: 'connected' as const,

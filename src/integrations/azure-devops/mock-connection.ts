@@ -1,6 +1,6 @@
 import type { Database } from '@/db/client';
 import { scoped } from '@/db/scoped';
-import { ADO_MOCK_ORGANIZATION_URL, ADO_MOCK_PROJECT } from '@/mocks/azure-devops/state';
+import { ADO_MOCK_ORGANIZATION_URL } from '@/mocks/azure-devops/state';
 
 import { encryptToken, tokenLast4 } from '../crypto';
 import { type ConnectionRow, upsertConnection } from './connection-store';
@@ -23,7 +23,6 @@ export async function seedMockAdoConnection(
     teamId,
     provider: 'azure_devops',
     organizationUrl: ADO_MOCK_ORGANIZATION_URL,
-    project: ADO_MOCK_PROJECT,
     tokenCiphertext: encrypted.ciphertext,
     tokenIv: encrypted.iv,
     tokenTag: encrypted.tag,

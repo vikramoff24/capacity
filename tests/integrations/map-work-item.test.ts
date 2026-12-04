@@ -5,7 +5,8 @@ import { mapWorkItem, type MapWorkItemContext } from '@/integrations/azure-devop
 import type { AdoWorkItem } from '@/integrations/azure-devops/types';
 import { DEFAULT_STATE_MAP } from '@/lib/domain';
 
-const PROJECT_URL = 'https://dev.azure.com/mock-org/Vidal%20International';
+const ORG_URL = 'https://dev.azure.com/mock-org';
+const PROJECT_URL = `${ORG_URL}/Vidal%20International`;
 
 const ctx: MapWorkItemContext = {
   timezone: 'Asia/Kolkata',
@@ -18,7 +19,7 @@ const ctx: MapWorkItemContext = {
     { name: 'Yasir', email: 'yasir@example.com', adoIdentity: null },
     { name: 'Aditiya', email: null, adoIdentity: 'aditiya.k@example.com' },
   ],
-  projectUrl: PROJECT_URL,
+  organizationUrl: ORG_URL,
   parentTitles: new Map([[555, 'Travel certificate story']]),
 };
 
@@ -28,6 +29,7 @@ const item = (fields: Record<string, unknown>, id = 98324): AdoWorkItem => ({
   url: null,
   fields: {
     'System.Id': id,
+    'System.TeamProject': 'Vidal International',
     'System.WorkItemType': 'Task',
     'System.Title': 'New travel certificate in MVHI receipt',
     'System.State': 'Active',
@@ -168,6 +170,12 @@ describe('mapWorkItem', () => {
       parentUrl: `${PROJECT_URL}/_workitems/edit/777`,
     });
     expect(mapWorkItem(item({}), ctx).workItem).toMatchObject({ parentTitle: null, parentUrl: null });
+    expect(
+      mapWorkItem(item({ 'System.TeamProject': undefined, 'System.Parent': 555 }), ctx).workItem,
+    ).toMatchObject({
+      url: `${ORG_URL}/_workitems/edit/98324`,
+      parentUrl: `${ORG_URL}/_workitems/edit/555`,
+    });
   });
 
   it('names an untitled Task by its id, with a problem', () => {

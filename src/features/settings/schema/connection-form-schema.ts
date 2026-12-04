@@ -5,7 +5,6 @@ import { replaceTokenSchema, saveConnectionSchema } from './connection-schema';
 /** The Azure DevOps setup form (react-hook-form); the team and the defaults are added on save. */
 export const connectionFormSchema = saveConnectionSchema.pick({
   organizationUrl: true,
-  project: true,
   startField: true,
   endField: true,
   token: true,

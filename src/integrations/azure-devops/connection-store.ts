@@ -13,7 +13,6 @@ export interface AzureDevOpsConnectionView {
   id: string;
   teamId: string;
   organizationUrl: string;
-  project: string;
   tokenLast4: string;
   tokenExpiresOn: string;
   effortUnit: 'hours' | 'days';
@@ -39,7 +38,6 @@ export function toConnectionView(row: ConnectionRow, today: string): AzureDevOps
     id: row.id,
     teamId: row.teamId,
     organizationUrl: row.organizationUrl,
-    project: row.project,
     tokenLast4: row.tokenLast4,
     tokenExpiresOn: row.tokenExpiresOn,
     effortUnit: row.effortUnit,

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AdoError, createAzureDevOpsClient } from '@/integrations/azure-devops/client';
 import { ADO_BATCH_SIZE, OUTBOUND_TIMEOUT_MS } from '@/integrations/azure-devops/constants';
 import { DEFAULT_END_FIELD, DEFAULT_START_FIELD } from '@/lib/domain';
-import { ADO_MOCK_ORGANIZATION_URL, ADO_MOCK_PROJECT } from '@/mocks/azure-devops/state';
+import { ADO_MOCK_ORGANIZATION_URL } from '@/mocks/azure-devops/state';
 
 import { createAdoTestServer } from './ado-test-server';
 
@@ -24,10 +24,7 @@ const RETRY_AFTER_MS = 1_000;
 
 /** No jitter, so backoff waits are exact. */
 const client = (random = () => 0) =>
-  createAzureDevOpsClient(
-    { organizationUrl: ADO_MOCK_ORGANIZATION_URL, project: ADO_MOCK_PROJECT, token: TOKEN },
-    { random },
-  );
+  createAzureDevOpsClient({ organizationUrl: ADO_MOCK_ORGANIZATION_URL, token: TOKEN }, { random });
 
 const codeOf = async (promise: Promise<unknown>): Promise<string> => {
   try {
@@ -53,22 +50,17 @@ describe('connectionData', () => {
     const expected = `Basic ${Buffer.from(`:${TOKEN}`).toString('base64')}`;
     expect(request?.headers.get('authorization')).toBe(expected);
   });
-});
-
-describe('checkProject', () => {
-  it('succeeds for the configured project and throws NOT_FOUND for an unknown one', async () => {
-    await expect(client().checkProject()).resolves.toBeUndefined();
+  it('throws NOT_FOUND when the organisation does not exist', async () => {
     const wrong = createAzureDevOpsClient({
-      organizationUrl: ADO_MOCK_ORGANIZATION_URL,
-      project: 'Unknown Project',
+      organizationUrl: 'https://dev.azure.com/unknown-org',
       token: TOKEN,
     });
-    await expect(codeOf(wrong.checkProject())).resolves.toBe('NOT_FOUND');
+    await expect(codeOf(wrong.connectionData())).resolves.toBe('NOT_FOUND');
   });
 });
 
 describe('queryTaskIds', () => {
-  it('sends WIQL for dated Tasks assigned to team emails and returns their ids', async () => {
+  it('sends org-level WIQL for dated Tasks assigned to team emails without @project filters', async () => {
     const ids = await client().queryTaskIds({ assignees: ASSIGNEES, ...DATE_FIELDS, changedSince: null });
     expect(ids).toHaveLength(NOVEMBER_TASKS);
     const body = await ado.requestsTo('/_apis/wit/wiql')[0]!.json();
@@ -76,6 +68,7 @@ describe('queryTaskIds', () => {
     expect(body.query).toContain("[Microsoft.VSTS.Scheduling.StartDate] <> ''");
     expect(body.query).toContain("[Custom.EndDate] <> ''");
     expect(body.query).toContain("[System.AssignedTo] IN ('vaibhav@example.com'");
+    expect(body.query).not.toContain('@project');
     expect(body.query).not.toContain('AreaPath');
     expect(body.query).not.toContain('[System.ChangedDate]');
   });

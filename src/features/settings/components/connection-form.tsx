@@ -22,10 +22,9 @@ import { TestAndSave } from './connection-message';
 const COPY = SETTINGS_COPY.connectionForm;
 const HERO_CONTROL = controlClass('hero');
 
-/** What a test proved: the address, project, date fields and token it was run with. */
-const testedKey = (
-  v: Pick<ConnectionFormInput, 'organizationUrl' | 'project' | 'startField' | 'endField' | 'token'>,
-) => [v.organizationUrl, v.project, v.startField, v.endField, v.token].join('\n');
+/** What a test proved: the address, date fields and token it was run with. */
+const testedKey = (v: Pick<ConnectionFormInput, 'organizationUrl' | 'startField' | 'endField' | 'token'>) =>
+  [v.organizationUrl, v.startField, v.endField, v.token].join('\n');
 
 interface ConnectionFormProps {
   teamId: string;
@@ -34,7 +33,7 @@ interface ConnectionFormProps {
 }
 
 /**
- * The Azure DevOps setup form (canvas "Settings", setup state): organisation URL, project, date fields,
+ * The Azure DevOps setup form (canvas "Settings", setup state): organisation URL, date fields,
  * token and its expiry date. **Test connection** must pass for exactly these values before **Save & sync**
  * is enabled.
  */
@@ -46,7 +45,6 @@ export function ConnectionForm({ teamId, onCancel }: ConnectionFormProps) {
     resolver: zodResolver(connectionFormSchema),
     defaultValues: {
       organizationUrl: '',
-      project: '',
       startField: DEFAULT_START_FIELD,
       endField: DEFAULT_END_FIELD,
       token: '',
@@ -57,7 +55,7 @@ export function ConnectionForm({ teamId, onCancel }: ConnectionFormProps) {
   const isTested = tested !== null && tested === testedKey(form.watch());
 
   const runTest = async () => {
-    const valid = await form.trigger(['organizationUrl', 'project', 'startField', 'endField', 'token']);
+    const valid = await form.trigger(['organizationUrl', 'startField', 'endField', 'token']);
     if (!valid) return;
     const { tokenExpiresOn: _expiry, ...values } = form.getValues();
     test.mutate({ ...values, teamId }, { onSuccess: () => setTested(testedKey(values)) });
@@ -88,9 +86,6 @@ export function ConnectionForm({ teamId, onCancel }: ConnectionFormProps) {
           autoComplete="url"
           {...form.register('organizationUrl')}
         />
-      </Field>
-      <Field label={COPY.project} tone="hero" error={errors.project?.message}>
-        <input className={HERO_CONTROL} autoComplete="off" {...form.register('project')} />
       </Field>
       <div className="grid grid-cols-2 gap-2">
         <Field label={COPY.startField} tone="hero" error={errors.startField?.message}>

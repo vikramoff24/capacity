@@ -24,8 +24,3 @@ export const workItemSchema = z.object({
 export const workItemsBatchSchema = z.object({
   value: z.array(workItemSchema.nullable()),
 });
-
-export const projectSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-});

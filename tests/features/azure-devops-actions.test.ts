@@ -13,7 +13,7 @@ import {
   testAzureDevOpsConnection,
 } from '@/features/settings';
 import { loadAzureDevOpsConnection } from '@/integrations/azure-devops/connection-store';
-import { ADO_MOCK_ORGANIZATION_URL, ADO_MOCK_PROJECT } from '@/mocks/azure-devops/state';
+import { ADO_MOCK_ORGANIZATION_URL } from '@/mocks/azure-devops/state';
 
 import { createTestDb, type TestDb } from '../db/test-db';
 import { createAdoTestServer } from '../integrations/ado-test-server';
@@ -42,7 +42,7 @@ let orgB: string;
 let teamA: string;
 let teamB: string;
 
-const connection = { organizationUrl: ADO_MOCK_ORGANIZATION_URL, project: ADO_MOCK_PROJECT };
+const connection = { organizationUrl: ADO_MOCK_ORGANIZATION_URL };
 const saveInput = (teamId: string) => ({ ...connection, teamId, token: TOKEN, tokenExpiresOn: '2027-02-01' });
 
 const as = (orgId: string) => {
@@ -98,14 +98,14 @@ describe('testAzureDevOpsConnection', () => {
     await expect(db.select().from(integrationConnections)).resolves.toHaveLength(0);
   });
 
-  it('returns 0 tasks when the team has no DevOps emails yet, and fails on unknown project', async () => {
+  it('returns 0 tasks when the team has no DevOps emails yet, and fails on unknown organisation', async () => {
     as(orgB);
     await expect(testAzureDevOpsConnection({ ...connection, token: TOKEN })).resolves.toEqual({
       ok: true,
       data: { displayName: 'Vikram', taskCount: 0 },
     });
     await expect(
-      testAzureDevOpsConnection({ ...connection, project: 'No Such Project', token: TOKEN }),
+      testAzureDevOpsConnection({ organizationUrl: 'https://dev.azure.com/unknown-org', token: TOKEN }),
     ).resolves.toMatchObject({ ok: false, code: 'NOT_FOUND' });
   });
 
@@ -175,7 +175,6 @@ describe('saveAzureDevOpsConnection', () => {
   it('runs the test in the same request: the token reaches Azure DevOps before anything is saved', async () => {
     await saveAzureDevOpsConnection(saveInput(teamA));
     expect(ado.requestsTo('/_apis/connectionData')).toHaveLength(1);
-    expect(ado.requestsTo(`/_apis/projects/${encodeURIComponent(ADO_MOCK_PROJECT)}`)).toHaveLength(1);
     expect(ado.requestsTo('/_apis/wit/wiql')).toHaveLength(1);
   });
 
@@ -289,7 +288,11 @@ describe('loadAzureDevOpsConnection', () => {
   it('returns the safe view: no token, no ciphertext', async () => {
     await saveAzureDevOpsConnection(saveInput(teamA));
     const view = await loadAzureDevOpsConnection(scoped(orgA, db), { teamId: teamA, today: '2027-01-25' });
-    expect(view).toMatchObject({ tokenLast4: 'Q7xZ', status: 'expiring', project: ADO_MOCK_PROJECT });
+    expect(view).toMatchObject({
+      tokenLast4: 'Q7xZ',
+      status: 'expiring',
+      organizationUrl: ADO_MOCK_ORGANIZATION_URL,
+    });
     expect(Object.keys(view ?? {}).join()).not.toMatch(/ciphertext|iv|tag/i);
   });
 

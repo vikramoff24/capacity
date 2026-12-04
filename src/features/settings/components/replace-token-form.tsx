@@ -26,7 +26,7 @@ interface ReplaceTokenFormProps {
 
 /**
  * Replace token (canvas "Settings" → Replace token, and the mobile sheet): a new token and its expiry date,
- * tested against the saved organisation, project and date fields before **Save**. The old token is never shown.
+ * tested against the saved organisation and date fields before **Save**. The old token is never shown.
  */
 export function ReplaceTokenForm({ teamId, connection, onDone }: ReplaceTokenFormProps) {
   const { test, replaceToken } = useAzureDevOpsConnection();
@@ -42,9 +42,9 @@ export function ReplaceTokenForm({ teamId, connection, onDone }: ReplaceTokenFor
   const runTest = async () => {
     if (!(await form.trigger('token'))) return;
     const token = form.getValues('token');
-    const { organizationUrl, project, startField, endField } = connection;
+    const { organizationUrl, startField, endField } = connection;
     test.mutate(
-      { teamId, organizationUrl, project, startField, endField, token },
+      { teamId, organizationUrl, startField, endField, token },
       { onSuccess: () => setTestedToken(token) },
     );
   };

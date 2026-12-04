@@ -71,12 +71,9 @@ export function isReconcileDue(lastSuccessAt: Date | null, now: Date): boolean {
   return window(lastSuccessAt) !== window(now);
 }
 
-const projectUrl = (conn: ConnectionRow) =>
-  `${conn.organizationUrl.replace(/\/+$/, '')}/${encodeURIComponent(conn.project)}`;
-
 function clientFor(conn: ConnectionRow, opts: SyncOptions): AzureDevOpsClient {
   const token = decryptToken({ ciphertext: conn.tokenCiphertext, iv: conn.tokenIv, tag: conn.tokenTag });
-  const config = { organizationUrl: conn.organizationUrl, project: conn.project, token };
+  const config = { organizationUrl: conn.organizationUrl, token };
   return (opts.createClient ?? createAzureDevOpsClient)(config);
 }
 
@@ -112,7 +109,7 @@ async function mapContext(
     endField: conn.endField,
     stateMap: { ...DEFAULT_STATE_MAP, ...Object.fromEntries(own.map((m) => [m.rawState, m.category])) },
     people: members.map((p) => ({ name: p.name, email: p.email, adoIdentity: p.adoIdentity })),
-    projectUrl: projectUrl(conn),
+    organizationUrl: conn.organizationUrl,
     parentTitles: parents,
   };
 }

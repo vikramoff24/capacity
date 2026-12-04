@@ -15,7 +15,7 @@ import { findConnection, upsertConnection } from '@/integrations/azure-devops/co
 import { runAzureDevOpsSync, type SyncOptions } from '@/integrations/azure-devops/sync';
 import { encryptToken, tokenLast4 } from '@/integrations/crypto';
 import type { Logger } from '@/lib/logger';
-import { ADO_MOCK_ORGANIZATION_URL, ADO_MOCK_PROJECT } from '@/mocks/azure-devops/state';
+import { ADO_MOCK_ORGANIZATION_URL } from '@/mocks/azure-devops/state';
 
 import { harness } from '../db/app-harness';
 import { type SeededOrg, seedOrg } from '../db/org-fixture';
@@ -87,7 +87,6 @@ export function setupSyncFixture() {
       teamId: a.teamId,
       provider: 'azure_devops',
       organizationUrl: ADO_MOCK_ORGANIZATION_URL,
-      project: ADO_MOCK_PROJECT,
       tokenCiphertext: encrypted.ciphertext,
       tokenIv: encrypted.iv,
       tokenTag: encrypted.tag,

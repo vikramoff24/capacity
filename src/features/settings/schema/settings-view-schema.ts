@@ -21,7 +21,6 @@ export const syncRunViewSchema = z.object({
 
 export const connectionViewSchema = z.object({
   organizationUrl: z.string(),
-  project: z.string(),
   tokenLast4: z.string().max(4),
   tokenExpiresOn: isoDateSchema,
   status: z.enum(CONNECTION_STATUSES),

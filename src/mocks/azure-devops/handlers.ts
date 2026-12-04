@@ -1,11 +1,11 @@
 import { http, type HttpHandler, HttpResponse } from 'msw';
 import { z } from 'zod';
 
-import { ADO_MOCK_PROJECT, ADO_MOCK_USER, type AdoMockWorkItem, type AzureDevOpsStore } from './state';
+import { ADO_MOCK_USER, type AdoMockWorkItem, type AzureDevOpsStore } from './state';
 
 /**
- * MSW handlers that simulate the Azure DevOps REST API calls the client makes (connectionData, projects,
- * WIQL, workitemsbatch) over an `AzureDevOpsStore`. Tests use them with `setupServer`; mock mode (Task 11)
+ * MSW handlers that simulate the Azure DevOps REST API calls the client makes (connectionData, WIQL,
+ * workitemsbatch) over an `AzureDevOpsStore`. Tests use them with `setupServer`; mock mode (Task 11)
  * runs them server-side from `src/mocks/node.ts`.
  */
 export const ADO_SCENARIOS = ['ado-ok', 'ado-unauthorized', 'ado-rate-limited', 'ado-down'] as const;
@@ -134,12 +134,11 @@ const connectionDataResponse = () =>
     },
   });
 
-function projectResponse(projectParam: string | readonly string[] | undefined): Response {
-  const name = typeof projectParam === 'string' ? decodeURIComponent(projectParam) : '';
-  if (name.toLowerCase() !== ADO_MOCK_PROJECT.toLowerCase()) {
-    return new HttpResponse(null, { status: HTTP_NOT_FOUND });
-  }
-  return HttpResponse.json({ id: 'mock-project-id', name: ADO_MOCK_PROJECT });
+const UNKNOWN_ORGS = new Set(['unknown-org', 'no-such-org']);
+
+function orgMissing(orgParam: string | readonly string[] | undefined): Response | null {
+  const name = typeof orgParam === 'string' ? decodeURIComponent(orgParam).toLowerCase() : '';
+  return UNKNOWN_ORGS.has(name) ? new HttpResponse(null, { status: HTTP_NOT_FOUND }) : null;
 }
 
 /**
@@ -152,13 +151,12 @@ export function createAzureDevOpsHandlers(
 ): HttpHandler[] {
   const guard = scenarioGuard(typeof scenario === 'function' ? scenario : () => scenario);
   return [
-    http.get(`${BASE}/_apis/connectionData`, ({ request }) => guard(request) ?? connectionDataResponse()),
     http.get(
-      `${BASE}/_apis/projects/:project`,
-      ({ request, params }) => guard(request) ?? projectResponse(params.project),
+      `${BASE}/_apis/connectionData`,
+      ({ request, params }) => guard(request) ?? orgMissing(params.organization) ?? connectionDataResponse(),
     ),
-    http.post(`${BASE}/:project/_apis/wit/wiql`, async ({ request }) => {
-      const blocked = guard(request);
+    http.post(`${BASE}/_apis/wit/wiql`, async ({ request, params }) => {
+      const blocked = guard(request) ?? orgMissing(params.organization);
       if (blocked) return blocked;
       const body = wiqlBodySchema.safeParse(await request.json());
       if (!body.success) return badRequest('A WIQL query is required.');
@@ -169,8 +167,8 @@ export function createAzureDevOpsHandlers(
         workItems: ids.map((id) => ({ id, url: workItemUrl(request, id) })),
       });
     }),
-    http.post(`${BASE}/:project/_apis/wit/workitemsbatch`, async ({ request }) => {
-      const blocked = guard(request);
+    http.post(`${BASE}/_apis/wit/workitemsbatch`, async ({ request, params }) => {
+      const blocked = guard(request) ?? orgMissing(params.organization);
       if (blocked) return blocked;
       const body = batchBodySchema.safeParse(await request.json());
       if (!body.success || body.data.ids.length > MAX_BATCH_IDS) {

@@ -89,7 +89,8 @@ test.describe('Work items (mock mode)', () => {
     await expect(page).toHaveURL(/to=2026-11-20/);
     const rows = page.getByRole('table', { name: 'Work items' }).getByRole('row');
     await expect(rows).toHaveCount(6);
-    await page.reload();
+    await page.reload({ waitUntil: 'networkidle' });
+    await expect(page.locator('section[aria-label^="Notifications"]')).toBeAttached({ timeout: 20_000 });
     await expect(page.getByLabel('Start date', { exact: true })).toHaveValue('2026-11-16');
     await expect(rows).toHaveCount(6);
     await page.getByRole('button', { name: 'Clear dates' }).click();

@@ -43,7 +43,7 @@ async function teamAssignees(orgId: string, teamId?: string): Promise<string[]> 
 }
 
 /**
- * Proves the token works for this organisation, project and date fields: who it belongs to and how many
+ * Proves the token works for this organisation and date fields: who it belongs to and how many
  * dated Tasks match the team's Azure DevOps emails. Saves nothing.
  */
 export async function runConnectionTest(
@@ -53,7 +53,6 @@ export async function runConnectionTest(
   try {
     const client = createAzureDevOpsClient(config);
     const identity = await client.connectionData();
-    await client.checkProject();
     const assignees = await teamAssignees(orgId, config.teamId);
     const ids =
       assignees.length === 0

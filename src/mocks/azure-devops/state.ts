@@ -6,7 +6,7 @@
 import { DEFAULT_END_FIELD, DEFAULT_START_FIELD } from '@/lib/domain';
 
 export const ADO_MOCK_ORGANIZATION_URL = 'https://dev.azure.com/mock-org';
-export const ADO_MOCK_PROJECT = 'Vidal International';
+const ADO_MOCK_PROJECT = 'Vidal International';
 export const ADO_MOCK_USER = { displayName: 'Vikram', uniqueName: 'vikram@example.com' };
 
 /** Asia/Kolkata is UTC+5:30 all year (no daylight saving). */
@@ -150,6 +150,7 @@ const SEEDS: readonly Seed[] = [
 function seedItem(seed: Seed): AdoMockWorkItem {
   const fields: Record<string, unknown> = {
     'System.Id': seed.id,
+    'System.TeamProject': ADO_MOCK_PROJECT,
     'System.WorkItemType': seed.type ?? 'Task',
     'System.Title': seed.title,
     'System.State': seed.state,

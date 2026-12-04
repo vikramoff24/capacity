@@ -77,9 +77,8 @@ export const SETTINGS_COPY = {
   },
   connectionForm: {
     intro:
-      'Connect the team’s Azure DevOps project to sync dated Tasks assigned to team members. The app only reads.',
+      'Connect your Azure DevOps organisation to sync dated Tasks assigned to team members. The app only reads.',
     organizationUrl: 'Organisation URL',
-    project: 'Project',
     startField: 'Start date field',
     endField: 'End date field',
     dateFieldsHint: 'Matches the Start Date and End Date fields in an Azure DevOps Task.',

@@ -9,7 +9,7 @@ import {
   MS_PER_SECOND,
   OUTBOUND_TIMEOUT_MS,
 } from './constants';
-import { connectionDataSchema, projectSchema, wiqlResponseSchema, workItemsBatchSchema } from './schemas';
+import { connectionDataSchema, wiqlResponseSchema, workItemsBatchSchema } from './schemas';
 import type {
   AdoClientDeps,
   AdoConnectionConfig,
@@ -155,7 +155,6 @@ export function buildTaskQuery(params: TaskQueryParams): string | null {
   const startField = wiqlField(params.startField);
   const endField = wiqlField(params.endField);
   const clauses = [
-    '[System.TeamProject] = @project',
     `[System.WorkItemType] = ${wiqlString(ADO_TASK_TYPE)}`,
     `[${startField}] <> ''`,
     `[${endField}] <> ''`,
@@ -177,7 +176,7 @@ function chunk<T>(items: readonly T[], size: number): T[][] {
 }
 
 /**
- * A read-only Azure DevOps REST client for one organisation and project. Every call has a timeout, retries per
+ * A read-only Azure DevOps REST client for one organisation. Every call has a timeout, retries per
  * the integration rules and zod-parses the response; failures throw `AdoError`.
  */
 export function createAzureDevOpsClient(
@@ -191,7 +190,7 @@ export function createAzureDevOpsClient(
     authorization: `Basic ${Buffer.from(`:${config.token}`).toString('base64')}`,
   };
   const orgUrl = config.organizationUrl.replace(/\/+$/, '');
-  const projectUrl = `${orgUrl}/${encodeURIComponent(config.project)}/_apis/wit`;
+  const witUrl = `${orgUrl}/_apis/wit`;
   const version = `api-version=${ADO_API_VERSION}`;
 
   return {
@@ -201,14 +200,10 @@ export function createAzureDevOpsClient(
       const user = data.authenticatedUser;
       return { displayName: user.providerDisplayName, uniqueName: user.properties?.Account?.$value ?? '' };
     },
-    checkProject: async () => {
-      const url = `${orgUrl}/_apis/projects/${encodeURIComponent(config.project)}?${version}`;
-      await send(ctx, { url, method: 'GET', schema: projectSchema });
-    },
     queryTaskIds: async (params) => {
       const query = buildTaskQuery(params);
       if (query === null) return [];
-      const url = `${projectUrl}/wiql?${version}&timePrecision=true`;
+      const url = `${witUrl}/wiql?${version}&timePrecision=true`;
       const result = await send(ctx, { url, method: 'POST', body: { query }, schema: wiqlResponseSchema });
       return result.workItems.map((w) => w.id);
     },
@@ -216,7 +211,7 @@ export function createAzureDevOpsClient(
       const items: AdoWorkItem[] = [];
       for (const batch of chunk(ids, ADO_BATCH_SIZE)) {
         const body = { ids: batch, fields, errorPolicy: 'omit' };
-        const url = `${projectUrl}/workitemsbatch?${version}`;
+        const url = `${witUrl}/workitemsbatch?${version}`;
         const result = await send(ctx, { url, method: 'POST', body, schema: workItemsBatchSchema });
         for (const item of result.value) {
           if (item) items.push({ id: item.id, rev: item.rev, fields: item.fields, url: item.url ?? null });

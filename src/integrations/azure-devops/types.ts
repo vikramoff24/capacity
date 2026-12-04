@@ -5,7 +5,6 @@ export type AdoErrorCode = (typeof ADO_ERROR_CODES)[number];
 export interface AdoConnectionConfig {
   /** `https://dev.azure.com/<organisation>` (a trailing slash is ignored). */
   organizationUrl: string;
-  project: string;
   /** The plain personal access token: exists only inside `src/integrations/**` and the settings actions. */
   token: string;
 }
@@ -43,10 +42,8 @@ export interface TaskQueryParams {
 }
 
 export interface AzureDevOpsClient {
-  /** Who the token belongs to; the cheapest call that proves the token works. */
+  /** Who the token belongs to and that the organisation URL is reachable with it. */
   connectionData: () => Promise<AdoIdentity>;
-  /** Checks that the configured project exists and is readable with the token. */
-  checkProject: () => Promise<void>;
   /** Ids of dated Tasks assigned to `assignees`, optionally only those changed since `changedSince`. */
   queryTaskIds: (params: TaskQueryParams) => Promise<number[]>;
   /** The given fields of the given work items, fetched in chunks of `ADO_BATCH_SIZE`. */

@@ -31,7 +31,6 @@ vi.mock('next-themes', () => ({ useTheme: () => actions.theme }));
 const TEAM_ID = '00000000-0000-4000-8000-000000000001';
 const CONNECTION: ConnectionView = {
   organizationUrl: 'https://dev.azure.com/acme',
-  project: 'Acme',
   tokenLast4: 'abcd',
   tokenExpiresOn: '2027-02-28',
   status: 'connected',
@@ -134,7 +133,6 @@ describe('SettingsScreen · Azure DevOps', () => {
     const save = within(card).getByRole('button', { name: 'Save & sync' });
     expect(save).toBeDisabled();
     await user.type(within(card).getByLabelText('Organisation URL'), 'https://dev.azure.com/acme');
-    await user.type(within(card).getByLabelText('Project'), 'Acme');
     await user.type(within(card).getByLabelText('Personal access token'), 'secret-token-wxyz');
     await user.type(within(card).getByLabelText('Token expiry date'), '2027-02-28');
     await user.click(within(card).getByRole('button', { name: 'Test connection' }));
@@ -165,7 +163,6 @@ describe('SettingsScreen · Azure DevOps', () => {
     await screen.findByText('Not connected');
     const card = adoCard();
     await user.type(within(card).getByLabelText('Organisation URL'), 'https://dev.azure.com/acme');
-    await user.type(within(card).getByLabelText('Project'), 'Acme');
     await user.type(within(card).getByLabelText('Personal access token'), 'bad');
     await user.click(within(card).getByRole('button', { name: 'Test connection' }));
     expect(await within(card).findByRole('alert')).toHaveTextContent("Azure DevOps didn't accept the token.");

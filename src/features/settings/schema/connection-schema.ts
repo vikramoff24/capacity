@@ -29,7 +29,6 @@ const teamId = z.uuid();
 export const testConnectionSchema = z.object({
   teamId: teamId.optional(),
   organizationUrl,
-  project: text(MAX_NAME_LENGTH),
   startField: fieldRef.default(DEFAULT_START_FIELD),
   endField: fieldRef.default(DEFAULT_END_FIELD),
   token,
