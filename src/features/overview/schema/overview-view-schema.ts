@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { isIsoCalendarDate } from '@/lib/iso-dates';
 import {
   daysSchema,
   figuresSchema,
@@ -95,4 +96,6 @@ export const overviewViewSchema = z.object({
   week: z.array(weekDaySchema),
 });
 
-export const overviewParamsSchema = teamParamSchema;
+export const overviewParamsSchema = teamParamSchema.extend({
+  week: isoDateSchema.refine(isIsoCalendarDate, 'Use a valid calendar date').optional(),
+});

@@ -64,8 +64,12 @@ Append a new entry at the bottom at the end of every session.
 - **Verified:** `tokens:check`, `typecheck`, `lint --max-warnings 0`, `test:bench`, `pnpm run test --coverage` (85 files / 754 tests), `SKIP_ENV_VALIDATION=1 pnpm build`, `pnpm size` (all routes < 200 kB), `pnpm audit --prod`, `playwright.audit.config.ts` (456/456), and `pnpm e2e` (501/501).
 - **Next:** merge `qa-ui-audit` PR once CI is green, then QA-15 (if wanted) / live-mode first-team setup screen / lead go-live inputs. Design sync stays paused.
 
-## 2026-12-03 (night) · Antigravity · fix `Ring` reduced motion (`fix/ring-reduced-motion`)
+## 2026-12-03 (night) · Antigravity · fix `Ring` reduced motion (PR #31, merged)
 - **Found:** `CI` on `main` (run `47154956412`) failed `tests/e2e/qa-walkthrough-states.spec.ts` `reduced motion › /` because `<motion.circle>` in `src/components/ring.tsx` started a `DURATION_RING` WAAPI animation on hydration and never cancelled it when `useReducedMotion()` flipped `true`.
-- **Done:** switched `src/components/ring.tsx` to render a static `<circle pathLength={1} strokeDasharray={`${arc} 1`}>` when `reduced` is `true`, and updated `tests/components/ring.test.tsx`.
-- **Verified:** `ring.test.tsx` (4/4) and Playwright `qa-walkthrough-states.spec.ts -g "reduced motion"` (4/4).
-- **Next:** open PR for `fix/ring-reduced-motion` and build QA-15 (`‹ ›` week navigation on Overview).
+- **Done:** switched `src/components/ring.tsx` to render a static `<circle pathLength={1} strokeDasharray={`${arc} 1`}>` when `reduced` is `true`, and updated `tests/components/ring.test.tsx`. Squashed & merged as PR #31.
+- **Verified:** `ring.test.tsx` (4/4), Playwright `qa-walkthrough-states.spec.ts -g "reduced motion"` (4/4), and green PR #31 CI.
+
+## 2026-12-03 → 2026-12-04 · Antigravity · Overview `‹ ›` week navigation (QA-15, PR #32)
+- **Done:** added `?week=YYYY-MM-DD` validation and support across `isIsoCalendarDate` (`src/lib/iso-dates.ts`), `overviewParamsSchema`, `buildOverviewView`, `loadOverviewView`, `OverviewPage` prefetch, `overviewHandler`, `queryKeys.overview`, `fetchOverview`, `useOverview` (`OverviewWeekProvider` + `keepPreviousData`), `PanelCard` (`leading` prop), `WeekStrip` (`‹ prev / next ›` buttons), and `OverviewScreen` (`useWeekParam` keeping `/(app)` at `196.25 kB` < `200 kB`).
+- **Verified:** `typecheck`, `lint --max-warnings 0`, `SKIP_ENV_VALIDATION=1 pnpm build`, `pnpm size`, Overview/API/date unit & component tests (86/86), and Overview e2e + UI audit on `/` (50/50).
+- **Next:** merge PR #32 once CI is green, then first-team live-mode setup / go-live inputs.

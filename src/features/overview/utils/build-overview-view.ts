@@ -15,7 +15,7 @@ import {
   personName,
 } from '@/lib/team-insights';
 
-import type { OverviewView } from '../types/overview-view';
+import type { OverviewParams, OverviewView } from '../types/overview-view';
 import { needsAttention } from './needs-attention';
 
 const NONE = 0;
@@ -70,20 +70,21 @@ function restOfWeek(input: EngineInput, week: Period): Period {
 }
 
 /** The Overview screen (canvas "Overview"): KPIs, free time, load, capacity, attention list, away, week. */
-export function buildOverviewView(data: TeamData): OverviewView {
+export function buildOverviewView(data: TeamData, params: Pick<OverviewParams, 'week'> = {}): OverviewView {
   const { input } = data;
   const today: ISODate = input.today;
-  const week = weekOf(today);
+  const currentWeek = weekOf(today);
+  const week = params.week ? weekOf(params.week) : currentWeek;
   const month = monthRange(monthOf(today));
   const twoWeeks = { from: today, to: plusDays(today, NEXT_TWO_WEEKS_DAYS - 1) };
-  const grid = gridCovering(input, [week, month, twoWeeks, healthRange(input)]);
+  const grid = gridCovering(input, [currentWeek, week, month, twoWeeks, healthRange(input)]);
   const monthFigures = periodSummary(input, month, grid);
   const capacityRange = restOfWeek(input, week);
   const capacityFigures = periodSummary(input, capacityRange, grid);
   const free = periodSummary(input, twoWeeks, grid);
   const attention = needsAttention(data, { health: healthByItem(input, grid), grid });
   const people = activePeople(input);
-  const overloaded = overloadedPeople(grid, week);
+  const overloaded = overloadedPeople(grid, currentWeek);
   return {
     today,
     team: { id: data.team.id, name: data.team.name },

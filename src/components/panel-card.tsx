@@ -27,6 +27,8 @@ const cardVariants = cva(
 interface PanelCardProps {
   /** The card's heading; it also names the region for screen readers. */
   title: ReactNode;
+  /** Optional control at the left of the heading (e.g. previous-week button). */
+  leading?: ReactNode;
   /** Small grey text at the right of the heading (a date range, a count). */
   aside?: ReactNode;
   /** A control at the right of the heading (Copy, Add …), in place of `aside`. */
@@ -39,7 +41,16 @@ interface PanelCardProps {
 }
 
 /** One bento card: a labelled region with a heading row, fading up on entry (shared by every screen). */
-export function PanelCard({ title, aside, action, index = 0, tone, className, children }: PanelCardProps) {
+export function PanelCard({
+  title,
+  leading,
+  aside,
+  action,
+  index = 0,
+  tone,
+  className,
+  children,
+}: PanelCardProps) {
   const reduced = useReducedMotion();
   const headingId = useId();
 
@@ -50,6 +61,7 @@ export function PanelCard({ title, aside, action, index = 0, tone, className, ch
       style={{ '--delay': `${index * CARD_STAGGER_MS}ms` }}
     >
       <div className="flex items-center justify-between gap-3">
+        {leading}
         <h2 id={headingId} className="text-base font-medium">
           {title}
         </h2>

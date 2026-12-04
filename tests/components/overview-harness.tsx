@@ -20,7 +20,8 @@ import { setMediaQuery } from './dom-setup';
 
 const TEAM = { id: 'team-1', name: 'Frontend', timezone: 'Asia/Kolkata' };
 
-export const novemberView = buildOverviewView(teamDataFromInput(nov2026, TEAM));
+export const novemberData = teamDataFromInput(nov2026, TEAM);
+export const novemberView = buildOverviewView(novemberData);
 export const emptyView = buildOverviewView(
   teamDataFromInput({ ...nov2026, people: [], leaves: [], workItems: [], allocations: [] }, TEAM),
 );
@@ -32,7 +33,10 @@ const server = overviewServer;
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 beforeEach(() => setMediaQuery(REDUCED_MOTION_MEDIA_QUERY, true));
-afterEach(() => server.resetHandlers());
+afterEach(() => {
+  server.resetHandlers();
+  window.history.replaceState(null, '', '/');
+});
 afterAll(() => server.close());
 
 function answer(state: OverviewState) {
@@ -51,8 +55,12 @@ function answer(state: OverviewState) {
 /** Serves the Overview in `state` and renders `ui` with a fresh query client. */
 export function renderOverview(ui: ReactElement, state: OverviewState = 'success') {
   server.use(
-    http.get('*/api/v1/overview', async () => {
+    http.get('*/api/v1/overview', async ({ request }) => {
       if (state === 'loading') await delay('infinite');
+      const week = new URL(request.url).searchParams.get('week');
+      if (state === 'success' && week) {
+        return HttpResponse.json(buildOverviewView(novemberData, { week }));
+      }
       return answer(state) ?? HttpResponse.json(novemberView);
     }),
   );
