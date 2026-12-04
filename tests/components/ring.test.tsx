@@ -20,11 +20,13 @@ describe('Ring', () => {
     ).toBeInTheDocument();
   });
 
-  it('shows the label and, under reduced motion, the final percentage at once', () => {
+  it('shows the label and, under reduced motion, renders the static arc at once', () => {
     setMediaQuery(REDUCED_MOTION_MEDIA_QUERY, true);
     const { container } = render(<Ring value={0.94} label="Tight" />);
     expect(container).toHaveTextContent('94%');
     expect(container).toHaveTextContent('Tight');
+    const arc = container.querySelector('circle.stroke-brand');
+    expect(arc).toHaveAttribute('stroke-dasharray', '0.94 1');
   });
 
   it('clamps values outside 0..1 for the arc but still reports them', () => {
