@@ -93,15 +93,24 @@ test.describe('Overview (mock mode)', () => {
     await page.goto('/');
     await expect(page.getByRole('region', { name: '9–15 Nov' })).toBeVisible();
 
-    await page.getByRole('button', { name: '16 Nov (next week)' }).click();
-    await expect(page).toHaveURL(/\?week=2026-11-16/);
+    // Retry clicking until React has hydrated and updated `?week=` via history.pushState.
+    await expect(async () => {
+      if (!new URL(page.url()).searchParams.has('week')) {
+        await page.getByRole('button', { name: '16 Nov (next week)' }).click();
+      }
+      await expect(page).toHaveURL(/\?week=2026-11-16/, { timeout: 1_000 });
+    }).toPass({ timeout: 15_000 });
     await expect(page.getByRole('region', { name: '16–22 Nov' })).toBeVisible();
 
     await page.reload();
     await expect(page.getByRole('region', { name: '16–22 Nov' })).toBeVisible();
 
-    await page.getByRole('button', { name: '9 Nov (previous week)' }).click();
-    await expect(page).toHaveURL(/\/$/);
+    await expect(async () => {
+      if (new URL(page.url()).searchParams.has('week')) {
+        await page.getByRole('button', { name: '9 Nov (previous week)' }).click();
+      }
+      await expect(page).toHaveURL(/\/$/, { timeout: 1_000 });
+    }).toPass({ timeout: 15_000 });
     await expect(page.getByRole('region', { name: '9–15 Nov' })).toBeVisible();
   });
 });
