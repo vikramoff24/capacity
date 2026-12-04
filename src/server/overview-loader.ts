@@ -8,4 +8,4 @@ import { teamData, type ViewContext } from './team-loader';
  * page's server graph reaches is bundled into that page's first-load JS.
  */
 export const loadOverviewView = async (ctx: ViewContext, params: OverviewParams): Promise<OverviewView> =>
-  buildOverviewView(await teamData(ctx, params));
+  buildOverviewView(await teamData(ctx, params), params);

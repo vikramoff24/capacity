@@ -56,4 +56,22 @@ describe('OverviewScreen', () => {
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Add people' })).toHaveAttribute('href', '/people');
   });
+
+  it('navigates between weeks with ‹ › and updates the week strip, capacity ring and away card', async () => {
+    const user = userEvent.setup();
+    renderOverview(<OverviewScreen userName="Vikram" />);
+    await screen.findByRole('region', { name: '9–15 Nov' });
+
+    await user.click(screen.getByRole('button', { name: '16 Nov (next week)' }));
+    expect(await screen.findByRole('region', { name: '16–22 Nov' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Capacity this week' })).toHaveTextContent('16–22 Nov');
+    expect(screen.getByRole('region', { name: 'Away this week' })).toHaveTextContent('Shrey');
+
+    await user.click(screen.getByRole('button', { name: '9 Nov (previous week)' }));
+    expect(await screen.findByRole('region', { name: '9–15 Nov' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '2 Nov (previous week)' }));
+    expect(await screen.findByRole('region', { name: '2–8 Nov' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Away this week' })).toHaveTextContent('Vaibhav');
+  });
 });
