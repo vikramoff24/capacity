@@ -8,7 +8,7 @@ ready (`vercel.json`, `.env.example`, the migration workflow); what's left needs
 Before you start, you need: IT's go-ahead (design doc §16.2: hosting location, Clerk holding names and emails, the
 personal access token), a Vercel account, a Clerk account, and a domain for the Clerk production instance.
 
-1. Clerk: production instance with Organizations on, sign-up Restricted, Email + Microsoft. Copy the keys. (10 min, plus DNS)
+1. Clerk: production instance with Organizations on, sign-up Open (or Restricted for private prod), Email + Microsoft. Copy the keys. (10 min, plus DNS)
 2. Vercel: import the GitHub repo, add Neon Postgres from the Marketplace in Mumbai. (5 min)
 3. Vercel: set the env vars for Production and Preview (table below). (5 min)
 4. GitHub: add `DATABASE_URL_MIGRATE` to the `production` environment, run the **Migrate** workflow. (3 min)
@@ -29,12 +29,12 @@ For **each** instance, in the Clerk dashboard:
 
 - **Organizations:** Configure → Organizations → enable. Leave "allow personal accounts" off: the app needs an
   active organisation (no organisation sends you to `/onboarding`).
-- **Sign-up:** Configure → Restrictions → sign-up mode **Restricted** (only invited emails). Invite yourself.
+- **Sign-up:** Configure → Restrictions → sign-up mode **Open** (in-app `/sign-up`). **Restricted** (invite-only) remains an option if a private production deployment needs invited emails only.
 - **Sign-in methods:** Email address (with password or email code) and **Microsoft**.
   - Development uses Clerk's shared Microsoft credentials; nothing to set up.
   - Production needs your own Microsoft Entra app registration (client ID and secret) entered in Clerk → SSO
     connections → Microsoft. Creating it in the company tenant may need IT.
-- **Paths:** sign-in URL `/sign-in`. After sign-in, the app itself redirects to `/onboarding` when needed.
+- **Paths:** sign-in URL `/sign-in` (`NEXT_PUBLIC_CLERK_SIGN_IN_URL`), sign-up URL `/sign-up` (`NEXT_PUBLIC_CLERK_SIGN_UP_URL`). After sign-in or sign-up, the app itself redirects to `/onboarding` when needed.
 - **Keys:** API keys → copy `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` (`pk_test_…` / `pk_live_…`) and
   `CLERK_SECRET_KEY` (`sk_test_…` / `sk_live_…`).
 
@@ -42,7 +42,7 @@ For **each** instance, in the Clerk dashboard:
 lists (Domains page) and wait for them to verify. Point the same domain at Vercel (step 3).
 
 **Test user for `pnpm e2e:live`** (development instance only): Users → create a user with email + password
-(invite them first while sign-up is Restricted), add them to a test organisation, and put the credentials in your
+(or invite them first if sign-up is Restricted), add them to a test organisation, and put the credentials in your
 `.env.local` as `CLERK_TEST_USER_EMAIL` / `CLERK_TEST_USER_PASSWORD`. Never set these on Vercel.
 
 ## 2. Postgres
@@ -84,6 +84,7 @@ Any Postgres 15+ works if IT wants another host: set `DATABASE_URL` to its conne
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | `pk_live_…` | (unset) | |
 | `CLERK_SECRET_KEY` | `sk_live_…` | (unset) | Mark as Sensitive. |
 | `NEXT_PUBLIC_CLERK_SIGN_IN_URL` | `/sign-in` | (unset) | Optional; this is the default. |
+| `NEXT_PUBLIC_CLERK_SIGN_UP_URL` | `/sign-up` | (unset) | Optional; this is the default. |
 | `CRON_SECRET` | generated | (unset) | Vercel Cron sends it as `Authorization: Bearer …`. Sensitive. |
 | `TOKEN_ENCRYPTION_KEY` | generated | (unset) | Sensitive. |
 | `APP_TIMEZONE` | `Asia/Kolkata` | `Asia/Kolkata` | Optional; this is the default. |

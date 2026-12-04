@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
+import { LazyUserMenu } from '@/components/lazy-user-menu';
 import { getDb } from '@/db/client';
 import { findFirstTeam } from '@/db/load-input';
 import { LazyFirstTeamSetupScreen, ONBOARDING_COPY } from '@/features/onboarding';
+import { isMockMode } from '@/mocks/mode';
 import { requireOrg } from '@/server/auth';
 
 /**
@@ -24,6 +26,7 @@ export default async function TeamSetupPage() {
           <span aria-hidden="true" className="size-2.5 rounded-full bg-brand" />
           {ONBOARDING_COPY.brand}
         </span>
+        {!isMockMode() && <LazyUserMenu />}
       </header>
       <main className="flex flex-1 flex-col items-center justify-center py-4">
         <LazyFirstTeamSetupScreen />

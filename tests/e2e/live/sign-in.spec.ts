@@ -17,6 +17,12 @@ test.describe('sign-in', () => {
     await expect(page).toHaveURL(/\/sign-in/);
   });
 
+  test('a signed-out visit to /sign-up renders Clerk sign-up', async ({ page }) => {
+    await page.goto('/sign-up');
+    await expect(page).toHaveURL(/\/sign-up/);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  });
+
   test('signing in completes first-team setup when needed, lands on / and keeps theme across reload', async ({
     page,
   }) => {
@@ -30,6 +36,7 @@ test.describe('sign-in', () => {
     }
 
     await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole('button', { name: /open user menu/i })).toBeVisible();
 
     const html = page.locator('html');
     await page.emulateMedia({ colorScheme: 'light' });
