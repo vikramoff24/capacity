@@ -1,13 +1,13 @@
 # Status
 
-_Last updated: 2026-12-04 IST (PR #31 merged; QA-15 `feat/overview-week-nav` PR #32 open)_
+_Last updated: 2026-12-04 IST (PR #32 merged; `feat/clerk-auth-ui` ready for PR)_
 
 > **Corrected 2026-12-01:** the claude.ai session's commits never reached this repo; the files were committed as one baseline commit on `main`.
 
 ## Where we are
-- **Start here: `docs/handover.md`** (state, fixes analysis, QA status, next steps) and `AGENTS.md` (rules for any coding agent). PRs #26–#31 are merged into `main`; `feat/overview-week-nav` (PR #32) adds `‹ ›` week navigation (QA-15) to Overview.
+- **Start here: `docs/handover.md`** (state, fixes analysis, QA status, next steps) and `AGENTS.md` (rules for any coding agent). PRs #26–#32 are merged into `main`.
 - **Stage 1a: all 18 plan tasks are merged into `main`** (PRs #1–#25). The whole app runs in mock mode: `pnpm install && pnpm dev:mock` → http://localhost:3000 (Overview, Timeline, Work, People, Leave, Reports, Settings + Import).
-- **Remaining for 1a:** merge PR #32 (`feat/overview-week-nav`), add the live-mode first-team setup screen, finish the first design sync once unpaused, and the lead's go-live inputs (Clerk, Postgres, hosting, ADO token: `docs/deploy.md`).
+- **Remaining for 1a:** merge `feat/clerk-auth-ui` and `feat/first-team-setup` (live Clerk dev instance + Neon Postgres connected locally), finish the first design sync once unpaused, and production go-live inputs (Clerk prod, prod Postgres, hosting, ADO token: `docs/deploy.md`).
 - **Way of working (decisions.md):** Claude works autonomously; independent tasks run as parallel subagents, each in its own git worktree, never pushing; the main session reviews, pushes and opens one PR per task against `main`. Keep it to **≤ 3 heavy agents**: more overloads the machine (load 50–70) and the DB tests time out in pre-push.
 
 ## Done
@@ -20,11 +20,11 @@ _Last updated: 2026-12-04 IST (PR #31 merged; QA-15 `feat/overview-week-nav` PR 
 - Session memory: `CLAUDE.md`, `docs/progress/`, and Claude Code hooks (`SessionStart` prints this file, the last session and decisions; `Stop` blocks ending a session until this file is updated), plus checkpoints after every plan step and an automatic snapshot (`auto-snapshot.md`) rewritten after every edit, before compaction and at session end, so a usage-limit cut-off loses at most the current step.
 
 ## In progress (exact next actions for the next session)
-1. **PRs #26–#31: all merged into `main`.** PR #31 (`fix/ring-reduced-motion`) landed the `Ring` reduced-motion fix (`<circle pathLength={1} strokeDasharray>` when `reduced` is `true`).
-2. **PR #32 (`feat/overview-week-nav`, QA-15):** adds `?week=YYYY-MM-DD` to `overviewParamsSchema`, `buildOverviewView`, `loadOverviewView`, `OverviewPage` prefetch, `fetchOverview`, `useOverview` (via `OverviewWeekProvider`), and `‹ prev / next ›` pill buttons in `WeekStrip` (`PanelCard` `leading` + `action`). Top-level KPIs, `freeNextTwoWeeks`, `teamLoad`, and `needsAttention` stay anchored to `today` while `week`, `capacityThisWeek`, and `awayThisWeek` follow the selected week. `useWeekParam` keeps `/(app)` first-load JS at `196.25 kB` (< `200 kB`).
+1. **PRs #26–#32: all merged into `main`.** PR #31 landed the `Ring` reduced-motion fix, and PR #32 (`feat/overview-week-nav`, QA-15) landed `‹ ›` week navigation on Overview (`/(app)` first-load JS `196.25 kB`).
+2. **`feat/clerk-auth-ui`:** adds in-app `/sign-up` (`ThemedSignUp`), `NEXT_PUBLIC_CLERK_SIGN_UP_URL`, `UserMenu` / `LazyUserMenu` (`<UserButton />` with 44px target, omitted in mock mode) in `NavPills` and `/onboarding`, and Open sign-up / Neon dev DB docs updates.
 3. **First design sync: PAUSED INDEFINITELY by the lead (2026-12-03).** Don't work on `design-record-sync` (worktree `../capacity-design-sync`, wip `5b6e1a4`), the Design System artifact (https://claude.ai/artifact/B7C6nuzUgZFKqJM7mekJyh) or the canvas, and don't run the design-sync skill, until the lead explicitly says to resume. Leave the branch and the artifact as they are.
-4. **Open QA items not assigned yet:** QA-14 (bell/avatar: no data in 1a; lead to decide).
-5. **Live-mode gap:** onboarding creates the organisation but there is no **first-team setup** screen (design doc §16.4). Needed before real use.
+4. **Open QA items not assigned yet:** QA-14 (bell/avatar: no data in 1a; lead to decide; `<UserButton />` handles live account avatar/sign-out).
+5. **Live-mode gap:** onboarding creates the organisation, and `feat/first-team-setup` adds `/onboarding/team` (design doc §16.4) next.
 
 **Cleanup when convenient:** old merged task worktrees under `.claude/worktrees/` (`git worktree list`), the local junk branch `fix-audit-uuid`, and the remote junk branch `task-14-snapshots` (deleting it was blocked for Claude).
 
@@ -96,7 +96,7 @@ _Last updated: 2026-12-04 IST (PR #31 merged; QA-15 `feat/overview-week-nav` PR 
 - **Task 17 choices:** sprint-dates toggle read-only; working-week labels Mon…Sun; PDF = browser print.
 - **Task 12/13 choices:** only `dev.azure.com` / `*.visualstudio.com` URLs; `datesFromSprint` not stored; the sync never sends an estimate.
 - **Go-live decisions** (`docs/deploy.md`): Vercel Pro vs Hobby + Actions cron, custom domain for Clerk, Entra app, Neon backups, PAT scope.
-- **Clerk dashboard (by hand):** create a dev instance; enable Organizations; sign-up **Restricted**; Email + Microsoft sign-in; create a test user; put the keys in `.env.local`.
+- **Clerk dashboard (by hand):** create a dev instance; enable Organizations; sign-up **Open** (or **Restricted** for private prod); Email + Microsoft sign-in; create a test user; put the keys in `.env.local`.
 - **Confirm the fixture's canvas guesses** (listed above).
 - **Task 9 implementer choices:** links null without `projectUrl`; blank Remaining Work falls back to Original Estimate; zone-less timestamps read as UTC and only ISO dates accepted; new problem codes `no_id` and `duplicate_item`; re-import keeps the app's own estimate, notes, pinned % and per-person dates; ADO allocations follow Assigned To (others removed); an empty preview marks nothing missing. OK?
 - **Task 8 implementer choices** (see the Task 8 line above): new problem codes `unknown_status`, `duplicate_person`, `duplicate_allocation`, `no_title`; unknown Status → in progress, On Hold → not started; unknown Approval → pending, Cancelled → rejected; "half" in a leave type = half day on the last day; text dates read day-first; rows for the same work item merge into one item. OK?

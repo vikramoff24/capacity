@@ -42,7 +42,7 @@ export async function tick(call: SyncCall): Promise<void> {
 
 function main(): void {
   if (existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE);
-  const secret = process.env.CRON_SECRET ?? (isMockMode() ? MOCK_CRON_SECRET : undefined);
+  const secret = isMockMode() ? MOCK_CRON_SECRET : process.env.CRON_SECRET;
   if (!secret) {
     logger.error('sync_dev.no_secret', { hint: `Set CRON_SECRET in ${ENV_FILE}.` });
     process.exit(1);

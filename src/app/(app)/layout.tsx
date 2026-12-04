@@ -3,9 +3,11 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 
 import { LazyToaster } from '@/components/lazy-toaster';
+import { LazyUserMenu } from '@/components/lazy-user-menu';
 import { NavPills } from '@/components/nav-pills';
 import { TeamProvider } from '@/components/team-provider';
 import { CURRENT_TEAM } from '@/lib/query-keys';
+import { isMockMode } from '@/mocks/mode';
 import { loadReduceMotion } from '@/server/user-preferences';
 
 const BRAND = 'Capacity';
@@ -41,7 +43,7 @@ export default async function AppLayout({ children }: Readonly<{ children: React
               <span aria-hidden="true" className="size-2.5 rounded-full bg-brand" />
               {BRAND}
             </Link>
-            <NavPills />
+            <NavPills userMenu={isMockMode() ? null : <LazyUserMenu />} />
           </header>
           <main id={MAIN_ID} className="flex-1">
             {children}
