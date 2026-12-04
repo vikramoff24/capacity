@@ -126,19 +126,36 @@ export function Ring({ value, label, 'aria-label': ariaLabel, className }: RingP
           strokeWidth={ARC_WIDTH}
           className="stroke-muted"
         />
-        <motion.circle
-          cx={CENTER}
-          cy={CENTER}
-          r={ARC_RADIUS}
-          fill="none"
-          strokeWidth={ARC_WIDTH}
-          strokeLinecap="round"
-          transform={`rotate(-90 ${CENTER} ${CENTER})`}
-          className="stroke-brand"
-          initial={reduced ? false : { pathLength: 0 }}
-          animate={{ pathLength: arc }}
-          transition={{ duration: toSeconds(DURATION_RING), ease: EASE_OUT_POINTS }}
-        />
+        {reduced ? (
+          arc > 0 && (
+            <circle
+              cx={CENTER}
+              cy={CENTER}
+              r={ARC_RADIUS}
+              fill="none"
+              strokeWidth={ARC_WIDTH}
+              strokeLinecap="round"
+              transform={`rotate(-90 ${CENTER} ${CENTER})`}
+              pathLength={1}
+              strokeDasharray={`${arc} 1`}
+              className="stroke-brand"
+            />
+          )
+        ) : (
+          <motion.circle
+            cx={CENTER}
+            cy={CENTER}
+            r={ARC_RADIUS}
+            fill="none"
+            strokeWidth={ARC_WIDTH}
+            strokeLinecap="round"
+            transform={`rotate(-90 ${CENTER} ${CENTER})`}
+            className="stroke-brand"
+            initial={{ pathLength: 0 }}
+            animate={{ pathLength: arc }}
+            transition={{ duration: toSeconds(DURATION_RING), ease: EASE_OUT_POINTS }}
+          />
+        )}
       </svg>
       <div className="absolute inset-0 grid place-items-center text-center" aria-hidden="true">
         <div>
