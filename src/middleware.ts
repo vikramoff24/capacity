@@ -4,9 +4,9 @@ import { type NextFetchEvent, type NextRequest, NextResponse } from 'next/server
 import { REQUEST_ID_HEADER, resolveRequestId } from '@/lib/request-id';
 import { isMockMode } from '@/mocks/mode';
 
-const isPublicRoute = createRouteMatcher(['/sign-in(.*)', '/api/cron(.*)']);
+const isPublicRoute = createRouteMatcher(['/sign-in(.*)', '/sign-up(.*)', '/api/cron(.*)']);
 /** Clerk's own pages make no sense without Clerk: mock mode sends them home. */
-const isClerkPage = createRouteMatcher(['/sign-in(.*)', '/onboarding(.*)']);
+const isClerkPage = createRouteMatcher(['/sign-in(.*)', '/sign-up(.*)', '/onboarding(.*)']);
 
 /** Passes the request on with a request id (from the caller or new) on the request and the response. */
 function withRequestId(request: NextRequest): NextResponse {
@@ -23,7 +23,7 @@ const liveMiddleware = clerkMiddleware(async (auth, request) => {
   return withRequestId(request);
 });
 
-/** Live: Clerk protects every page but sign-in and the cron routes. Mock mode skips Clerk entirely. */
+/** Live: Clerk protects every page but sign-in, sign-up and the cron routes. Mock mode skips Clerk entirely. */
 export default function middleware(request: NextRequest, event: NextFetchEvent) {
   if (!isMockMode()) return liveMiddleware(request, event);
   if (isClerkPage(request)) return NextResponse.redirect(new URL('/', request.url));

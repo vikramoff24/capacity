@@ -26,6 +26,7 @@ _Last updated: 2026-12-03 IST (PR #30 merged; `fix/ring-reduced-motion` ready fo
 4. **First design sync: PAUSED INDEFINITELY by the lead (2026-12-03).** Don't work on `design-record-sync` (worktree `../capacity-design-sync`, wip `5b6e1a4`), the Design System artifact (https://claude.ai/artifact/B7C6nuzUgZFKqJM7mekJyh) or the canvas, and don't run the design-sync skill, until the lead explicitly says to resume. Leave the branch and the artifact as they are.
 5. **Open QA items not assigned yet:** QA-14 (bell/avatar: no data in 1a; lead to decide).
 6. **Live-mode gap:** onboarding creates the organisation but there is no **first-team setup** screen (design doc §16.4). Needed before real use.
+7. **`feat/clerk-auth-ui`:** adds in-app `/sign-up` (`ThemedSignUp`), `NEXT_PUBLIC_CLERK_SIGN_UP_URL`, `UserMenu` / `LazyUserMenu` (`<UserButton />` with 44px target, omitted in mock mode) in `NavPills` and `/onboarding`, and Open sign-up / Neon dev DB docs updates.
 
 **Cleanup when convenient:** old merged task worktrees under `.claude/worktrees/` (`git worktree list`), the local junk branch `fix-audit-uuid`, and the remote junk branch `task-14-snapshots` (deleting it was blocked for Claude).
 
@@ -97,7 +98,7 @@ _Last updated: 2026-12-03 IST (PR #30 merged; `fix/ring-reduced-motion` ready fo
 - **Task 17 choices:** sprint-dates toggle read-only; working-week labels Mon…Sun; PDF = browser print.
 - **Task 12/13 choices:** only `dev.azure.com` / `*.visualstudio.com` URLs; `datesFromSprint` not stored; the sync never sends an estimate.
 - **Go-live decisions** (`docs/deploy.md`): Vercel Pro vs Hobby + Actions cron, custom domain for Clerk, Entra app, Neon backups, PAT scope.
-- **Clerk dashboard (by hand):** create a dev instance; enable Organizations; sign-up **Restricted**; Email + Microsoft sign-in; create a test user; put the keys in `.env.local`.
+- **Clerk dashboard (by hand):** create a dev instance; enable Organizations; sign-up **Open** (or **Restricted** for private prod); Email + Microsoft sign-in; create a test user; put the keys in `.env.local`.
 - **Confirm the fixture's canvas guesses** (listed above).
 - **Task 9 implementer choices:** links null without `projectUrl`; blank Remaining Work falls back to Original Estimate; zone-less timestamps read as UTC and only ISO dates accepted; new problem codes `no_id` and `duplicate_item`; re-import keeps the app's own estimate, notes, pinned % and per-person dates; ADO allocations follow Assigned To (others removed); an empty preview marks nothing missing. OK?
 - **Task 8 implementer choices** (see the Task 8 line above): new problem codes `unknown_status`, `duplicate_person`, `duplicate_allocation`, `no_title`; unknown Status → in progress, On Hold → not started; unknown Approval → pending, Cancelled → rejected; "half" in a leave type = half day on the last day; text dates read day-first; rows for the same work item merge into one item. OK?

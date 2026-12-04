@@ -1,5 +1,7 @@
 'use client';
 
+import type { ReactNode } from 'react';
+
 import { cva } from 'class-variance-authority';
 import { SettingsIcon } from 'lucide-react';
 import dynamic from 'next/dynamic';
@@ -99,12 +101,17 @@ function PillList({ items, place, pathname }: PillListProps) {
   });
 }
 
+export interface NavPillsProps {
+  /** Optional signed-in user menu rendered at the right end of the action bar. */
+  userMenu?: ReactNode;
+}
+
 /**
  * App navigation per the canvas: pill nav + Settings + theme toggle on top at or above the `app`
  * breakpoint, and a floating bottom pill nav below it. Render it inside the header row; the bottom
  * nav is fixed, so the page needs bottom padding on phones.
  */
-export function NavPills() {
+export function NavPills({ userMenu }: NavPillsProps) {
   const pathname = usePathname();
   const settingsActive = matchesRoute(SETTINGS_HREF, pathname);
 
@@ -128,6 +135,7 @@ export function NavPills() {
           </Link>
         </Button>
         <ThemeToggle />
+        {userMenu}
       </div>
       <nav
         aria-label={NAV_LABEL}

@@ -56,6 +56,15 @@ describe('NavPills', () => {
     expect(screen.getByRole('button', { name: 'Toggle theme' })).toBeInTheDocument();
   });
 
+  it('renders an optional user menu alongside Settings and the theme toggle', () => {
+    render(<NavPills userMenu={<button type="button">Account</button>} />);
+    const settings = screen.getByRole('link', { name: 'Settings' });
+    const actions = settings.parentElement;
+    expect(actions).not.toBeNull();
+    expect(within(actions!).getByRole('button', { name: 'Toggle theme' })).toBeInTheDocument();
+    expect(within(actions!).getByRole('button', { name: 'Account' })).toBeInTheDocument();
+  });
+
   it('marks the current page with aria-current, including nested routes', () => {
     pathname.current = '/timeline/aditiya';
     render(<NavPills />);
