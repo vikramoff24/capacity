@@ -5,7 +5,7 @@ import { getDb } from '@/db/client';
 import { OverviewScreen } from '@/features/overview';
 import { getServerQueryClient } from '@/lib/query-client';
 import { CURRENT_TEAM, queryKeys } from '@/lib/query-keys';
-import { requireOrg } from '@/server/auth';
+import { requireTeamOrg } from '@/server/auth';
 import { loadOverviewView } from '@/server/overview-loader';
 import { currentUserFirstName } from '@/server/user-name';
 
@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: 'Overview · Capacity Planner' };
 
 /** Overview: prefetch the view on the server, then hand it to the client screen (no client fetch on load). */
 export default async function OverviewPage() {
-  const { orgId, clerkUserId } = await requireOrg();
+  const { orgId, clerkUserId } = await requireTeamOrg();
   const queryClient = getServerQueryClient();
   const [userName] = await Promise.all([
     currentUserFirstName(),

@@ -6,7 +6,7 @@ import { LazyLeaveScreen } from '@/features/leave';
 import { getServerQueryClient } from '@/lib/query-client';
 import { CURRENT_TEAM, queryKeys } from '@/lib/query-keys';
 import { isoMonthSchema } from '@/lib/view-schemas';
-import { requireOrg } from '@/server/auth';
+import { requireTeamOrg } from '@/server/auth';
 import { loadLeaveView } from '@/server/leave-loader';
 
 export const metadata: Metadata = { title: 'Leave · Capacity Planner' };
@@ -17,7 +17,7 @@ interface LeavePageProps {
 
 /** Leave: prefetch the month in the URL (`?month=2026-11`, this month by default), then render the screen. */
 export default async function LeavePage({ searchParams }: LeavePageProps) {
-  const { orgId, clerkUserId } = await requireOrg();
+  const { orgId, clerkUserId } = await requireTeamOrg();
   const parsed = isoMonthSchema.safeParse((await searchParams).month);
   const month = parsed.success ? parsed.data : null;
   const queryClient = getServerQueryClient();

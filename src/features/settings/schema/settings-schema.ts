@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { isTimeZone } from '@/lib/timezone';
 import { stateCategorySchema } from '@/lib/view-schemas';
 
 /** Inputs of the settings actions; the Settings forms use the same schemas. */
@@ -8,15 +9,6 @@ const MAX_SKILL = 60;
 const MAX_SKILLS = 50;
 const MAX_RAW_STATE = 100;
 const SATURDAY = 6;
-
-const isTimeZone = (value: string): boolean => {
-  try {
-    new Intl.DateTimeFormat('en', { timeZone: value });
-    return true;
-  } catch {
-    return false;
-  }
-};
 
 export const updateTeamSettingsSchema = z.object({
   teamId: z.uuid().optional(),

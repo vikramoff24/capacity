@@ -1,13 +1,13 @@
 # Status
 
-_Last updated: 2026-12-03 IST (PR #30 merged; `fix/ring-reduced-motion` ready for PR; QA-15 next)_
+_Last updated: 2026-12-04 IST (`feat/first-team-setup`: live-mode first-team setup flow)_
 
 > **Corrected 2026-12-01:** the claude.ai session's commits never reached this repo; the files were committed as one baseline commit on `main`.
 
 ## Where we are
-- **Start here: `docs/handover.md`** (state, fixes analysis, QA status, next steps) and `AGENTS.md` (rules for any coding agent). PRs #26–#30 are merged into `main`; `fix/ring-reduced-motion` fixes the `circle.stroke-brand` reduced-motion CI failure on `main`.
+- **Start here: `docs/handover.md`** (state, fixes analysis, QA status, next steps) and `AGENTS.md` (rules for any coding agent). PRs #26–#31 are merged into `main`.
 - **Stage 1a: all 18 plan tasks are merged into `main`** (PRs #1–#25). The whole app runs in mock mode: `pnpm install && pnpm dev:mock` → http://localhost:3000 (Overview, Timeline, Work, People, Leave, Reports, Settings + Import).
-- **Remaining for 1a:** merge `fix/ring-reduced-motion`, implement QA-15 (`‹ ›` week navigation on Overview), add the live-mode first-team setup screen, finish the first design sync once unpaused, and the lead's go-live inputs (Clerk, Postgres, hosting, ADO token: `docs/deploy.md`).
+- **Remaining for 1a:** review & merge `feat/first-team-setup`, finish QA-15 (`‹ ›` week navigation), finish the first design sync once unpaused, and the lead's go-live inputs (Clerk, Postgres, hosting, ADO token: `docs/deploy.md`).
 - **Way of working (decisions.md):** Claude works autonomously; independent tasks run as parallel subagents, each in its own git worktree, never pushing; the main session reviews, pushes and opens one PR per task against `main`. Keep it to **≤ 3 heavy agents**: more overloads the machine (load 50–70) and the DB tests time out in pre-push.
 
 ## Done
@@ -25,7 +25,7 @@ _Last updated: 2026-12-03 IST (PR #30 merged; `fix/ring-reduced-motion` ready fo
 3. **QA-15 (`‹ ›` week navigation on Overview, approved by lead):** add a `week` parameter to the overview view builder, API, loader, hooks, and UI.
 4. **First design sync: PAUSED INDEFINITELY by the lead (2026-12-03).** Don't work on `design-record-sync` (worktree `../capacity-design-sync`, wip `5b6e1a4`), the Design System artifact (https://claude.ai/artifact/B7C6nuzUgZFKqJM7mekJyh) or the canvas, and don't run the design-sync skill, until the lead explicitly says to resume. Leave the branch and the artifact as they are.
 5. **Open QA items not assigned yet:** QA-14 (bell/avatar: no data in 1a; lead to decide).
-6. **Live-mode gap:** onboarding creates the organisation but there is no **first-team setup** screen (design doc §16.4). Needed before real use.
+6. **`feat/first-team-setup` (implemented, ready for PR):** adds the live-mode first-team setup flow (`/onboarding/team`, `FirstTeamSetupScreen`, `createFirstTeam` action with idempotent team creation + default `stateMappings` seeding, `findFirstTeam` + `requireTeamOrg` gating all `(app)` routes, `AFTER_CREATE_URL = '/onboarding/team'`, and shared `src/components/working-week-picker.tsx`).
 
 **Cleanup when convenient:** old merged task worktrees under `.claude/worktrees/` (`git worktree list`), the local junk branch `fix-audit-uuid`, and the remote junk branch `task-14-snapshots` (deleting it was blocked for Claude).
 
