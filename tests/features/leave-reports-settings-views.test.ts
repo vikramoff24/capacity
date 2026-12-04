@@ -97,13 +97,11 @@ describe('buildSettingsView connection', () => {
     const connection = {
       organizationUrl: 'https://dev.azure.com/acme',
       project: 'Acme',
-      areaPath: 'Acme\\Frontend',
       tokenLast4: 'abcd',
       tokenExpiresOn: '2027-02-28',
       status: 'connected' as const,
       startField: 'Microsoft.VSTS.Scheduling.StartDate',
-      endField: 'Microsoft.VSTS.Scheduling.FinishDate',
-      useIterationDates: true,
+      endField: 'Custom.EndDate',
       lastSuccessAt: '2026-11-10T05:00:00.000Z',
       lastErrorCode: null,
       recentRuns: [

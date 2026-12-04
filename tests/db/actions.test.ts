@@ -88,20 +88,36 @@ describe('updateWorkItem', () => {
 
 describe('people actions', () => {
   it('creates a person in the team and updates them', async () => {
-    const created = await createPerson({ name: 'Meera', skills: ['Angular'], capacityPct: 50 });
+    const created = await createPerson({
+      name: 'Meera',
+      adoIdentity: 'meera@example.com',
+      skills: ['Angular'],
+      capacityPct: 50,
+    });
     if (!created.ok) throw new Error(created.message);
     const [row] = await org().select(people, eq(people.id, created.data.id));
-    expect(row).toMatchObject({ teamId: a.teamId, name: 'Meera', capacityPct: 50, skills: ['Angular'] });
+    expect(row).toMatchObject({
+      teamId: a.teamId,
+      name: 'Meera',
+      adoIdentity: 'meera@example.com',
+      capacityPct: 50,
+      skills: ['Angular'],
+    });
     expect(await updatePerson({ id: created.data.id, isActive: false })).toMatchObject({ ok: true });
     const [after] = await org().select(people, eq(people.id, created.data.id));
     expect(after?.isActive).toBe(false);
   });
 
-  it('refuses an empty name', async () => {
-    expect(await createPerson({ name: '  ' })).toMatchObject({
+  it('refuses an empty name or missing Azure DevOps email', async () => {
+    expect(await createPerson({ name: '  ', adoIdentity: 'meera@example.com' })).toMatchObject({
       ok: false,
       code: 'INVALID_INPUT',
       message: 'Enter a name',
+    });
+    expect(await createPerson({ name: 'Meera', adoIdentity: '  ' })).toMatchObject({
+      ok: false,
+      code: 'INVALID_INPUT',
+      message: 'Enter an Azure DevOps email',
     });
   });
 });

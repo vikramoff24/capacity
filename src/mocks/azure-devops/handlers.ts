@@ -1,12 +1,12 @@
 import { http, type HttpHandler, HttpResponse } from 'msw';
 import { z } from 'zod';
 
-import { ADO_MOCK_USER, type AdoMockWorkItem, type AzureDevOpsStore } from './state';
+import { ADO_MOCK_PROJECT, ADO_MOCK_USER, type AdoMockWorkItem, type AzureDevOpsStore } from './state';
 
 /**
- * MSW handlers that simulate the Azure DevOps REST API calls the client makes (connectionData, WIQL,
- * workitemsbatch, iteration nodes) over an `AzureDevOpsStore`. Tests use them with `setupServer`; mock mode
- * (Task 11) runs them server-side from `src/mocks/node.ts`.
+ * MSW handlers that simulate the Azure DevOps REST API calls the client makes (connectionData, projects,
+ * WIQL, workitemsbatch) over an `AzureDevOpsStore`. Tests use them with `setupServer`; mock mode (Task 11)
+ * runs them server-side from `src/mocks/node.ts`.
  */
 export const ADO_SCENARIOS = ['ado-ok', 'ado-unauthorized', 'ado-rate-limited', 'ado-down'] as const;
 export type AdoScenario = (typeof ADO_SCENARIOS)[number];
@@ -29,24 +29,56 @@ function wiqlValue(query: string, clause: RegExp): string | null {
   return match?.[1] === undefined ? null : match[1].replaceAll("''", "'");
 }
 
-const AREA_CLAUSE = /\[System\.AreaPath\] UNDER '((?:[^']|'')*)'/;
 const TYPE_CLAUSE = /\[System\.WorkItemType\] = '((?:[^']|'')*)'/;
 const CHANGED_CLAUSE = /\[System\.ChangedDate\] >= '((?:[^']|'')*)'/;
+const NON_EMPTY_CLAUSE = /\[([A-Za-z0-9_.]+)\] <> ''/g;
+const ASSIGNED_IN_CLAUSE = /\[System\.AssignedTo\] IN \(([^)]+)\)/;
+const ASSIGNED_EQ_CLAUSE = /\[System\.AssignedTo\] = '((?:[^']|'')*)'/;
+const STRING_LITERAL = /'((?:[^']|'')*)'/g;
 
-const isUnder = (path: unknown, area: string): boolean => {
-  if (typeof path !== 'string') return false;
-  const [p, a] = [path.toLowerCase(), area.toLowerCase()];
-  return p === a || p.startsWith(`${a}\\`);
+function requiredFields(query: string): string[] {
+  return [...query.matchAll(NON_EMPTY_CLAUSE)].flatMap((m) => (m[1] ? [m[1]] : []));
+}
+
+function allowedAssignees(query: string): Set<string> | null {
+  const inMatch = ASSIGNED_IN_CLAUSE.exec(query);
+  if (inMatch?.[1] !== undefined) {
+    const values = [...inMatch[1].matchAll(STRING_LITERAL)].map((m) =>
+      (m[1] ?? '').replaceAll("''", "'").toLowerCase(),
+    );
+    return new Set(values);
+  }
+  const single = wiqlValue(query, ASSIGNED_EQ_CLAUSE);
+  return single === null ? null : new Set([single.toLowerCase()]);
+}
+
+function assigneeEmail(raw: unknown): string | null {
+  if (typeof raw === 'string') return raw.trim().toLowerCase() || null;
+  if (raw && typeof raw === 'object' && 'uniqueName' in raw && typeof raw.uniqueName === 'string') {
+    return raw.uniqueName.trim().toLowerCase() || null;
+  }
+  return null;
+}
+
+const hasNonEmptyField = (item: AdoMockWorkItem, field: string): boolean => {
+  const value = item.fields[field];
+  return value !== undefined && value !== null && String(value).trim() !== '';
 };
 
-/** Ids matching the WIQL the client sends: type, area path `UNDER` and an optional `ChangedDate >=`. */
+/** Ids matching the WIQL the client sends: type, non-empty date fields, assignee emails and optional ChangedDate. */
 export function runWiql(items: AdoMockWorkItem[], query: string): number[] {
-  const area = wiqlValue(query, AREA_CLAUSE) ?? '';
   const type = wiqlValue(query, TYPE_CLAUSE);
   const changedSince = wiqlValue(query, CHANGED_CLAUSE);
+  const nonEmpty = requiredFields(query);
+  const assignees = allowedAssignees(query);
   return items
     .filter((item) => type === null || item.fields['System.WorkItemType'] === type)
-    .filter((item) => isUnder(item.fields['System.AreaPath'], area))
+    .filter((item) => nonEmpty.every((field) => hasNonEmptyField(item, field)))
+    .filter((item) => {
+      if (assignees === null) return true;
+      const email = assigneeEmail(item.fields['System.AssignedTo']);
+      return email !== null && assignees.has(email);
+    })
     .filter(
       (item) =>
         changedSince === null ||
@@ -94,12 +126,6 @@ function scenarioGuard(scenario: () => AdoScenario) {
 
 const badRequest = (message: string) => HttpResponse.json({ message }, { status: HTTP_BAD_REQUEST });
 
-/** The node segments after `/classificationnodes/Iterations/`, decoded. */
-const iterationSegments = (request: Request): string[] =>
-  (new URL(request.url).pathname.split('/classificationnodes/Iterations/')[1] ?? '')
-    .split('/')
-    .map(decodeURIComponent);
-
 const connectionDataResponse = () =>
   HttpResponse.json({
     authenticatedUser: {
@@ -108,17 +134,12 @@ const connectionDataResponse = () =>
     },
   });
 
-/** The iteration node for the path after `/Iterations/`, as Azure DevOps returns it, or 404. */
-function iterationResponse(store: AzureDevOpsStore, request: Request): Response {
-  const wanted = iterationSegments(request).join('\\');
-  const iteration = store.iterations().find((i) => i.path.split('\\').slice(1).join('\\') === wanted);
-  if (!iteration) return new HttpResponse(null, { status: HTTP_NOT_FOUND });
-  return HttpResponse.json({
-    name: wanted.split('\\').at(-1),
-    structureType: 'iteration',
-    path: `\\${iteration.path.replace('\\', '\\Iteration\\')}`,
-    attributes: { startDate: iteration.startDate, finishDate: iteration.finishDate },
-  });
+function projectResponse(projectParam: string | readonly string[] | undefined): Response {
+  const name = typeof projectParam === 'string' ? decodeURIComponent(projectParam) : '';
+  if (name.toLowerCase() !== ADO_MOCK_PROJECT.toLowerCase()) {
+    return new HttpResponse(null, { status: HTTP_NOT_FOUND });
+  }
+  return HttpResponse.json({ id: 'mock-project-id', name: ADO_MOCK_PROJECT });
 }
 
 /**
@@ -132,6 +153,10 @@ export function createAzureDevOpsHandlers(
   const guard = scenarioGuard(typeof scenario === 'function' ? scenario : () => scenario);
   return [
     http.get(`${BASE}/_apis/connectionData`, ({ request }) => guard(request) ?? connectionDataResponse()),
+    http.get(
+      `${BASE}/_apis/projects/:project`,
+      ({ request, params }) => guard(request) ?? projectResponse(params.project),
+    ),
     http.post(`${BASE}/:project/_apis/wit/wiql`, async ({ request }) => {
       const blocked = guard(request);
       if (blocked) return blocked;
@@ -163,9 +188,5 @@ export function createAzureDevOpsHandlers(
       });
       return HttpResponse.json({ count: value.length, value });
     }),
-    http.get(
-      `${BASE}/:project/_apis/wit/classificationnodes/Iterations/*`,
-      ({ request }) => guard(request) ?? iterationResponse(store, request),
-    ),
   ];
 }

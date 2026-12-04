@@ -76,6 +76,8 @@ async function seedTeam(tx: Database, { orgId, clerkUserId }: { orgId: string; c
     nov2026.people.map((p) => ({
       teamId: team.id,
       name: p.name,
+      email: `${p.id}@example.com`,
+      adoIdentity: `${p.id}@example.com`,
       role: PERSON_ROLE,
       skills: PERSON_SKILLS,
       capacityPct: p.capacityPct,

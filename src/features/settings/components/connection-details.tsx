@@ -79,10 +79,6 @@ export function ConnectionDetails({ view, connection, onReplace }: ConnectionDet
         <Tile label={COPY.tiles.writesBack} value={COPY.tiles.readOnly} />
         <Tile label={COPY.tiles.dateFields} value={dateFieldsText(connection)} />
         <Tile label={COPY.tiles.token} value={tokenText(connection, view.today)} />
-        <Tile
-          label={COPY.tiles.sprint}
-          value={connection.useIterationDates ? COPY.tiles.sprintOn : COPY.tiles.sprintOff}
-        />
       </dl>
       <div className="flex gap-2">
         {!stopped && (

@@ -11,9 +11,16 @@ export const WORK_ITEMS_COPY = {
   tabsLabel: 'Work items list',
   tabs: { scheduled: 'Scheduled', backlog: 'Backlog' },
   healthLabel: 'Filter by health',
+  dateFilter: {
+    label: 'Filter by date range',
+    from: 'Start date',
+    to: 'End date',
+    clear: 'Clear dates',
+  },
   loadError: 'Couldn’t load work items. Check your connection and try again.',
   empty: { scheduled: 'Nothing is scheduled yet.', backlog: 'The backlog is empty.' },
   noMatch: 'No items with this health.',
+  noMatchInRange: 'No items match these dates.',
   tableLabel: 'Work items',
   columns: {
     task: 'Task',

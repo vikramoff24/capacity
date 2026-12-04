@@ -14,13 +14,11 @@ export interface AzureDevOpsConnectionView {
   teamId: string;
   organizationUrl: string;
   project: string;
-  areaPath: string;
   tokenLast4: string;
   tokenExpiresOn: string;
   effortUnit: 'hours' | 'days';
   startField: string;
   endField: string;
-  useIterationDates: boolean;
   status: ConnectionStatus;
   lastSuccessAt: string | null;
   lastErrorCode: string | null;
@@ -42,13 +40,11 @@ export function toConnectionView(row: ConnectionRow, today: string): AzureDevOps
     teamId: row.teamId,
     organizationUrl: row.organizationUrl,
     project: row.project,
-    areaPath: row.areaPath,
     tokenLast4: row.tokenLast4,
     tokenExpiresOn: row.tokenExpiresOn,
     effortUnit: row.effortUnit,
     startField: row.startField,
     endField: row.endField,
-    useIterationDates: row.useIterationDates,
     status: connectionStatus(row, today),
     lastSuccessAt: row.lastSuccessAt?.toISOString() ?? null,
     lastErrorCode: row.lastErrorCode,

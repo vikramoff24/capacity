@@ -1,10 +1,12 @@
 /**
  * The read-only Azure DevOps polling sync (design doc §8, plan Task 13). Each run, for one team's connection:
  * 1. skips when the connection is stopped or another run holds the lock (`sync-runs.ts`);
- * 2. fetches the Tasks changed since the last success (less `SYNC_OVERLAP_MINUTES`), maps them with the CSV
- *    import's rules and upserts them in one transaction through `commitImport` (app-owned fields kept);
- * 3. on the first successful run of each `RECONCILE_INTERVAL_MINUTES` window, flags the team's synced items
- *    whose Task left the area path (`missing_from_last_import`, never deleted) and unflags any that are back;
+ * 2. queries dated Tasks assigned to the team's active members (matched by Azure DevOps email) changed since
+ *    the last success (less `SYNC_OVERLAP_MINUTES`), plus any newly-in-scope Tasks on manual/reconcile runs,
+ *    and upserts them in one transaction through `commitImport` (app-owned fields kept);
+ * 3. on manual sync or the first successful run of each `RECONCILE_INTERVAL_MINUTES` window, flags the team's
+ *    synced items whose Task is no longer in scope (`missing_from_last_import`, never deleted) and unflags any
+ *    that are back;
  * 4. records the run and updates the connection: a token error stops it, a passing error leaves it connected;
  * 5. logs one structured line. The token is decrypted only to build the client and is never logged.
  */
@@ -30,7 +32,7 @@ import {
   RECONCILE_INTERVAL_MINUTES,
   SYNC_OVERLAP_MINUTES,
 } from './constants';
-import { iterationDateMap, mapWorkItem, type MapWorkItemContext } from './map-work-item';
+import { assigneeEmails, type MappedWorkItem, mapWorkItem, type MapWorkItemContext } from './map-work-item';
 import { finishRun, type RunCounts, type SkipReason, startRun, type SyncTrigger } from './sync-runs';
 import type { AdoConnectionConfig, AdoWorkItem, AzureDevOpsClient } from './types';
 
@@ -78,16 +80,7 @@ function clientFor(conn: ConnectionRow, opts: SyncOptions): AzureDevOpsClient {
   return (opts.createClient ?? createAzureDevOpsClient)(config);
 }
 
-/** Dates of the iterations of Tasks that have neither date, when the connection uses iteration dates. */
-async function iterationDates(ctx: SyncContext, client: AzureDevOpsClient, items: AdoWorkItem[]) {
-  if (!ctx.conn.useIterationDates) return new Map();
-  const undated = items.filter((i) => !i.fields[ctx.conn.startField] && !i.fields[ctx.conn.endField]);
-  const paths = undated.flatMap((i) => {
-    const path = i.fields['System.IterationPath'];
-    return typeof path === 'string' ? [path] : [];
-  });
-  return paths.length === 0 ? new Map() : iterationDateMap(await client.getIterations(paths));
-}
+type PersonRow = typeof people.$inferSelect;
 
 async function parentTitles(client: AzureDevOpsClient, items: AdoWorkItem[]): Promise<Map<number, string>> {
   const ids = [
@@ -107,22 +100,16 @@ async function parentTitles(client: AzureDevOpsClient, items: AdoWorkItem[]): Pr
 async function mapContext(
   ctx: SyncContext,
   client: AzureDevOpsClient,
-  items: AdoWorkItem[],
+  { items, members }: { items: AdoWorkItem[]; members: PersonRow[] },
 ): Promise<MapWorkItemContext> {
   const { conn, team, org } = ctx;
-  const [iterations, parents, members, own] = await Promise.all([
-    iterationDates(ctx, client, items),
-    parentTitles(client, items),
-    org.select(people, eq(people.teamId, team.id)),
-    org.select(stateMappings),
-  ]);
+  const [parents, own] = await Promise.all([parentTitles(client, items), org.select(stateMappings)]);
   return {
     timezone: team.timezone,
     effortUnit: conn.effortUnit,
     hoursPerDay: team.hoursPerDay,
     startField: conn.startField,
     endField: conn.endField,
-    iterationDates: iterations,
     stateMap: { ...DEFAULT_STATE_MAP, ...Object.fromEntries(own.map((m) => [m.rawState, m.category])) },
     people: members.map((p) => ({ name: p.name, email: p.email, adoIdentity: p.adoIdentity })),
     projectUrl: projectUrl(conn),
@@ -130,12 +117,22 @@ async function mapContext(
   };
 }
 
-/** Flags the team's synced items whose Task is no longer in the area path; unflags those that are back. */
-async function reconcile(ctx: SyncContext, taskIds: number[]): Promise<number> {
-  // Like an empty CSV import, an empty area flags nothing: more likely a wrong area path than no work at all.
-  if (taskIds.length === 0) return 0;
-  const present = taskIds.map(String);
+/** Flags the team's synced items whose Task is no longer in scope; unflags those that are back. */
+async function reconcile(
+  ctx: SyncContext,
+  { taskIds, hasAssignees }: { taskIds: number[]; hasAssignees: boolean },
+): Promise<number> {
+  if (!hasAssignees) return 0;
   const ours = and(eq(workItems.teamId, ctx.team.id), eq(workItems.source, 'azure_devops'));
+  if (taskIds.length === 0) {
+    const flagged = await ctx.org.updateWhere(
+      workItems,
+      and(ours, eq(workItems.isMissingFromLastImport, false)),
+      { isMissingFromLastImport: true },
+    );
+    return flagged.length;
+  }
+  const present = taskIds.map(String);
   await ctx.org.updateWhere(
     workItems,
     and(ours, eq(workItems.isMissingFromLastImport, true), inArray(workItems.externalId, present)),
@@ -149,38 +146,77 @@ async function reconcile(ctx: SyncContext, taskIds: number[]): Promise<number> {
   return flagged.length;
 }
 
-/** The Task ids to fetch, and every Task id in the area when this run reconciles. */
-async function queryIds(ctx: SyncContext, client: AzureDevOpsClient, now: Date) {
-  const { areaPath, lastSuccessAt } = ctx.conn;
+/** Ids in `all` that aren't already stored (or were flagged missing) so newly-added members pull history. */
+async function missingLocalIds(ctx: SyncContext, all: number[] | null): Promise<number[]> {
+  if (all === null || all.length === 0) return [];
+  const stored = await ctx.org.select(
+    workItems,
+    and(eq(workItems.teamId, ctx.team.id), eq(workItems.source, 'azure_devops')),
+  );
+  const known = new Set(stored.filter((w) => !w.isMissingFromLastImport).map((w) => w.externalId));
+  return all.filter((id) => !known.has(String(id)));
+}
+
+/** The Task ids to fetch, and every matching Task id when this run reconciles. */
+async function queryIds(
+  ctx: SyncContext,
+  client: AzureDevOpsClient,
+  { now, trigger, assignees }: { now: Date; trigger: SyncTrigger; assignees: readonly string[] },
+) {
+  const { lastSuccessAt, startField, endField } = ctx.conn;
   const changedSince =
     lastSuccessAt === null
       ? null
       : new Date(lastSuccessAt.getTime() - SYNC_OVERLAP_MINUTES * MS_PER_MINUTE).toISOString();
-  const changed = await client.queryTaskIds({ areaPath, changedSince });
-  if (!isReconcileDue(lastSuccessAt, now)) return { changed, all: null };
-  const all = changedSince === null ? changed : await client.queryTaskIds({ areaPath, changedSince: null });
+  const base = { assignees, startField, endField };
+  const changed = await client.queryTaskIds({ ...base, changedSince });
+  const shouldReconcile = trigger === 'manual' || isReconcileDue(lastSuccessAt, now);
+  if (!shouldReconcile) return { changed, all: null };
+  const all = changedSince === null ? changed : await client.queryTaskIds({ ...base, changedSince: null });
   return { changed, all };
+}
+
+function buildPreview(mapped: readonly MappedWorkItem[]): ImportPreview {
+  return {
+    people: [],
+    leaves: [],
+    holidays: [],
+    workItems: mapped.flatMap((m) => (m.workItem ? [m.workItem] : [])),
+    allocations: mapped.flatMap((m) => (m.workItem && m.allocation ? [m.allocation] : [])),
+    problems: mapped.flatMap((m) => m.problems),
+  };
+}
+
+function presentAfterSkips(all: number[] | null, mapped: readonly MappedWorkItem[]): number[] | null {
+  if (all === null) return null;
+  const skippedIds = new Set(
+    mapped
+      .filter((m) => m.workItem === null)
+      .flatMap((m) => (m.problems[0] ? [String(m.problems[0].row)] : [])),
+  );
+  return all.filter((id) => !skippedIds.has(String(id)));
 }
 
 /** Fetches, maps and commits the changed Tasks, then reconciles when due. Throws `AdoError` on API failure. */
 async function pull(ctx: SyncContext, opts: SyncOptions) {
   const client = clientFor(ctx.conn, opts);
-  const { changed, all } = await queryIds(ctx, client, opts.now);
+  const members = await ctx.org.select(people, eq(people.teamId, ctx.team.id));
+  const assignees = assigneeEmails(members);
+  const { changed, all } = await queryIds(ctx, client, { now: opts.now, trigger: opts.trigger, assignees });
+  const toFetch = [...new Set([...changed, ...(await missingLocalIds(ctx, all))])];
   const fields = [...new Set([...ADO_TASK_FIELDS, ctx.conn.startField, ctx.conn.endField])];
-  const items = changed.length === 0 ? [] : await client.getWorkItems(changed, fields);
-  const mapCtx = await mapContext(ctx, client, items);
+  const items = toFetch.length === 0 ? [] : await client.getWorkItems(toFetch, fields);
+  const mapCtx = await mapContext(ctx, client, { items, members });
   const mapped = items.map((item) => mapWorkItem(item, mapCtx));
-  const preview: ImportPreview = {
-    people: [],
-    leaves: [],
-    holidays: [],
-    workItems: mapped.map((m) => m.workItem),
-    allocations: mapped.flatMap((m) => (m.allocation ? [m.allocation] : [])),
-    problems: mapped.flatMap((m) => m.problems),
-  };
+  const preview = buildPreview(mapped);
   const scope = { orgId: ctx.orgId, teamId: ctx.team.id, markMissing: false };
-  const committed = items.length === 0 ? NOTHING_COMMITTED : await commitImport(ctx.db, scope, preview);
-  const markedMissing = all === null ? 0 : await reconcile(ctx, all);
+  const committed =
+    preview.workItems.length === 0 ? NOTHING_COMMITTED : await commitImport(ctx.db, scope, preview);
+  const presentIds = presentAfterSkips(all, mapped);
+  const markedMissing =
+    presentIds === null
+      ? 0
+      : await reconcile(ctx, { taskIds: presentIds, hasAssignees: assignees.length > 0 });
   const skipped = preview.problems.filter((p) => p.skipped).length;
   return {
     ...committed,

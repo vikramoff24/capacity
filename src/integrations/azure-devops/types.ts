@@ -31,20 +31,24 @@ export interface AdoWorkItem {
   url: string | null;
 }
 
-/** An iteration with its dates as Azure DevOps returns them (UTC timestamps), `null` when not set. */
-export interface AdoIteration {
-  path: string;
-  startDate: string | null;
-  finishDate: string | null;
+export interface TaskQueryParams {
+  /** Azure DevOps email addresses of team members to match `[System.AssignedTo]`. */
+  assignees: readonly string[];
+  /** Start date field reference name (e.g. `Microsoft.VSTS.Scheduling.StartDate`). */
+  startField: string;
+  /** End date field reference name (e.g. `Custom.EndDate`). */
+  endField: string;
+  /** Only Tasks changed since this ISO timestamp when given. */
+  changedSince: string | null;
 }
 
 export interface AzureDevOpsClient {
   /** Who the token belongs to; the cheapest call that proves the token works. */
   connectionData: () => Promise<AdoIdentity>;
-  /** Ids of Tasks under `areaPath`, only those changed since `changedSince` (ISO timestamp) when given. */
-  queryTaskIds: (params: { areaPath: string; changedSince: string | null }) => Promise<number[]>;
+  /** Checks that the configured project exists and is readable with the token. */
+  checkProject: () => Promise<void>;
+  /** Ids of dated Tasks assigned to `assignees`, optionally only those changed since `changedSince`. */
+  queryTaskIds: (params: TaskQueryParams) => Promise<number[]>;
   /** The given fields of the given work items, fetched in chunks of `ADO_BATCH_SIZE`. */
   getWorkItems: (ids: number[], fields: readonly string[]) => Promise<AdoWorkItem[]>;
-  /** Dates of each distinct iteration path (`Project\Sprint 24`); unknown paths are left out. */
-  getIterations: (paths: string[]) => Promise<AdoIteration[]>;
 }

@@ -15,11 +15,13 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { PEOPLE_COPY } from '../constants/people-copy';
 import { PEOPLE_FILTERS, type PeopleFilter, peopleSearchParams } from '../constants/people-search-params';
 import { usePeople } from '../hooks/use-people';
-import type { PeopleView } from '../types/people-view';
+import type { PeopleView, PersonRow } from '../types/people-view';
 import { FILTER_LABEL, filterCounts, filterPeople } from '../utils/people-display';
 import { PeopleCards, PeopleTable } from './people-table';
 
-const AddPersonDialog = dynamic(() => import('./add-person-dialog'));
+const PersonDialog = dynamic(() => import('./person-dialog'));
+
+type DialogState = { mode: 'closed' } | { mode: 'add' } | { mode: 'edit'; person: PersonRow };
 
 function SearchBox({ value, onChange }: { value: string; onChange: (q: string) => void }) {
   return (
@@ -37,7 +39,17 @@ function SearchBox({ value, onChange }: { value: string; onChange: (q: string) =
   );
 }
 
-function PeopleList({ view, filter, q }: { view: PeopleView; filter: PeopleFilter; q: string }) {
+function PeopleList({
+  view,
+  filter,
+  q,
+  onEdit,
+}: {
+  view: PeopleView;
+  filter: PeopleFilter;
+  q: string;
+  onEdit: (person: PersonRow, trigger?: HTMLElement | null) => void;
+}) {
   const rows = filterPeople(view.people, { filter, q });
   if (rows.length === 0) {
     return (
@@ -51,8 +63,8 @@ function PeopleList({ view, filter, q }: { view: PeopleView; filter: PeopleFilte
   }
   return (
     <>
-      <PeopleTable rows={rows} />
-      <PeopleCards rows={rows} />
+      <PeopleTable rows={rows} onEdit={onEdit} />
+      <PeopleCards rows={rows} onEdit={onEdit} />
     </>
   );
 }
@@ -70,22 +82,31 @@ function EmptyTeam({ onAdd }: { onAdd: (trigger?: HTMLElement | null) => void })
 
 /**
  * People (canvas "People"): search, filter chips (All, Busy, On leave, Overloaded, Free) and the team table
- * (cards on phones), plus Add person. The filter and search live in the URL (`?filter=on-leave&q=`).
+ * (cards on phones), plus Add/Edit person. The filter and search live in the URL (`?filter=on-leave&q=`).
  */
 export function PeopleScreen() {
   const query = usePeople();
   const [{ filter, q }, setParams] = useQueryStates(peopleSearchParams);
-  const [adding, setAdding] = useState(false);
+  const [dialog, setDialog] = useState<DialogState>({ mode: 'closed' });
   /* The dialog unmounts when it closes, so focus goes back to the button that opened it by hand (QA-11). */
   const opener = useRef<HTMLElement | null>(null);
-  const openAdd = (trigger?: HTMLElement | null) => {
+  const rememberOpener = (trigger?: HTMLElement | null) => {
     opener.current =
       trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
-    setAdding(true);
   };
-  const changeAdding = (open: boolean) => {
-    setAdding(open);
-    if (!open) requestAnimationFrame(() => opener.current?.focus());
+  const openAdd = (trigger?: HTMLElement | null) => {
+    rememberOpener(trigger);
+    setDialog({ mode: 'add' });
+  };
+  const openEdit = (person: PersonRow, trigger?: HTMLElement | null) => {
+    rememberOpener(trigger);
+    setDialog({ mode: 'edit', person });
+  };
+  const closeDialog = (open: boolean) => {
+    if (!open) {
+      setDialog({ mode: 'closed' });
+      requestAnimationFrame(() => opener.current?.focus());
+    }
   };
   const counts = query.data ? filterCounts(query.data.people) : null;
   const chips = PEOPLE_FILTERS.map((value) => ({
@@ -95,7 +116,7 @@ export function PeopleScreen() {
   }));
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex min-w-0 flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h1 className="text-3xl font-normal tracking-tight app:text-display">{PEOPLE_COPY.title}</h1>
         <div className="flex flex-wrap gap-2 max-app:w-full">
@@ -124,9 +145,16 @@ export function PeopleScreen() {
         empty={<EmptyTeam onAdd={openAdd} />}
         skeleton={<Skeleton className="h-96 w-full rounded-card bg-muted" />}
       >
-        {(view) => <PeopleList view={view} filter={filter} q={q} />}
+        {(view) => <PeopleList view={view} filter={filter} q={q} onEdit={openEdit} />}
       </QueryState>
-      {adding && <AddPersonDialog open={adding} onOpenChange={changeAdding} />}
+      {dialog.mode !== 'closed' && (
+        <PersonDialog
+          key={dialog.mode === 'edit' ? dialog.person.id : 'add'}
+          open
+          person={dialog.mode === 'edit' ? dialog.person : null}
+          onOpenChange={closeDialog}
+        />
+      )}
     </div>
   );
 }

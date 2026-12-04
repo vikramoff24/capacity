@@ -22,13 +22,11 @@ export const syncRunViewSchema = z.object({
 export const connectionViewSchema = z.object({
   organizationUrl: z.string(),
   project: z.string(),
-  areaPath: z.string(),
   tokenLast4: z.string().max(4),
   tokenExpiresOn: isoDateSchema,
   status: z.enum(CONNECTION_STATUSES),
   startField: z.string(),
   endField: z.string(),
-  useIterationDates: z.boolean(),
   lastSuccessAt: z.iso.datetime({ offset: true }).nullable(),
   lastErrorCode: z.string().nullable(),
   /** The last 5 runs, newest first. */

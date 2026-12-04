@@ -56,7 +56,6 @@ export const ADO_CSV = {
   end: 'Finish Date',
   remaining: 'Remaining Work',
   estimate: 'Original Estimate',
-  iteration: 'Iteration Path',
   parent: 'Parent',
 } as const;
 const REQUIRED = [

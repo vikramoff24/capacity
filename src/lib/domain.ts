@@ -41,4 +41,4 @@ export const EFFORT_UNITS = ['hours', 'days'] as const;
 export const SYNC_TRIGGERS = ['schedule', 'manual'] as const;
 export const SYNC_OUTCOMES = ['ok', 'partial', 'failed'] as const;
 export const DEFAULT_START_FIELD = 'Microsoft.VSTS.Scheduling.StartDate';
-export const DEFAULT_END_FIELD = 'Microsoft.VSTS.Scheduling.FinishDate';
+export const DEFAULT_END_FIELD = 'Custom.EndDate';

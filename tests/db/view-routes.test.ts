@@ -173,7 +173,6 @@ describe('GET /api/v1/*', () => {
         teamId: small.teamId,
         organizationUrl: 'https://dev.azure.com/example',
         project: 'Claims',
-        areaPath: 'Claims',
         tokenCiphertext: 'x',
         tokenIv: 'x',
         tokenTag: 'x',

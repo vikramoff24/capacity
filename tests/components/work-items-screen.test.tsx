@@ -60,6 +60,16 @@ describe('WorkItemsScreen', () => {
     expect(within(table).getAllByRole('row')).toHaveLength(4);
   });
 
+  it('filters scheduled items by Start date and End date in the URL', async () => {
+    const onUrlUpdate = vi.fn();
+    renderScreen(<WorkItemsScreen />, { searchParams: '?from=2026-11-16&to=2026-11-20', onUrlUpdate });
+    const table = await screen.findByRole('table', { name: 'Work items' });
+    expect(within(table).getAllByRole('row')).toHaveLength(6);
+    expect(screen.getByRole('button', { name: 'All 5' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Clear dates' }));
+    expect(within(table).getAllByRole('row')).toHaveLength(12);
+  });
+
   it('the Azure DevOps item 98324 has no nudge, links to Azure DevOps and says where its dates come from', async () => {
     renderScreen(<WorkItemsScreen />, { searchParams: '?item=98324' });
     await screen.findByRole('table', { name: 'Work items' });

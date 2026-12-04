@@ -6,7 +6,8 @@ import { replaceTokenSchema, saveConnectionSchema } from './connection-schema';
 export const connectionFormSchema = saveConnectionSchema.pick({
   organizationUrl: true,
   project: true,
-  areaPath: true,
+  startField: true,
+  endField: true,
   token: true,
   tokenExpiresOn: true,
 });
