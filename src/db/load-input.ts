@@ -13,15 +13,24 @@ export type TeamRow = typeof teams.$inferSelect;
 type PersonRow = typeof people.$inferSelect;
 type WorkItemRow = typeof workItems.$inferSelect;
 
+const byCreationOrder = (a: TeamRow, b: TeamRow) =>
+  a.createdAt.getTime() - b.createdAt.getTime() || a.id.localeCompare(b.id);
+
+/** The organisation's first team (oldest), or `undefined` when it has none yet. */
+export async function findFirstTeam(db: Database, orgId: string): Promise<TeamRow | undefined> {
+  const rows = await scoped(orgId, db).select(teams);
+  return rows.sort(byCreationOrder)[0];
+}
+
 /**
  * The organisation's team `teamId`, or its first team (oldest) when `teamId` is absent: stage 1a has one
  * team per organisation. Throws `NOT_FOUND` when there is none, or when `teamId` is another organisation's.
  */
 export async function resolveTeam(db: Database, orgId: string, teamId?: string): Promise<TeamRow> {
-  const rows = await scoped(orgId, db).select(teams, teamId === undefined ? undefined : eq(teams.id, teamId));
-  const [team] = rows.sort(
-    (a, b) => a.createdAt.getTime() - b.createdAt.getTime() || a.id.localeCompare(b.id),
-  );
+  const team =
+    teamId === undefined
+      ? await findFirstTeam(db, orgId)
+      : (await scoped(orgId, db).select(teams, eq(teams.id, teamId)))[0];
   if (!team) throw notFound('Team');
   return team;
 }

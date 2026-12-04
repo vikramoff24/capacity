@@ -4,11 +4,13 @@ import { auth, clerkClient } from '@clerk/nextjs/server';
 import { redirect } from 'next/navigation';
 
 import { getDb } from '@/db/client';
+import { findFirstTeam } from '@/db/load-input';
 import { ensureOrganisation, findOrganisationId } from '@/db/organisations';
 import { isMockMode } from '@/mocks/mode';
 
 export const SIGN_IN_PATH = '/sign-in';
 export const ONBOARDING_PATH = '/onboarding';
+export const TEAM_SETUP_PATH = '/onboarding/team';
 const DEFAULT_ORG_NAME = 'My team';
 
 export interface OrgContext {
@@ -50,4 +52,14 @@ export const requireOrg = cache(async (): Promise<OrgContext> => {
   const orgId =
     existingOrgId ?? (await ensureOrganisation(db, clerkOrgId, await loadClerkOrgName(clerkOrgId)));
   return { clerkUserId: userId, orgId };
+});
+
+/**
+ * Like `requireOrg()`, and also verifies that the organisation has a team, redirecting to
+ * `/onboarding/team` when a newly created Clerk organisation has not completed first-team setup.
+ */
+export const requireTeamOrg = cache(async (): Promise<OrgContext> => {
+  const ctx = await requireOrg();
+  if (!(await findFirstTeam(getDb(), ctx.orgId))) redirect(TEAM_SETUP_PATH);
+  return ctx;
 });

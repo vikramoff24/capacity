@@ -6,7 +6,7 @@ import { OverviewScreen } from '@/features/overview';
 import { isIsoCalendarDate } from '@/lib/iso-dates';
 import { getServerQueryClient } from '@/lib/query-client';
 import { CURRENT_TEAM, queryKeys } from '@/lib/query-keys';
-import { requireOrg } from '@/server/auth';
+import { requireTeamOrg } from '@/server/auth';
 import { loadOverviewView } from '@/server/overview-loader';
 import { currentUserFirstName } from '@/server/user-name';
 
@@ -18,7 +18,7 @@ interface OverviewPageProps {
 
 /** Overview: prefetch the view on the server, then hand it to the client screen (no client fetch on load). */
 export default async function OverviewPage({ searchParams }: OverviewPageProps) {
-  const { orgId, clerkUserId } = await requireOrg();
+  const { orgId, clerkUserId } = await requireTeamOrg();
   const rawWeek = (await searchParams).week;
   const week = typeof rawWeek === 'string' && isIsoCalendarDate(rawWeek) ? rawWeek : null;
   const queryClient = getServerQueryClient();

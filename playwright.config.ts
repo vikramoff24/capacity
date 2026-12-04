@@ -50,7 +50,9 @@ export default defineConfig({
   ],
   webServer: {
     command: `${DEV_COMMAND} --port ${PORT}`,
-    url: BASE_URL,
+    // Signed-out requests to `/` in live Clerk dev return a 404 handshake rewrite without a browser cookie;
+    // `/sign-in` is public and answers 200 as soon as the server is ready.
+    url: IS_MOCK ? BASE_URL : `${BASE_URL}/sign-in`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },
