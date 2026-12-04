@@ -1,5 +1,4 @@
 import { LazyUserMenu } from '@/components/lazy-user-menu';
-import { ThemeToggle } from '@/components/theme-toggle';
 import { ThemedCreateOrganization } from '@/components/themed-create-organization';
 import { isMockMode } from '@/mocks/mode';
 
@@ -19,10 +18,7 @@ export default function OnboardingPage() {
           <span aria-hidden="true" className="size-2.5 rounded-full bg-brand" />
           {BRAND}
         </div>
-        <div className="flex items-center gap-2">
-          <ThemeToggle />
-          {!isMockMode() && <LazyUserMenu />}
-        </div>
+        {!isMockMode() && <LazyUserMenu />}
       </header>
       <main className="flex flex-1 flex-col items-center justify-center gap-gap">
         <h1 className="text-2xl font-normal">Create your team</h1>
