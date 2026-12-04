@@ -88,4 +88,19 @@ describe('Azure DevOps sync in mock mode', MOCK_DB_TIMEOUT, () => {
     expect(await response.json()).toMatchObject({ teams: 1, ok: 1, errors: 0 });
     expect(await datesOf98324()).toMatchObject({ start: '2026-11-18', end: '2026-11-19' });
   });
+
+  it('uses MOCK_CRON_SECRET in mock mode even when CRON_SECRET is set in .env.local', async () => {
+    vi.stubEnv('CRON_SECRET', 'live-cron-secret-from-env-local');
+    vi.resetModules();
+    const [{ GET }, { MOCK_CRON_SECRET }] = await Promise.all([
+      import('@/app/api/cron/azure-devops-sync/route'),
+      import('@/mocks/mode'),
+    ]);
+    const response = await GET(
+      new Request('http://localhost/api/cron/azure-devops-sync', {
+        headers: { authorization: `Bearer ${MOCK_CRON_SECRET}` },
+      }),
+    );
+    expect(response.status).toBe(200);
+  });
 });
