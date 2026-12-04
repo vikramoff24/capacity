@@ -1,6 +1,6 @@
 /** Public surface of the onboarding feature. */
 export { createFirstTeam, type CreateFirstTeamResult } from './actions/create-team-action';
-export { FirstTeamSetupScreen } from './components/first-team-setup-screen';
+export { LazyFirstTeamSetupScreen } from './components/lazy-first-team-setup-screen';
 export {
   DEFAULT_HOURS_PER_DAY,
   DEFAULT_TIMEZONE,

@@ -1,10 +1,9 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
-import { ThemeToggle } from '@/components/theme-toggle';
 import { getDb } from '@/db/client';
 import { findFirstTeam } from '@/db/load-input';
-import { FirstTeamSetupScreen, ONBOARDING_COPY } from '@/features/onboarding';
+import { LazyFirstTeamSetupScreen, ONBOARDING_COPY } from '@/features/onboarding';
 import { requireOrg } from '@/server/auth';
 
 /**
@@ -25,10 +24,9 @@ export default async function TeamSetupPage() {
           <span aria-hidden="true" className="size-2.5 rounded-full bg-brand" />
           {ONBOARDING_COPY.brand}
         </span>
-        <ThemeToggle />
       </header>
       <main className="flex flex-1 flex-col items-center justify-center py-4">
-        <FirstTeamSetupScreen />
+        <LazyFirstTeamSetupScreen />
       </main>
     </div>
   );

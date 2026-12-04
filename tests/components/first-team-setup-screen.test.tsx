@@ -3,7 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { FirstTeamSetupScreen } from '@/features/onboarding';
+import { LazyFirstTeamSetupScreen as FirstTeamSetupScreen } from '@/features/onboarding';
 
 import { renderScreen } from './view-harness';
 
@@ -35,10 +35,10 @@ describe('FirstTeamSetupScreen', () => {
     mocks.createFirstTeam.mockResolvedValue(ok({ id: 'team-1', created: true }));
   });
 
-  it('renders accessible form controls with defaults', () => {
+  it('renders accessible form controls with defaults', async () => {
     renderScreen(<FirstTeamSetupScreen />);
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Set up your team' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Set up your team' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Your first team' })).toBeInTheDocument();
     expect(screen.getByLabelText('Team name')).toHaveValue('');
 
@@ -67,7 +67,7 @@ describe('FirstTeamSetupScreen', () => {
     const user = userEvent.setup();
     renderScreen(<FirstTeamSetupScreen />);
 
-    await user.click(screen.getByRole('button', { name: 'Create team' }));
+    await user.click(await screen.findByRole('button', { name: 'Create team' }));
 
     expect(await screen.findByText('Enter a team name')).toBeInTheDocument();
     expect(screen.getByLabelText('Team name')).toHaveAttribute('aria-invalid', 'true');
@@ -79,7 +79,7 @@ describe('FirstTeamSetupScreen', () => {
     const { client } = renderScreen(<FirstTeamSetupScreen />);
     client.setQueryData(['overview', 'current', null], { stale: true });
 
-    await user.type(screen.getByLabelText('Team name'), 'Frontend');
+    await user.type(await screen.findByLabelText('Team name'), 'Frontend');
     await user.click(screen.getByRole('button', { name: 'Fri' }));
     await user.click(screen.getByRole('button', { name: 'Sat' }));
     await user.click(screen.getByRole('button', { name: 'More hours' }));
@@ -113,7 +113,7 @@ describe('FirstTeamSetupScreen', () => {
     const user = userEvent.setup();
     renderScreen(<FirstTeamSetupScreen />);
 
-    await user.type(screen.getByLabelText('Team name'), 'Platform');
+    await user.type(await screen.findByLabelText('Team name'), 'Platform');
     await user.click(screen.getByRole('button', { name: 'Create & import tracker' }));
 
     await waitFor(() => expect(mocks.createFirstTeam).toHaveBeenCalledTimes(1));
@@ -130,7 +130,7 @@ describe('FirstTeamSetupScreen', () => {
     });
     renderScreen(<FirstTeamSetupScreen />);
 
-    await user.type(screen.getByLabelText('Team name'), 'Platform');
+    await user.type(await screen.findByLabelText('Team name'), 'Platform');
     await user.click(screen.getByRole('button', { name: 'Create team' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
