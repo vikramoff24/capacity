@@ -7,5 +7,5 @@ import { viewHandler } from './view-handler';
 export const overviewHandler = viewHandler({
   path: 'overview',
   params: overviewParamsSchema,
-  build: (data) => buildOverviewView(data),
+  build: (data, params) => buildOverviewView(data, params),
 });

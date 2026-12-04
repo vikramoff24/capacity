@@ -127,6 +127,15 @@ describe('GET /api/v1/*', () => {
     expect(body.kpis).toEqual({ teamSize: 6, onLeaveToday: 3, overloadedThisWeek: 1, needAttention: 6 });
   });
 
+  it('overview accepts ?week= and shifts the week strip and capacity range', async () => {
+    const body = overviewViewSchema.parse(
+      await (await overviewGET(getRequest('overview?week=2026-11-16'))).json(),
+    );
+    expect(body.week[0]?.date).toBe('2026-11-16');
+    expect(body.capacityThisWeek).toMatchObject({ from: '2026-11-16', to: '2026-11-22' });
+    expect(body.awayThisWeek.map((a) => a.name)).toEqual(['Shrey']);
+  });
+
   it('timeline by slug shows Aditiya at 200% on 12 Nov', async () => {
     const body = timelineViewSchema.parse(
       await (await timelineGET(getRequest('timeline?person=aditiya&month=2026-11'))).json(),
@@ -194,6 +203,12 @@ describe('GET /api/v1/*', () => {
 
   it.each([
     { name: 'a malformed month', path: 'leave?month=2026-13', status: 400, code: 'INVALID_INPUT' },
+    {
+      name: 'an impossible overview week',
+      path: 'overview?week=2026-02-31',
+      status: 400,
+      code: 'INVALID_INPUT',
+    },
     { name: 'an unknown tab', path: 'work-items?tab=done', status: 400, code: 'INVALID_INPUT' },
     { name: 'an unknown person', path: 'timeline?person=nobody', status: 404, code: 'NOT_FOUND' },
     {
