@@ -60,17 +60,57 @@ describe('connectionData', () => {
 });
 
 describe('queryTaskIds', () => {
-  it('sends org-level WIQL for dated Tasks assigned to team emails without @project filters', async () => {
+  it('sends org-level WIQL for dated Tasks or open undated Tasks assigned to team emails without @project filters', async () => {
     const ids = await client().queryTaskIds({ assignees: ASSIGNEES, ...DATE_FIELDS, changedSince: null });
     expect(ids).toHaveLength(NOVEMBER_TASKS);
     const body = await ado.requestsTo('/_apis/wit/wiql')[0]!.json();
     expect(body.query).toContain("[System.WorkItemType] = 'Task'");
-    expect(body.query).toContain("[Microsoft.VSTS.Scheduling.StartDate] <> ''");
-    expect(body.query).toContain("[Custom.EndDate] <> ''");
+    expect(body.query).toContain(
+      "(([Microsoft.VSTS.Scheduling.StartDate] <> '' AND [Custom.EndDate] <> '') OR ([Microsoft.VSTS.Scheduling.StartDate] = '' AND [Custom.EndDate] = '' AND [System.State] NOT IN ('Resolved', 'Closed', 'Removed')))",
+    );
     expect(body.query).toContain("[System.AssignedTo] IN ('vaibhav@example.com'");
     expect(body.query).not.toContain('@project');
     expect(body.query).not.toContain('AreaPath');
     expect(body.query).not.toContain('[System.ChangedDate]');
+  });
+
+  it('uses org closedStates in WIQL and omits NOT IN when closedStates is empty', async () => {
+    await client().queryTaskIds({
+      assignees: ASSIGNEES,
+      ...DATE_FIELDS,
+      changedSince: null,
+      closedStates: ['Closed', "Won't Fix"],
+    });
+    await client().queryTaskIds({
+      assignees: ASSIGNEES,
+      ...DATE_FIELDS,
+      changedSince: null,
+      closedStates: [],
+    });
+    const queries = await Promise.all(
+      ado.requestsTo('/_apis/wit/wiql').map(async (r) => (await r.json()).query),
+    );
+    expect(queries[0]).toContain("[System.State] NOT IN ('Closed', 'Won''t Fix')");
+    expect(queries[1]).toContain(
+      "(([Microsoft.VSTS.Scheduling.StartDate] <> '' AND [Custom.EndDate] <> '') OR ([Microsoft.VSTS.Scheduling.StartDate] = '' AND [Custom.EndDate] = ''))",
+    );
+    expect(queries[1]).not.toContain('NOT IN');
+  });
+
+  it('matches undated open Tasks (including Code Review) while excluding undated Closed/Removed Tasks in mock WIQL', async () => {
+    ado.store.update(98324, {
+      [DEFAULT_START_FIELD]: null,
+      [DEFAULT_END_FIELD]: null,
+      'System.State': 'Code Review',
+    });
+    ado.store.update(83869, {
+      [DEFAULT_START_FIELD]: null,
+      [DEFAULT_END_FIELD]: null,
+      'System.State': 'Closed',
+    });
+    const ids = await client().queryTaskIds({ assignees: ASSIGNEES, ...DATE_FIELDS, changedSince: null });
+    expect(ids).toContain(98324);
+    expect(ids).not.toContain(83869);
   });
 
   it('adds the changedSince filter with time precision', async () => {

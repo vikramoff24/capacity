@@ -26,8 +26,11 @@ export const setStateMappingSchema = z.object({
   category: stateCategorySchema,
 });
 
+export const addStateMappingSchema = setStateMappingSchema;
+
 export const setUserSettingsSchema = z.object({ reduceMotion: z.boolean() });
 
 export type UpdateTeamSettingsInput = z.input<typeof updateTeamSettingsSchema>;
 export type SetStateMappingInput = z.input<typeof setStateMappingSchema>;
+export type AddStateMappingInput = z.input<typeof addStateMappingSchema>;
 export type SetUserSettingsInput = z.input<typeof setUserSettingsSchema>;

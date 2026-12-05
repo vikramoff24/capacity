@@ -100,7 +100,11 @@ export async function confirmImport(input: ConfirmImportInput): Promise<ActionRe
   return runAction(confirmImportSchema, input, async ({ db, orgId, log }, { previewId }) => {
     const stored = findPreview(orgId, previewId);
     if (!stored) throw notFound('Import preview');
-    const result = await commitImport(db, { orgId, teamId: stored.teamId }, stored.preview);
+    const result = await commitImport(
+      db,
+      { orgId, teamId: stored.teamId, markMissing: stored.kind !== 'azure_devops_csv' },
+      stored.preview,
+    );
     dropPreview(orgId, previewId);
     log.info('import.committed', { kind: stored.kind, ...result });
     return result;

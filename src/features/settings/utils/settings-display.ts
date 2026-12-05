@@ -34,13 +34,25 @@ export const runTime = (run: Pick<SyncRunView, 'startedAt'>, timezone: string): 
     new Date(run.startedAt),
   );
 
-/** What a run did: "3 tasks updated", "No changes", "Failed", "Running…". */
+function changeSummary(created: number, updated: number): string {
+  if (created > 0 && updated > 0) return COPY.run.synced(created, updated);
+  if (created > 0) return COPY.run.created(created);
+  if (updated > 0) return COPY.run.updated(updated);
+  return COPY.run.none;
+}
+
+/** What a run did: "2 tasks created", "3 tasks updated", "No changes", "Failed", "Running…". */
 export function runResult(run: SyncRunView): string {
   if (run.finishedAt === null) return COPY.run.running;
-  if (run.outcome === 'failed') return COPY.run.failed;
-  const changed = run.created + run.updated;
+  if (run.outcome === 'failed') {
+    const reason = run.errorCode
+      ? Object.entries(COPY.errorReasons).find(([code]) => code === run.errorCode)?.[1]
+      : undefined;
+    return reason ? COPY.run.failedWith(reason) : COPY.run.failed;
+  }
   const missing = run.markedMissing > 0 ? COPY.run.missing(run.markedMissing) : '';
-  return `${changed === 0 ? COPY.run.none : COPY.run.changes(changed)}${missing}`;
+  const partial = run.outcome === 'partial' ? COPY.run.partial : '';
+  return `${changeSummary(run.created, run.updated)}${missing}${partial}`;
 }
 
 /** "Start / Finish Date" for the default fields, else the two field reference names. */

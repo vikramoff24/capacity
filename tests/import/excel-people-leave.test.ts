@@ -36,6 +36,27 @@ describe('parseTrackerWorkbook: Resources', () => {
       ['unknown_person', 7],
     ]);
   });
+
+  it('parses Role / Skill into trimmed, deduped skills[] and empty skills when missing', async () => {
+    const p = await parse({
+      Resources: [
+        {
+          'Developer Name': 'Vikram',
+          'Role / Skill': ' React , TypeScript / react / Next.js / ',
+          'Active (Yes/No)': 'Yes',
+        },
+        { 'Developer Name': 'Shrey', 'Role / Skill': null, 'Active (Yes/No)': 'Yes' },
+      ],
+    });
+    expect(p.people).toMatchObject([
+      {
+        key: 'vikram',
+        skills: ['React', 'TypeScript', 'Next.js'],
+        role: 'React , TypeScript / react / Next.js /',
+      },
+      { key: 'shrey', skills: [], role: null },
+    ]);
+  });
 });
 
 describe('parseTrackerWorkbook: Leaves and Holidays', () => {

@@ -1,15 +1,15 @@
 /**
  * One Azure DevOps Task (as the REST API returns it) → the import preview rows the CSV import (Task 9) makes,
  * with the same field rules, shared through `src/import/ado-fields.ts`: UTC timestamps → team-timezone dates;
- * missing, one-sided or reversed dates → skipped (only Tasks with both Start and End dates are synced);
- * hours → days; unknown state → in progress; `Assigned To` by email then name; and the estimate is never
- * sent: in the sync the app owns it (plan Task 13), so `estimateDays` is null and `commitImport` keeps the
- * stored value. Remaining Work still falls back to Original Estimate.
+ * open Tasks without dates → backlog (`start: null, end: null`); closed/removed dateless Tasks, one-sided or
+ * reversed dates → skipped; hours → days; unknown state → in progress; `Assigned To` by email then name; and
+ * the estimate is never sent: in the sync the app owns it (plan Task 13), so `estimateDays` is null and
+ * `commitImport` keeps the stored value. Remaining Work still falls back to Original Estimate.
  */
 import { z } from 'zod';
 
 import {
-  type AdoDateRange,
+  ADO_DATE_WARNINGS,
   type AdoPersonRef,
   adoWorkItemUrl,
   type EffortUnit,
@@ -33,7 +33,7 @@ import type { AdoWorkItem } from './types';
 export const ADO_SYNC_SHEET = 'Azure DevOps';
 
 const SYNC_DATE_SKIPS = {
-  no_dates: 'Missing start or end date; skipped because only dated Tasks are synced.',
+  no_dates_closed: 'Missing start and end date on a closed or removed Task; skipped.',
   bad_dates: 'Only one date, an unreadable date or an end before the start; skipped.',
 } as const;
 
@@ -87,15 +87,26 @@ interface Mapping {
 
 const field = (m: Mapping, name: string): unknown => m.item.fields[name];
 
-function readDates(m: Mapping): Extract<AdoDateRange, { kind: 'range' }> | null {
+function readDatesAndState(
+  m: Mapping,
+): Pick<NewWorkItem, 'rawState' | 'stateCategory' | 'start' | 'end'> | null {
   const { timezone, startField, endField } = m.ctx;
   const range = readAdoRange(
     readAdoDate(text(field(m, startField)), timezone),
     readAdoDate(text(field(m, endField)), timezone),
   );
-  if (range.kind === 'range') return range;
-  m.log.skip(m.item.id, range.kind, SYNC_DATE_SKIPS[range.kind]);
-  return null;
+  if (range.kind === 'bad_dates') {
+    m.log.skip(m.item.id, 'bad_dates', SYNC_DATE_SKIPS.bad_dates);
+    return null;
+  }
+  const state = readState(m);
+  if (range.kind === 'range') return { ...state, start: range.start, end: range.end };
+  if (state.stateCategory === 'done' || state.stateCategory === 'removed') {
+    m.log.skip(m.item.id, 'no_dates', SYNC_DATE_SKIPS.no_dates_closed);
+    return null;
+  }
+  m.log.warn(m.item.id, 'no_dates', ADO_DATE_WARNINGS.no_dates);
+  return { ...state, start: null, end: null };
 }
 
 function readState(m: Mapping): Pick<NewWorkItem, 'rawState' | 'stateCategory'> {
@@ -175,11 +186,11 @@ export function assigneeEmails(members: readonly TeamMemberIdentity[]): string[]
   ];
 }
 
-/** Maps one Task; never throws: dateless or invalid-date items are skipped (`workItem: null`). */
+/** Maps one Task; open undated Tasks go to Backlog, while bad dates or closed undated Tasks are skipped. */
 export function mapWorkItem(item: AdoWorkItem, ctx: MapWorkItemContext): MappedWorkItem {
   const m: Mapping = { item, ctx, log: problemLog(ADO_SYNC_SHEET) };
-  const range = readDates(m);
-  if (range === null) return { workItem: null, allocation: null, problems: m.log.problems };
+  const datesAndState = readDatesAndState(m);
+  if (datesAndState === null) return { workItem: null, allocation: null, problems: m.log.problems };
   const externalId = String(item.id);
   const key = `id:${externalId}`;
   const workItem: NewWorkItem = {
@@ -189,9 +200,7 @@ export function mapWorkItem(item: AdoWorkItem, ctx: MapWorkItemContext): MappedW
     url: adoWorkItemUrl(itemProjectUrl(item, ctx.organizationUrl), externalId),
     title: readTitle(m),
     type: text(field(m, F.type)) || 'Task',
-    ...readState(m),
-    start: range.start,
-    end: range.end,
+    ...datesAndState,
     remainingDays:
       readEffort(text(field(m, F.remaining)), ctx) ?? readEffort(text(field(m, F.estimate)), ctx),
     estimateDays: null,

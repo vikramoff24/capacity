@@ -39,6 +39,8 @@ export interface TaskQueryParams {
   endField: string;
   /** Only Tasks changed since this ISO timestamp when given. */
   changedSince: string | null;
+  /** States in `done` or `removed` categories; undated Tasks in these states are excluded. */
+  closedStates?: readonly string[];
 }
 
 export interface AzureDevOpsClient {

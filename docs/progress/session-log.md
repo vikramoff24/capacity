@@ -93,6 +93,14 @@ Append a new entry at the bottom at the end of every session.
 - **Browser note:** started `pnpm dev` (port 3001; port 3000 already held by PID `50816`), but the sandboxed browser could not complete Clerk login because `https://patient-chipmunk-7678.clerk.accounts.dev` → `localhost` handshake redirect was blocked (`NAVIGATION_BLOCKED`).
 - **Verified:** `tokens:check`, `typecheck`, `lint --max-warnings 0`, `vitest run --coverage`, `test:bench`, `SKIP_ENV_VALIDATION=1 pnpm build`, `pnpm size`, `pnpm audit --prod`, and `pnpm e2e` (`503 passed`).
 
+## 2026-12-05 (Phase 1 QA Stream 1) · Antigravity · ADO undated backlog sync, custom states, import & settings fixes (`fix/sync-import-and-states`)
+- **Done:** fixed Phase 1 live QA issues `#1`, `#2`, `#4`, `#8`, `#9`, `#13`, and `#31` (state select `id`/`name`):
+  - Sync open undated ADO Tasks to Backlog (`start: null, end: null`, excluding Done/Removed states) while keeping `StoryPoints` unmapped and auto-registering unknown ADO states (default `in_progress`) in `state_mappings`.
+  - Added manual custom state creation in Settings (`Add state`), fixed state select `id`/`name` accessibility, and invalidated `['settings', 'current']`.
+  - Made `/settings/import` SSR-safe with `React.lazy`, mapped Excel `Role / Skill` to `person.skills` without overwriting non-empty `role`, and improved import parsing/error feedback.
+- **Decisions:** recorded Lead Decisions A1–A4 + Stream 2 edit-person safeguard note in `docs/progress/decisions.md`.
+- **Verified:** `SKIP_ENV_VALIDATION=1 pnpm build`, `pnpm size` (all routes <= 196.39 kB), and `pnpm e2e` (`503 passed`); pushing triggers `.husky/pre-push` (`progress:check`, `tokens:check`, `typecheck`, `lint`, `test --coverage`, `test:bench`). (Note: pre-existing `pnpm audit --prod` reports 1 moderate transitive advisory on `glob@7.2.3` via `exceljs@4.4.0`.)
+
 ## 2026-12-05 (Phase 1 QA Stream 2) · Antigravity · Work items, People deactivation, Leave/Holidays CRUD & touch targets (`fix/work-people-leave-ui`)
 - **Done:** fixed Phase 1 live QA issues `#5`, `#7`, `#10`, `#11a`/`#11b`, `#22`, `#23`, `#24`, `#25a`, `#26`, `#29`, `#30` (Work/People/Leave controls), and `#31` (`PersonDialog` focus close):
   - Added atomic `saveWorkItemDetails`, "Add work item" modal with optional assignee, disconnected Sync now disabled state, no stale table flash on tab switch, clarified overdue unpinned effort (`100%/day`) copy, accurate non-drag copy, and `<1100px` stacking / 44px controls.

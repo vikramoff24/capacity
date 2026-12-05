@@ -17,7 +17,12 @@ const actions = vi.hoisted(() => ({
     replaceAzureDevOpsToken: vi.fn(),
     disconnectAzureDevOps: vi.fn(),
   },
-  settings: { updateTeamSettings: vi.fn(), setStateMapping: vi.fn(), setUserSettings: vi.fn() },
+  settings: {
+    updateTeamSettings: vi.fn(),
+    setStateMapping: vi.fn(),
+    addStateMapping: vi.fn(),
+    setUserSettings: vi.fn(),
+  },
   sync: { syncNow: vi.fn() },
   router: { refresh: vi.fn() },
   theme: { theme: 'system', setTheme: vi.fn() },
