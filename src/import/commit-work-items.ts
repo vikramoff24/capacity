@@ -5,7 +5,7 @@
  * unique key); one without (an unlinked Excel tracker row) is `(organisation, team, source, normalised
  * title)` among that source's items with no external id. An allocation is `(work item, person)`.
  */
-import { and, eq, inArray, isNull, notInArray, or } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, isNull, notInArray, or, type SQL } from 'drizzle-orm';
 
 import { allocations, workItems, type WorkItemSource } from '@/db/schema';
 import { excluded } from '@/db/scoped';
@@ -96,20 +96,37 @@ export async function commitWorkItems(
   return new Map(items.map((i) => [i.key, resolve(ids, sourceKey(i.source, i.key), 'work item')]));
 }
 
+export interface MissingScope {
+  sources: WorkItemSource[];
+  ids: string[];
+  /** When `azure_devops` is present, scopes missing-flagging to live items (`true`) or CSV items (`false`). */
+  adoHasUrl?: boolean;
+}
+
+function sourceScope(sources: WorkItemSource[], adoHasUrl: boolean | undefined): SQL | undefined {
+  if (adoHasUrl === undefined || !sources.includes('azure_devops')) {
+    return inArray(workItems.source, sources);
+  }
+  const adoScope = and(
+    eq(workItems.source, 'azure_devops'),
+    adoHasUrl ? isNotNull(workItems.url) : isNull(workItems.url),
+  );
+  const others = sources.filter((s) => s !== 'azure_devops');
+  return others.length === 0 ? adoScope : or(adoScope, inArray(workItems.source, others));
+}
+
 /**
  * Flags the team's items of the imported sources that this import didn't contain (never deletes them).
- * Only the same source: an Excel import never flags Azure DevOps items. Returns how many were flagged.
+ * Only the same source (and for `azure_devops`, live items with URLs vs CSV items without URLs): an Excel
+ * import never flags Azure DevOps items, and ad-hoc CSVs never flag live-synced items. Returns how many were flagged.
  */
-export async function markMissing(
-  ctx: CommitContext,
-  present: { sources: WorkItemSource[]; ids: string[] },
-): Promise<number> {
+export async function markMissing(ctx: CommitContext, present: MissingScope): Promise<number> {
   if (present.sources.length === 0) return 0;
   const flagged = await ctx.org.updateWhere(
     workItems,
     and(
       eq(workItems.teamId, ctx.teamId),
-      inArray(workItems.source, present.sources),
+      sourceScope(present.sources, present.adoHasUrl),
       eq(workItems.isMissingFromLastImport, false),
       notInArray(workItems.id, present.ids),
     ),

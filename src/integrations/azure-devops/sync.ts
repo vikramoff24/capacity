@@ -10,15 +10,14 @@
  * 4. records the run and updates the connection: a token error stops it, a passing error leaves it connected;
  * 5. logs one structured line. The token is decrypted only to build the client and is never logged.
  */
-import { and, eq, inArray, notInArray } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, notInArray } from 'drizzle-orm';
 
 import type { Database } from '@/db/client';
 import { resolveTeam, type TeamRow } from '@/db/load-input';
 import { people, stateMappings, workItems } from '@/db/schema';
 import { type Scoped, scoped } from '@/db/scoped';
-import { commitImport } from '@/import/commit';
-import type { ImportPreview } from '@/import/types';
-import { DEFAULT_STATE_MAP } from '@/lib/domain';
+import { commitSyncImport } from '@/import/commit';
+import type { StateCategory } from '@/lib/domain';
 import { type Logger, logger } from '@/lib/logger';
 import { getToday } from '@/lib/today';
 
@@ -33,9 +32,18 @@ import {
   SYNC_OVERLAP_MINUTES,
 } from './constants';
 import { assigneeEmails, type MappedWorkItem, mapWorkItem, type MapWorkItemContext } from './map-work-item';
+import {
+  buildSyncPreview,
+  closedStateNames,
+  mergeOrgStateMap,
+  persistUnknownStates,
+  type SyncProblemDetail,
+  toSyncProblemDetails,
+} from './state-mappings';
 import { finishRun, type RunCounts, type SkipReason, startRun, type SyncTrigger } from './sync-runs';
 import type { AdoConnectionConfig, AdoWorkItem, AzureDevOpsClient } from './types';
 
+export type { SyncProblemDetail } from './state-mappings';
 export type { SyncTrigger } from './sync-runs';
 
 export interface SyncOptions {
@@ -47,10 +55,16 @@ export interface SyncOptions {
   log?: Logger;
 }
 
-/** Counts are rows written by the commit (work items and their allocations together). */
+/** Counts are work items written by the commit (not allocation rows). */
 export type SyncRunResult =
   | { status: 'skipped'; reason: SkipReason }
-  | ({ status: 'ok' | 'partial'; runId: string; problems: number; reconciled: boolean } & RunCounts)
+  | ({
+      status: 'ok' | 'partial';
+      runId: string;
+      problems: number;
+      problemDetails: SyncProblemDetail[];
+      reconciled: boolean;
+    } & RunCounts)
   | { status: 'failed'; runId: string; errorCode: string };
 
 interface SyncContext {
@@ -97,30 +111,38 @@ async function parentTitles(client: AzureDevOpsClient, items: AdoWorkItem[]): Pr
 async function mapContext(
   ctx: SyncContext,
   client: AzureDevOpsClient,
-  { items, members }: { items: AdoWorkItem[]; members: PersonRow[] },
+  {
+    items,
+    members,
+    stateMap,
+  }: { items: AdoWorkItem[]; members: PersonRow[]; stateMap: Readonly<Record<string, StateCategory>> },
 ): Promise<MapWorkItemContext> {
-  const { conn, team, org } = ctx;
-  const [parents, own] = await Promise.all([parentTitles(client, items), org.select(stateMappings)]);
+  const { conn, team } = ctx;
+  const parents = await parentTitles(client, items);
   return {
     timezone: team.timezone,
     effortUnit: conn.effortUnit,
     hoursPerDay: team.hoursPerDay,
     startField: conn.startField,
     endField: conn.endField,
-    stateMap: { ...DEFAULT_STATE_MAP, ...Object.fromEntries(own.map((m) => [m.rawState, m.category])) },
+    stateMap,
     people: members.map((p) => ({ name: p.name, email: p.email, adoIdentity: p.adoIdentity })),
     organizationUrl: conn.organizationUrl,
     parentTitles: parents,
   };
 }
 
-/** Flags the team's synced items whose Task is no longer in scope; unflags those that are back. */
+/** Flags the team's live-synced items (with ADO URLs) whose Task is no longer in scope; unflags those that are back. */
 async function reconcile(
   ctx: SyncContext,
   { taskIds, hasAssignees }: { taskIds: number[]; hasAssignees: boolean },
 ): Promise<number> {
   if (!hasAssignees) return 0;
-  const ours = and(eq(workItems.teamId, ctx.team.id), eq(workItems.source, 'azure_devops'));
+  const ours = and(
+    eq(workItems.teamId, ctx.team.id),
+    eq(workItems.source, 'azure_devops'),
+    isNotNull(workItems.url),
+  );
   if (taskIds.length === 0) {
     const flagged = await ctx.org.updateWhere(
       workItems,
@@ -150,7 +172,9 @@ async function missingLocalIds(ctx: SyncContext, all: number[] | null): Promise<
     workItems,
     and(eq(workItems.teamId, ctx.team.id), eq(workItems.source, 'azure_devops')),
   );
-  const known = new Set(stored.filter((w) => !w.isMissingFromLastImport).map((w) => w.externalId));
+  const known = new Set(
+    stored.filter((w) => !w.isMissingFromLastImport && w.url !== null).map((w) => w.externalId),
+  );
   return all.filter((id) => !known.has(String(id)));
 }
 
@@ -158,30 +182,24 @@ async function missingLocalIds(ctx: SyncContext, all: number[] | null): Promise<
 async function queryIds(
   ctx: SyncContext,
   client: AzureDevOpsClient,
-  { now, trigger, assignees }: { now: Date; trigger: SyncTrigger; assignees: readonly string[] },
+  {
+    now,
+    trigger,
+    assignees,
+    closedStates,
+  }: { now: Date; trigger: SyncTrigger; assignees: readonly string[]; closedStates: readonly string[] },
 ) {
   const { lastSuccessAt, startField, endField } = ctx.conn;
   const changedSince =
     lastSuccessAt === null
       ? null
       : new Date(lastSuccessAt.getTime() - SYNC_OVERLAP_MINUTES * MS_PER_MINUTE).toISOString();
-  const base = { assignees, startField, endField };
+  const base = { assignees, startField, endField, closedStates };
   const changed = await client.queryTaskIds({ ...base, changedSince });
   const shouldReconcile = trigger === 'manual' || isReconcileDue(lastSuccessAt, now);
   if (!shouldReconcile) return { changed, all: null };
   const all = changedSince === null ? changed : await client.queryTaskIds({ ...base, changedSince: null });
   return { changed, all };
-}
-
-function buildPreview(mapped: readonly MappedWorkItem[]): ImportPreview {
-  return {
-    people: [],
-    leaves: [],
-    holidays: [],
-    workItems: mapped.flatMap((m) => (m.workItem ? [m.workItem] : [])),
-    allocations: mapped.flatMap((m) => (m.workItem && m.allocation ? [m.allocation] : [])),
-    problems: mapped.flatMap((m) => m.problems),
-  };
 }
 
 function presentAfterSkips(all: number[] | null, mapped: readonly MappedWorkItem[]): number[] | null {
@@ -194,32 +212,44 @@ function presentAfterSkips(all: number[] | null, mapped: readonly MappedWorkItem
   return all.filter((id) => !skippedIds.has(String(id)));
 }
 
-/** Fetches, maps and commits the changed Tasks, then reconciles when due. Throws `AdoError` on API failure. */
+/** Fetches, maps and commits the changed Tasks, registers unknown states, then reconciles when due. */
 async function pull(ctx: SyncContext, opts: SyncOptions) {
   const client = clientFor(ctx.conn, opts);
-  const members = await ctx.org.select(people, eq(people.teamId, ctx.team.id));
+  const [members, ownMappings] = await Promise.all([
+    ctx.org.select(people, eq(people.teamId, ctx.team.id)),
+    ctx.org.select(stateMappings),
+  ]);
+  const stateMap = mergeOrgStateMap(ownMappings);
   const assignees = assigneeEmails(members);
-  const { changed, all } = await queryIds(ctx, client, { now: opts.now, trigger: opts.trigger, assignees });
+  const { changed, all } = await queryIds(ctx, client, {
+    now: opts.now,
+    trigger: opts.trigger,
+    assignees,
+    closedStates: closedStateNames(stateMap),
+  });
   const toFetch = [...new Set([...changed, ...(await missingLocalIds(ctx, all))])];
   const fields = [...new Set([...ADO_TASK_FIELDS, ctx.conn.startField, ctx.conn.endField])];
   const items = toFetch.length === 0 ? [] : await client.getWorkItems(toFetch, fields);
-  const mapCtx = await mapContext(ctx, client, { items, members });
+  const mapCtx = await mapContext(ctx, client, { items, members, stateMap });
   const mapped = items.map((item) => mapWorkItem(item, mapCtx));
-  const preview = buildPreview(mapped);
+  const preview = buildSyncPreview(mapped);
   const scope = { orgId: ctx.orgId, teamId: ctx.team.id, markMissing: false };
   const committed =
-    preview.workItems.length === 0 ? NOTHING_COMMITTED : await commitImport(ctx.db, scope, preview);
+    preview.workItems.length === 0 ? NOTHING_COMMITTED : await commitSyncImport(ctx.db, scope, preview);
+  await persistUnknownStates(ctx.org, preview.workItems, stateMap);
   const presentIds = presentAfterSkips(all, mapped);
   const markedMissing =
     presentIds === null
       ? 0
       : await reconcile(ctx, { taskIds: presentIds, hasAssignees: assignees.length > 0 });
-  const skipped = preview.problems.filter((p) => p.skipped).length;
+  const problemDetails = toSyncProblemDetails(preview);
+  const skipped = problemDetails.filter((p) => p.skipped).length;
   return {
     ...committed,
     markedMissing,
     skipped,
-    problems: preview.problems.length,
+    problems: problemDetails.length,
+    problemDetails,
     reconciled: all !== null,
   };
 }
@@ -233,13 +263,13 @@ async function syncConnection(ctx: SyncContext, opts: SyncOptions): Promise<Sync
   const t0 = performance.now();
   const finishedAt = () => new Date(opts.now.getTime() + Math.round(performance.now() - t0));
   try {
-    const { problems, reconciled, ...counts } = await pull(ctx, opts);
+    const { problems, problemDetails, reconciled, ...counts } = await pull(ctx, opts);
     const outcome = counts.skipped > 0 ? 'partial' : 'ok';
     await finishRun(ctx.db, ctx.conn, {
       runId,
       end: { outcome, startedAt: opts.now, finishedAt: finishedAt(), ...counts },
     });
-    return { status: outcome, runId, problems, reconciled, ...counts };
+    return { status: outcome, runId, problems, problemDetails, reconciled, ...counts };
   } catch (error) {
     const errorCode = error instanceof AdoError ? error.code : 'UNEXPECTED';
     // Only the error's name for unexpected errors: driver messages can quote row values.

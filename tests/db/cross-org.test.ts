@@ -27,7 +27,7 @@ import { scoped } from '@/db/scoped';
 import { confirmImport, previewImport } from '@/features/imports';
 import { createHoliday, createLeave, updateLeave } from '@/features/leave';
 import { createPerson, updatePerson } from '@/features/people';
-import { setStateMapping, setUserSettings, updateTeamSettings } from '@/features/settings';
+import { addStateMapping, setStateMapping, setUserSettings, updateTeamSettings } from '@/features/settings';
 import { createWorkItem, removeAllocation, setAllocation, updateWorkItem } from '@/features/work-items';
 import type { ActionResult } from '@/lib/errors';
 
@@ -123,6 +123,7 @@ const ACTIONS: [string, () => Promise<ActionResult<unknown>>][] = [
 /** Actions with no id to point at A: B's call only touches B. */
 const OWN_ONLY: [string, () => Promise<ActionResult<unknown>>][] = [
   ['setStateMapping', () => setStateMapping({ rawState: 'New', category: 'done' })],
+  ['addStateMapping', () => addStateMapping({ rawState: 'Code Review', category: 'in_progress' })],
   ['setUserSettings', () => setUserSettings({ reduceMotion: true })],
 ];
 

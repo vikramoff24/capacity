@@ -66,7 +66,7 @@ export function ConnectionDetails({ view, connection, onReplace }: ConnectionDet
     sync.mutate(undefined, {
       onSuccess: (result) =>
         void notify.success(
-          result.status === 'running' ? COPY.syncRunning : COPY.syncResult(result.created + result.updated),
+          result.status === 'running' ? COPY.syncRunning : COPY.syncResult(result.created, result.updated),
         ),
       onError: () => void queryClient.invalidateQueries({ queryKey: queryKeys.settings(teamId) }),
     });

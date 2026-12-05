@@ -80,7 +80,7 @@ describe('sheet layout', () => {
     const buf = new Uint8Array(await wb.xlsx.writeBuffer()).slice().buffer;
     const p = await parseTrackerWorkbook(buf, { includeAssignments: false });
     expect(p.people).toEqual([
-      { key: 'aditya', name: 'Aditya', role: null, team: null, active: false, sourceRow: 4 },
+      { key: 'aditya', name: 'Aditya', role: null, skills: [], team: null, active: false, sourceRow: 4 },
     ]);
   });
 

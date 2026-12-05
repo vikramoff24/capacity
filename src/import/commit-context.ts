@@ -10,6 +10,7 @@ export interface CommitContext {
   org: Scoped;
   teamId: string;
   tally: { created: number; updated: number };
+  workItemTally: { created: number; updated: number };
 }
 
 /** `coalesce(excluded.col, col)`: the import's value when it has one, else the row keeps its own. */

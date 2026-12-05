@@ -77,8 +77,8 @@ const adoPreview = (ids: string[]): ImportPreview => ({
 
 const excelPreview: ImportPreview = {
   people: [
-    { key: 'yasir', name: 'Yasir', role: 'Dev', team: null, active: true, sourceRow: 4 },
-    { key: 'vishok', name: 'Vishok', role: 'QA', team: null, active: true, sourceRow: 5 },
+    { key: 'yasir', name: 'Yasir', role: 'Dev', skills: ['Dev'], team: null, active: true, sourceRow: 4 },
+    { key: 'vishok', name: 'Vishok', role: 'QA', skills: ['QA'], team: null, active: true, sourceRow: 5 },
   ],
   leaves: [
     {
