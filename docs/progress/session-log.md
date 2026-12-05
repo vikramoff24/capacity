@@ -100,3 +100,11 @@ Append a new entry at the bottom at the end of every session.
   - Made `/settings/import` SSR-safe with `React.lazy`, mapped Excel `Role / Skill` to `person.skills` without overwriting non-empty `role`, and improved import parsing/error feedback.
 - **Decisions:** recorded Lead Decisions A1–A4 + Stream 2 edit-person safeguard note in `docs/progress/decisions.md`.
 - **Verified:** `SKIP_ENV_VALIDATION=1 pnpm build`, `pnpm size` (all routes <= 196.39 kB), and `pnpm e2e` (`503 passed`); pushing triggers `.husky/pre-push` (`progress:check`, `tokens:check`, `typecheck`, `lint`, `test --coverage`, `test:bench`). (Note: pre-existing `pnpm audit --prod` reports 1 moderate transitive advisory on `glob@7.2.3` via `exceljs@4.4.0`.)
+
+## 2026-12-05 (Phase 1 QA Stream 2) · Antigravity · Work items, People deactivation, Leave/Holidays CRUD & touch targets (`fix/work-people-leave-ui`)
+- **Done:** fixed Phase 1 live QA issues `#5`, `#7`, `#10`, `#11a`/`#11b`, `#22`, `#23`, `#24`, `#25a`, `#26`, `#29`, `#30` (Work/People/Leave controls), and `#31` (`PersonDialog` focus close):
+  - Added atomic `saveWorkItemDetails`, "Add work item" modal with optional assignee, disconnected Sync now disabled state, no stale table flash on tab switch, clarified overdue unpinned effort (`100%/day`) copy, accurate non-drag copy, and `<1100px` stacking / 44px controls.
+  - Enabled deactivate/reactivate (`Active` switch + `Inactive` filter) on People, preserved optional `adoIdentity` on unlinked member edits, restored `PersonDialog` focus outside `aria-hidden`, and ensured 44px mobile search input.
+  - Added leave Edit, Delete, and Approve/Reject actions, Holiday Edit and Delete actions, working-day impact preview excluding weekends/holidays, tablet/mobile row wrapping fixes on `LeaveRegister`/`HolidaysCard` (`xl:grid-cols-[2fr_1fr]`), and 44px touch targets on Leave.
+- **Decisions:** recorded Lead Decisions A1–A4 + Stream 2 edit-person safeguard note in `docs/progress/decisions.md`.
+- **Verified:** `SKIP_ENV_VALIDATION=1 pnpm build`, `pnpm size` (all routes <= 196.45 kB), and `pnpm e2e` (`503 passed`); pushing runs `.husky/pre-push` (`progress:check`, `tokens:check`, `typecheck`, `lint`, `test --coverage`, `test:bench`).

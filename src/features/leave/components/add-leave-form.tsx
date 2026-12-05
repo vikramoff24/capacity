@@ -26,7 +26,7 @@ const STATUS_CHOICES = [
 
 /** The impact line: what the draft would do, from the server's `itemHealth` (canvas "Add leave"). */
 function ImpactLine({ view, values }: { view: LeaveView; values: AddLeaveFormValues }) {
-  const valid = addLeaveFormSchema.safeParse(values).success;
+  const valid = view.people.length > 0 && addLeaveFormSchema.safeParse(values).success;
   const draft = valid
     ? {
         personId: values.personId,
@@ -63,16 +63,17 @@ interface AddLeaveFormProps {
 export function AddLeaveForm({ view, onSaved }: AddLeaveFormProps) {
   const create = useCreateLeave();
   const day = view.month === view.today.slice(0, 7) ? view.today : (view.days[0]?.date ?? view.today);
+  const defaults: AddLeaveFormValues = {
+    personId: view.people[0]?.id ?? '',
+    type: 'Annual',
+    from: day,
+    to: day,
+    halfLast: false,
+    status: 'approved',
+  };
   const form = useForm<AddLeaveFormValues>({
     resolver: zodResolver(addLeaveFormSchema),
-    defaultValues: {
-      personId: view.people[0]?.id ?? '',
-      type: 'Annual',
-      from: day,
-      to: day,
-      halfLast: false,
-      status: 'approved',
-    },
+    defaultValues: defaults,
   });
   const values = form.watch();
   const { errors } = form.formState;
@@ -92,7 +93,7 @@ export function AddLeaveForm({ view, onSaved }: AddLeaveFormProps) {
       {
         onSuccess: () => {
           void notify.success(COPY.saved);
-          form.reset({ ...v });
+          form.reset(defaults);
           onSaved?.();
         },
       },

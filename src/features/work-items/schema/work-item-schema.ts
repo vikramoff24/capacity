@@ -36,11 +36,18 @@ export const updateWorkItemSchema = z.object({
   notes: notes.optional(),
 });
 
-export const setAllocationSchema = z.object({
-  workItemId: z.uuid(),
+export const allocationShareSchema = z.object({
   personId: z.uuid(),
   /** Pinned share of the person's day in % (50 = half time); `null` follows the effort / flat 100 %. */
   pinnedPct: z.number().min(0).max(MAX_PINNED_PCT).nullable(),
+});
+
+export const setAllocationSchema = allocationShareSchema.extend({
+  workItemId: z.uuid(),
+});
+
+export const saveWorkItemDetailsSchema = updateWorkItemSchema.extend({
+  allocations: z.array(allocationShareSchema).default([]),
 });
 
 export const removeAllocationSchema = z.object({ id: z.uuid() });
@@ -48,4 +55,5 @@ export const removeAllocationSchema = z.object({ id: z.uuid() });
 export type CreateWorkItemInput = z.input<typeof createWorkItemSchema>;
 export type UpdateWorkItemInput = z.input<typeof updateWorkItemSchema>;
 export type SetAllocationInput = z.input<typeof setAllocationSchema>;
+export type SaveWorkItemDetailsInput = z.input<typeof saveWorkItemDetailsSchema>;
 export type RemoveAllocationInput = z.input<typeof removeAllocationSchema>;

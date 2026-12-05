@@ -26,6 +26,11 @@ const DetailsForm = dynamic(() => import('./work-item-details-form'), {
   loading: () => <div aria-hidden="true" className="h-64" />,
 });
 
+const hasOverdueUnpinnedEffort = (row: WorkItemRow): boolean =>
+  row.health === 'overdue' &&
+  (row.remainingDays ?? row.estimateDays) !== null &&
+  row.assignees.some((a) => a.pinnedPct === null);
+
 function Tile({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-control bg-background p-3">
@@ -71,7 +76,7 @@ function Dates({ row, currentYear, syncedMinutesAgo }: PanelProps) {
   return <p className="rounded-control bg-background p-3 text-sm">{datesText(row, currentYear)}</p>;
 }
 
-function DailyLoad({ pct }: { pct: number | null }) {
+function DailyLoad({ pct, overdueNote }: { pct: number | null; overdueNote: boolean }) {
   const reduced = useReducedMotion();
   if (pct === null) return null;
   return (
@@ -89,6 +94,7 @@ function DailyLoad({ pct }: { pct: number | null }) {
           {WORK_ITEMS_COPY.perDay(pct)}
         </div>
       </div>
+      {overdueNote && <p className="text-xs text-muted-foreground">{COPY.overdueEffortNote}</p>}
     </div>
   );
 }
@@ -124,7 +130,7 @@ export function WorkItemPanel(props: PanelProps) {
         <div className="text-xs text-muted-foreground">{row.nudge ? COPY.datesMovable : COPY.dates}</div>
         <Dates {...props} />
       </section>
-      <DailyLoad pct={row.dailyLoadPct} />
+      <DailyLoad pct={row.dailyLoadPct} overdueNote={hasOverdueUnpinnedEffort(row)} />
       <p className="text-sm text-muted-foreground">{healthExplanation(row)}</p>
       {row.isMissingFromLastImport && <p className="text-sm">{COPY.missing}</p>}
       <DetailsForm key={row.id} row={row} />

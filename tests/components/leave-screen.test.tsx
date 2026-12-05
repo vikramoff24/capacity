@@ -13,7 +13,11 @@ import './dom-setup';
 const actions = vi.hoisted(() => ({
   createLeave: vi.fn(),
   updateLeave: vi.fn(),
+  updateLeaveStatus: vi.fn(),
+  deleteLeave: vi.fn(),
   createHoliday: vi.fn(),
+  updateHoliday: vi.fn(),
+  deleteHoliday: vi.fn(),
   previewLeaveImpact: vi.fn(),
 }));
 vi.mock('@/features/leave/actions/leave-actions', () => actions);

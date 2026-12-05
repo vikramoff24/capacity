@@ -23,7 +23,10 @@ function NameLink({ row }: { row: PersonRow }) {
   return (
     <Link
       href={timelineHref(row.slug)}
-      className="inline-flex min-h-11 items-center gap-2.5 rounded-control outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+      className={cn(
+        'inline-flex min-h-11 items-center gap-2.5 rounded-control outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring',
+        !row.isActive && 'text-muted-foreground',
+      )}
     >
       <InitialsAvatar initials={row.initials} tone="quiet" />
       <span>{row.name}</span>
@@ -82,7 +85,7 @@ export function PeopleTable({ rows, onEdit }: PeopleListProps) {
                 </td>
                 <td>{row.skills.join(', ') || '—'}</td>
                 <td>
-                  <WeekLoad ratio={row.thisWeek} />
+                  {row.isActive ? <WeekLoad ratio={row.thisWeek} /> : <span className="text-muted-foreground">—</span>}
                 </td>
                 <td className="max-w-52 truncate" title={taskText}>
                   {taskText}
@@ -135,7 +138,7 @@ export function PeopleCards({ rows, onEdit }: PeopleListProps) {
             </div>
             <p className="truncate text-xs text-muted-foreground">{currentTaskText(row)}</p>
             <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-              <WeekLoad ratio={row.thisWeek} className="text-xs" />
+              {row.isActive ? <WeekLoad ratio={row.thisWeek} className="text-xs" /> : <span>—</span>}
               {row.adoIdentity && <span className="truncate">{row.adoIdentity}</span>}
             </div>
           </div>

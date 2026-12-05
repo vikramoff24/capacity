@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { PlusIcon, SearchIcon } from 'lucide-react';
 import dynamic from 'next/dynamic';
@@ -25,7 +25,7 @@ type DialogState = { mode: 'closed' } | { mode: 'add' } | { mode: 'edit'; person
 
 function SearchBox({ value, onChange }: { value: string; onChange: (q: string) => void }) {
   return (
-    <label className="flex h-11 items-center gap-2 rounded-pill border border-border bg-card px-3.5 shadow-card focus-within:ring-2 focus-within:ring-ring max-app:w-full app:h-10">
+    <label className="flex min-h-11 items-center gap-2 rounded-pill border border-border bg-card px-3.5 shadow-card focus-within:ring-2 focus-within:ring-ring max-app:w-full">
       <SearchIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
       <span className="sr-only">{PEOPLE_COPY.searchLabel}</span>
       <input
@@ -33,7 +33,7 @@ function SearchBox({ value, onChange }: { value: string; onChange: (q: string) =
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={PEOPLE_COPY.searchPlaceholder}
-        className="w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-muted-foreground app:w-48"
+        className="min-h-11 w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-muted-foreground app:w-48"
       />
     </label>
   );
@@ -57,7 +57,7 @@ function PeopleList({
         role="status"
         className="rounded-card bg-card p-card text-center text-sm text-muted-foreground shadow-card"
       >
-        {PEOPLE_COPY.noMatch}
+        {filter === 'inactive' ? PEOPLE_COPY.noMatchInactive : PEOPLE_COPY.noMatch}
       </p>
     );
   }
@@ -81,15 +81,30 @@ function EmptyTeam({ onAdd }: { onAdd: (trigger?: HTMLElement | null) => void })
 }
 
 /**
- * People (canvas "People"): search, filter chips (All, Busy, On leave, Overloaded, Free) and the team table
- * (cards on phones), plus Add/Edit person. The filter and search live in the URL (`?filter=on-leave&q=`).
+ * People (canvas "People"): search, filter chips (All, Busy, On leave, Overloaded, Free, Inactive) and the
+ * team table (cards on phones), plus Add/Edit person. The filter and search live in the URL.
  */
 export function PeopleScreen() {
   const query = usePeople();
   const [{ filter, q }, setParams] = useQueryStates(peopleSearchParams);
   const [dialog, setDialog] = useState<DialogState>({ mode: 'closed' });
-  /* The dialog unmounts when it closes, so focus goes back to the button that opened it by hand (QA-11). */
+  /* Focus is restored in useEffect after PersonDialog unmounts and hideOthers removes aria-hidden (QA-11). */
   const opener = useRef<HTMLElement | null>(null);
+  const addButtonRef = useRef<HTMLButtonElement | null>(null);
+  const wasOpen = useRef(false);
+
+  useEffect(() => {
+    if (dialog.mode !== 'closed') {
+      wasOpen.current = true;
+      return;
+    }
+    if (wasOpen.current) {
+      wasOpen.current = false;
+      const target = opener.current?.isConnected ? opener.current : addButtonRef.current;
+      target?.focus();
+    }
+  }, [dialog.mode]);
+
   const rememberOpener = (trigger?: HTMLElement | null) => {
     opener.current =
       trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
@@ -103,10 +118,7 @@ export function PeopleScreen() {
     setDialog({ mode: 'edit', person });
   };
   const closeDialog = (open: boolean) => {
-    if (!open) {
-      setDialog({ mode: 'closed' });
-      requestAnimationFrame(() => opener.current?.focus());
-    }
+    if (!open) setDialog({ mode: 'closed' });
   };
   const counts = query.data ? filterCounts(query.data.people) : null;
   const chips = PEOPLE_FILTERS.map((value) => ({
@@ -123,8 +135,9 @@ export function PeopleScreen() {
           <SearchBox value={q} onChange={(next) => void setParams({ q: next || null })} />
           {/* Desktop: beside the search. Phones: the canvas's yellow floating button above the bottom nav (QA-16). */}
           <Button
+            ref={addButtonRef}
             type="button"
-            className="h-11 rounded-pill px-4 max-app:fixed max-app:right-4.5 max-app:bottom-24 max-app:z-20 max-app:h-13 max-app:bg-brand max-app:px-5 max-app:text-brand-foreground max-app:shadow-card max-app:hover:bg-brand/90 app:h-10"
+            className="min-h-11 rounded-pill px-4 max-app:fixed max-app:right-4.5 max-app:bottom-24 max-app:z-20 max-app:h-13 max-app:bg-brand max-app:px-5 max-app:text-brand-foreground max-app:shadow-card max-app:hover:bg-brand/90 app:h-10"
             onClick={(e) => openAdd(e.currentTarget)}
           >
             <PlusIcon className="size-4" aria-hidden />
@@ -141,7 +154,7 @@ export function PeopleScreen() {
       <QueryState
         query={query}
         errorMessage={PEOPLE_COPY.loadError}
-        isEmpty={(view) => view.counts.all === 0}
+        isEmpty={(view) => view.people.length === 0}
         empty={<EmptyTeam onAdd={openAdd} />}
         skeleton={<Skeleton className="h-96 w-full rounded-card bg-muted" />}
       >

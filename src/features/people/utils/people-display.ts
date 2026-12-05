@@ -8,6 +8,7 @@ const FILTER_STATUS: Record<Exclude<PeopleFilter, 'all'>, PersonStatus> = {
   'on-leave': 'on_leave',
   overloaded: 'overloaded',
   free: 'free',
+  inactive: 'inactive',
 };
 
 export const STATUS_LABEL: Record<PersonStatus, string> = {
@@ -24,26 +25,27 @@ export const FILTER_LABEL: Record<PeopleFilter, string> = {
   'on-leave': 'On leave',
   overloaded: 'Overloaded',
   free: 'Free',
+  inactive: 'Inactive',
 };
 
 const matchesFilter = (row: PersonRow, filter: PeopleFilter) =>
   filter === 'all' || row.status === FILTER_STATUS[filter];
 
-/** Active people under the chip `filter` whose name, role or skills contain `q` (any case). */
+/** Active people (or inactive when `filter === 'inactive'`) whose name, role or skills contain `q`. */
 export function filterPeople(
   rows: PersonRow[],
   { filter, q }: { filter: PeopleFilter; q: string },
 ): PersonRow[] {
   const needle = q.trim().toLowerCase();
-  return rows.filter(
+  const pool = filter === 'inactive' ? rows.filter((r) => !r.isActive) : rows.filter((r) => r.isActive);
+  return pool.filter(
     (row) =>
-      row.isActive &&
       matchesFilter(row, filter) &&
       [row.name, row.role ?? '', ...row.skills].some((text) => text.toLowerCase().includes(needle)),
   );
 }
 
-/** How many active people each chip shows (before the search). */
+/** How many people each chip shows (before search); `all` and status chips count active members. */
 export function filterCounts(rows: PersonRow[]): Record<PeopleFilter, number> {
   const active = rows.filter((r) => r.isActive);
   const count = (f: PeopleFilter) => active.filter((r) => matchesFilter(r, f)).length;
@@ -53,6 +55,7 @@ export function filterCounts(rows: PersonRow[]): Record<PeopleFilter, number> {
     'on-leave': count('on-leave'),
     overloaded: count('overloaded'),
     free: count('free'),
+    inactive: rows.filter((r) => !r.isActive).length,
   };
 }
 
