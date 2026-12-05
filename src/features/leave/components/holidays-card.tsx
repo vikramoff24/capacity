@@ -52,8 +52,8 @@ export function HolidaysCard({
         <ul>
           {view.holidays.map((h) => (
             <li key={h.date} className="border-t border-border py-2.5 text-sm">
-              <div className="flex items-center justify-between gap-2">
-                <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-32 flex-1">
                   <span>{h.name}</span>
                   <div className="text-xs text-muted-foreground">
                     {formatWeekday(h.date)} {formatDay(h.date, year)}
