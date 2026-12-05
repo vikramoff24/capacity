@@ -18,12 +18,14 @@ const actions = vi.hoisted(() => ({
     disconnectAzureDevOps: vi.fn(),
   },
   settings: { updateTeamSettings: vi.fn(), setStateMapping: vi.fn(), setUserSettings: vi.fn() },
+  teamSettings: { saveTeamSettings: vi.fn() },
   sync: { syncNow: vi.fn() },
   router: { refresh: vi.fn() },
   theme: { theme: 'system', setTheme: vi.fn() },
 }));
 vi.mock('@/features/settings/actions/azure-devops-actions', () => actions.ado);
 vi.mock('@/features/settings/actions/settings-actions', () => actions.settings);
+vi.mock('@/features/settings/actions/team-settings-actions', () => actions.teamSettings);
 vi.mock('@/features/settings/actions/sync-now-action', () => actions.sync);
 vi.mock('next/navigation', () => ({ useRouter: () => actions.router }));
 vi.mock('next-themes', () => ({ useTheme: () => actions.theme }));
@@ -90,6 +92,7 @@ beforeEach(() => {
   for (const fn of [
     ...Object.values(actions.ado),
     ...Object.values(actions.settings),
+    ...Object.values(actions.teamSettings),
     actions.sync.syncNow,
   ]) {
     fn.mockResolvedValue(ok({ id: 'x' }));
@@ -229,8 +232,9 @@ describe('SettingsScreen · team, mapping and appearance', () => {
     const friday = await screen.findByRole('button', { name: 'Fri' });
     expect(friday).toHaveAttribute('aria-pressed', 'true');
     await user.click(friday);
-    await waitFor(() => expect(actions.settings.updateTeamSettings).toHaveBeenCalled());
-    expect(actions.settings.updateTeamSettings.mock.calls[0]?.[0]).toMatchObject({
+    await waitFor(() => expect(actions.teamSettings.saveTeamSettings).toHaveBeenCalled());
+    expect(actions.teamSettings.saveTeamSettings.mock.calls[0]?.[0]).toMatchObject({
+      name: 'Frontend',
       workingWeekdays: [1, 2, 3, 4],
       hoursPerDay: 8,
       timezone: 'Asia/Kolkata',
@@ -243,7 +247,7 @@ describe('SettingsScreen · team, mapping and appearance', () => {
     renderScreen(<SettingsScreen />);
     await user.click(await screen.findByRole('button', { name: 'Mon' }));
     expect(await screen.findByText('Pick at least one working day')).toBeInTheDocument();
-    expect(actions.settings.updateTeamSettings).not.toHaveBeenCalled();
+    expect(actions.teamSettings.saveTeamSettings).not.toHaveBeenCalled();
   });
 
   it('steps hours and adds a skill', async () => {
@@ -251,14 +255,14 @@ describe('SettingsScreen · team, mapping and appearance', () => {
     renderScreen(<SettingsScreen />);
     await user.click(await screen.findByRole('button', { name: 'More hours' }));
     await waitFor(() =>
-      expect(actions.settings.updateTeamSettings).toHaveBeenLastCalledWith(
+      expect(actions.teamSettings.saveTeamSettings).toHaveBeenLastCalledWith(
         expect.objectContaining({ hoursPerDay: 8.5 }),
       ),
     );
     await user.click(screen.getByRole('button', { name: '+ Add skill' }));
     await user.type(screen.getByLabelText('New skill'), 'Accessibility{Enter}');
     await waitFor(() =>
-      expect(actions.settings.updateTeamSettings).toHaveBeenLastCalledWith(
+      expect(actions.teamSettings.saveTeamSettings).toHaveBeenLastCalledWith(
         expect.objectContaining({ skills: ['React', 'TypeScript', 'Accessibility'] }),
       ),
     );
