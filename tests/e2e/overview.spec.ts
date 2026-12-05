@@ -100,10 +100,11 @@ test.describe('Overview (mock mode)', () => {
       }
       await expect(page).toHaveURL(/\?week=2026-11-16/, { timeout: 1_000 });
     }).toPass({ timeout: 15_000 });
-    await expect(page.getByRole('region', { name: '16–22 Nov' })).toBeVisible();
+    await expect(page.getByRole('region', { name: '16–22 Nov', exact: true })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Capacity · 16–22 Nov' })).toBeVisible();
 
     await page.reload();
-    await expect(page.getByRole('region', { name: '16–22 Nov' })).toBeVisible();
+    await expect(page.getByRole('region', { name: '16–22 Nov', exact: true })).toBeVisible();
 
     await expect(async () => {
       if (new URL(page.url()).searchParams.has('week')) {
