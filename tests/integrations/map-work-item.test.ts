@@ -1,16 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_END_FIELD, DEFAULT_START_FIELD } from '@/db/schema';
-import {
-  iterationDateMap,
-  mapWorkItem,
-  type MapWorkItemContext,
-} from '@/integrations/azure-devops/map-work-item';
+import { mapWorkItem, type MapWorkItemContext } from '@/integrations/azure-devops/map-work-item';
 import type { AdoWorkItem } from '@/integrations/azure-devops/types';
 import { DEFAULT_STATE_MAP } from '@/lib/domain';
 
-const PROJECT_URL = 'https://dev.azure.com/mock-org/Vidal%20International';
-const SPRINT_24 = 'Vidal International\\Sprint 24';
+const ORG_URL = 'https://dev.azure.com/mock-org';
+const PROJECT_URL = `${ORG_URL}/Vidal%20International`;
 
 const ctx: MapWorkItemContext = {
   timezone: 'Asia/Kolkata',
@@ -18,16 +14,12 @@ const ctx: MapWorkItemContext = {
   hoursPerDay: 8,
   startField: DEFAULT_START_FIELD,
   endField: DEFAULT_END_FIELD,
-  iterationDates: iterationDateMap([
-    { path: SPRINT_24, startDate: '2026-11-16T00:00:00Z', finishDate: '2026-11-27T00:00:00Z' },
-    { path: 'Vidal International\\No dates', startDate: null, finishDate: '2026-11-27T00:00:00Z' },
-  ]),
   stateMap: DEFAULT_STATE_MAP,
   people: [
     { name: 'Yasir', email: 'yasir@example.com', adoIdentity: null },
     { name: 'Aditiya', email: null, adoIdentity: 'aditiya.k@example.com' },
   ],
-  projectUrl: PROJECT_URL,
+  organizationUrl: ORG_URL,
   parentTitles: new Map([[555, 'Travel certificate story']]),
 };
 
@@ -37,24 +29,24 @@ const item = (fields: Record<string, unknown>, id = 98324): AdoWorkItem => ({
   url: null,
   fields: {
     'System.Id': id,
+    'System.TeamProject': 'Vidal International',
     'System.WorkItemType': 'Task',
     'System.Title': 'New travel certificate in MVHI receipt',
     'System.State': 'Active',
-    'System.IterationPath': SPRINT_24,
     'Microsoft.VSTS.Scheduling.StartDate': '2026-11-09T18:30:00Z',
-    'Microsoft.VSTS.Scheduling.FinishDate': '2026-11-10T18:30:00Z',
+    'Custom.EndDate': '2026-11-10T18:30:00Z',
     ...fields,
   },
 });
 
 const NO_DATES = {
   'Microsoft.VSTS.Scheduling.StartDate': undefined,
-  'Microsoft.VSTS.Scheduling.FinishDate': undefined,
+  'Custom.EndDate': undefined,
 };
 
 describe('mapWorkItem', () => {
   it('turns UTC timestamps into team-timezone dates (2026-11-10T18:30:00Z is 11 Nov in Asia/Kolkata)', () => {
-    const { workItem, problems, datesFromSprint } = mapWorkItem(item({}), ctx);
+    const { workItem, problems } = mapWorkItem(item({}), ctx);
     expect(workItem).toMatchObject({
       key: 'id:98324',
       source: 'azure_devops',
@@ -69,7 +61,6 @@ describe('mapWorkItem', () => {
       notes: null,
       sourceRow: 98324,
     });
-    expect(datesFromSprint).toBe(false);
     expect(problems).toEqual([]);
   });
 
@@ -87,51 +78,42 @@ describe('mapWorkItem', () => {
       remainingDays: 2,
     });
     const estimated = mapWorkItem(item({ 'Microsoft.VSTS.Scheduling.OriginalEstimate': 12 }), ctx).workItem;
-    expect(estimated.remainingDays).toBe(1.5);
+    expect(estimated?.remainingDays).toBe(1.5);
     const inDays = mapWorkItem(item({ 'Microsoft.VSTS.Scheduling.RemainingWork': 2 }), {
       ...ctx,
       effortUnit: 'days',
     });
-    expect(inDays.workItem.remainingDays).toBe(2);
+    expect(inDays.workItem?.remainingDays).toBe(2);
   });
 
   it('never sends an estimate: the app owns it', () => {
     const { workItem } = mapWorkItem(item({ 'Microsoft.VSTS.Scheduling.OriginalEstimate': 24 }), ctx);
-    expect(workItem.estimateDays).toBeNull();
+    expect(workItem?.estimateDays).toBeNull();
   });
 
-  it('gives a Task with no dates its iteration’s dates', () => {
-    const { workItem, problems, datesFromSprint } = mapWorkItem(item(NO_DATES), ctx);
-    expect(workItem).toMatchObject({ start: '2026-11-16', end: '2026-11-27' });
-    expect(datesFromSprint).toBe(true);
-    expect(problems).toEqual([]);
-  });
-
-  it('leaves a Task with no dates in the backlog when its iteration has none (or iteration dates are off)', () => {
+  it('skips a Task without both Start and End dates (no iteration fallback)', () => {
     const undated = mapWorkItem(
-      item({ ...NO_DATES, 'System.IterationPath': 'Vidal International\\No dates' }),
+      item({ ...NO_DATES, 'System.IterationPath': 'Vidal International\\Sprint 24' }),
       ctx,
     );
-    expect(undated.workItem).toMatchObject({ start: null, end: null });
-    expect(undated.datesFromSprint).toBe(false);
-    expect(undated.problems).toMatchObject([{ code: 'no_dates', row: 98324, skipped: false }]);
-    const off = mapWorkItem(item(NO_DATES), { ...ctx, iterationDates: new Map() });
-    expect(off.workItem).toMatchObject({ start: null, end: null });
+    expect(undated.workItem).toBeNull();
+    expect(undated.allocation).toBeNull();
+    expect(undated.problems).toMatchObject([{ code: 'no_dates', row: 98324, skipped: true }]);
   });
 
-  it('puts a Task with only one date, or an end before its start, in the backlog with bad_dates', () => {
-    const one = mapWorkItem(item({ 'Microsoft.VSTS.Scheduling.FinishDate': undefined }), ctx);
-    expect(one.workItem).toMatchObject({ start: null, end: null });
-    expect(one.datesFromSprint).toBe(false);
-    expect(one.problems).toMatchObject([{ code: 'bad_dates' }]);
+  it('skips a Task with only one date, an unreadable date, or an end before its start', () => {
+    const one = mapWorkItem(item({ 'Custom.EndDate': undefined }), ctx);
+    expect(one.workItem).toBeNull();
+    expect(one.problems).toMatchObject([{ code: 'bad_dates', skipped: true }]);
     const backwards = mapWorkItem(
       item({ 'Microsoft.VSTS.Scheduling.StartDate': '2026-11-12T18:30:00Z' }),
       ctx,
     );
-    expect(backwards.workItem).toMatchObject({ start: null, end: null });
-    expect(backwards.problems).toMatchObject([{ code: 'bad_dates' }]);
+    expect(backwards.workItem).toBeNull();
+    expect(backwards.problems).toMatchObject([{ code: 'bad_dates', skipped: true }]);
     const unreadable = mapWorkItem(item({ 'Microsoft.VSTS.Scheduling.StartDate': 42 }), ctx);
-    expect(unreadable.problems).toMatchObject([{ code: 'bad_dates' }]);
+    expect(unreadable.workItem).toBeNull();
+    expect(unreadable.problems).toMatchObject([{ code: 'bad_dates', skipped: true }]);
   });
 
   it('maps Assigned To by uniqueName (email) first, then by display name', () => {
@@ -175,7 +157,7 @@ describe('mapWorkItem', () => {
     const { workItem, problems } = mapWorkItem(item({ 'System.State': 'In Review' }), ctx);
     expect(workItem).toMatchObject({ rawState: 'In Review', stateCategory: 'in_progress' });
     expect(problems).toMatchObject([{ code: 'unknown_status', skipped: false }]);
-    expect(mapWorkItem(item({ 'System.State': 'closed' }), ctx).workItem.stateCategory).toBe('done');
+    expect(mapWorkItem(item({ 'System.State': 'closed' }), ctx).workItem?.stateCategory).toBe('done');
   });
 
   it('takes the parent’s title and link from System.Parent', () => {
@@ -188,21 +170,17 @@ describe('mapWorkItem', () => {
       parentUrl: `${PROJECT_URL}/_workitems/edit/777`,
     });
     expect(mapWorkItem(item({}), ctx).workItem).toMatchObject({ parentTitle: null, parentUrl: null });
+    expect(
+      mapWorkItem(item({ 'System.TeamProject': undefined, 'System.Parent': 555 }), ctx).workItem,
+    ).toMatchObject({
+      url: `${ORG_URL}/_workitems/edit/98324`,
+      parentUrl: `${ORG_URL}/_workitems/edit/555`,
+    });
   });
 
   it('names an untitled Task by its id, with a problem', () => {
     const { workItem, problems } = mapWorkItem(item({ 'System.Title': '   ' }, 4242), ctx);
-    expect(workItem.title).toBe('Task 4242');
+    expect(workItem?.title).toBe('Task 4242');
     expect(problems).toMatchObject([{ code: 'no_title', row: 4242, skipped: false }]);
-  });
-});
-
-describe('iterationDateMap', () => {
-  it('reads iteration dates as calendar days and leaves out iterations without both dates', () => {
-    const map = iterationDateMap([
-      { path: SPRINT_24, startDate: '2026-11-16T00:00:00Z', finishDate: '2026-11-27T00:00:00Z' },
-      { path: 'x', startDate: null, finishDate: null },
-    ]);
-    expect([...map]).toEqual([[SPRINT_24, { start: '2026-11-16', end: '2026-11-27' }]]);
   });
 });

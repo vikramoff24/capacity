@@ -29,16 +29,15 @@ export const ADO_STOPPING_ERRORS: readonly string[] = ['UNAUTHORIZED', 'FORBIDDE
 /** Fields a sync reads from every Task (Task 13 maps them). */
 export const ADO_TASK_FIELDS = [
   'System.Id',
+  'System.TeamProject',
   'System.WorkItemType',
   'System.Title',
   'System.State',
-  'System.AreaPath',
-  'System.IterationPath',
   'System.AssignedTo',
   'System.ChangedDate',
   'System.Parent',
   'Microsoft.VSTS.Scheduling.StartDate',
-  'Microsoft.VSTS.Scheduling.FinishDate',
+  'Custom.EndDate',
   'Microsoft.VSTS.Scheduling.RemainingWork',
   'Microsoft.VSTS.Scheduling.OriginalEstimate',
 ] as const;

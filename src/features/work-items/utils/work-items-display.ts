@@ -1,5 +1,6 @@
 import { formatDayRange, formatDays } from '@/lib/format';
 import { type HealthTone, healthTone } from '@/lib/health-display';
+import { isIsoCalendarDate } from '@/lib/iso-dates';
 
 import type { HealthFilter } from '../constants/work-items-search-params';
 import type { WorkItemRow } from '../types/work-items-view';
@@ -21,11 +22,39 @@ export const HEALTH_FILTER_LABEL: Record<HealthFilter, string> = {
   'on-track': 'On track',
 };
 
+export interface DateRangeFilter {
+  from: string | null;
+  to: string | null;
+}
+
+const EMPTY_DATE_RANGE: DateRangeFilter = { from: null, to: null };
+
+const validIso = (value: string | null): string | null =>
+  value !== null && isIsoCalendarDate(value) ? value : null;
+
 const matches = (row: WorkItemRow, filter: HealthFilter) =>
   filter === 'all' || healthTone(row) === FILTER_TONE[filter];
 
-export const filterItems = (rows: WorkItemRow[], filter: HealthFilter): WorkItemRow[] =>
-  rows.filter((row) => matches(row, filter));
+function overlapsRange(row: WorkItemRow, range: DateRangeFilter): boolean {
+  if (row.start === null || row.end === null) return false;
+  if (range.from !== null && row.end < range.from) return false;
+  return range.to === null || row.start <= range.to;
+}
+
+/** Scheduled items whose `[start, end]` window overlaps `[from, to]` (inclusive). */
+export function filterByDateRange(rows: WorkItemRow[], range: DateRangeFilter): WorkItemRow[] {
+  const from = validIso(range.from);
+  const to = validIso(range.to);
+  if (from === null && to === null) return rows;
+  if (from !== null && to !== null && to < from) return [];
+  return rows.filter((row) => overlapsRange(row, { from, to }));
+}
+
+export const filterItems = (
+  rows: WorkItemRow[],
+  filter: HealthFilter,
+  range: DateRangeFilter = EMPTY_DATE_RANGE,
+): WorkItemRow[] => filterByDateRange(rows, range).filter((row) => matches(row, filter));
 
 export function healthFilterCounts(rows: WorkItemRow[]): Record<HealthFilter, number> {
   const count = (f: HealthFilter) => rows.filter((r) => matches(r, f)).length;

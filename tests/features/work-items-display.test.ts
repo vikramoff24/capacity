@@ -6,6 +6,7 @@ import {
   buildWorkItemsView,
   datesText,
   emptyAsNull,
+  filterByDateRange,
   filterItems,
   findItem,
   healthFilterCounts,
@@ -36,6 +37,16 @@ describe('health filters', () => {
     expect(counts['at-risk'] + counts['on-track'] + counts.overdue + counts.overloaded).toBe(11);
     expect(filterItems(scheduled, 'overloaded').map((r) => r.id)).toEqual(['97810', '98324']);
     expect(filterItems(scheduled, 'all')).toHaveLength(11);
+  });
+
+  it('filters scheduled items by overlapping Start and End date range', () => {
+    // Only items overlapping 2026-11-16..2026-11-20 should appear.
+    const inWindow = filterByDateRange(scheduled, { from: '2026-11-16', to: '2026-11-20' }).map((r) => r.id);
+    expect(inWindow).toEqual(['87628', '97810', '82174', '83869', '101010']);
+    expect(
+      filterItems(scheduled, 'overloaded', { from: '2026-11-16', to: '2026-11-20' }).map((r) => r.id),
+    ).toEqual(['97810']);
+    expect(filterByDateRange(scheduled, { from: '2026-11-20', to: '2026-11-16' })).toEqual([]);
   });
 });
 

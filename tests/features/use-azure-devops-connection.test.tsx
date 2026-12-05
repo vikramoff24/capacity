@@ -33,7 +33,7 @@ describe('useAzureDevOpsConnection', () => {
   it('turns a failed action into the mutation error, with its code and message', async () => {
     actions.testAzureDevOpsConnection.mockResolvedValue({ ok: false, code: 'UNAUTHORIZED', message: 'No.' });
     const { result, invalidate } = setup();
-    act(() => result.current.test.mutate({ organizationUrl: 'x', project: 'p', areaPath: 'a', token: 't' }));
+    act(() => result.current.test.mutate({ organizationUrl: 'x', token: 't' }));
     await waitFor(() => expect(result.current.test.isError).toBe(true));
     expect(result.current.test.error).toBeInstanceOf(ActionError);
     expect(result.current.test.error).toMatchObject({ code: 'UNAUTHORIZED', message: 'No.' });
@@ -49,8 +49,6 @@ describe('useAzureDevOpsConnection', () => {
       result.current.save.mutateAsync({
         teamId: TEAM_ID,
         organizationUrl: 'https://dev.azure.com/o',
-        project: 'p',
-        areaPath: 'a',
         token: 't',
         tokenExpiresOn: '2027-01-01',
       }),

@@ -11,7 +11,8 @@ import { renderScreen } from './screens-harness';
 import './dom-setup';
 
 const createPerson = vi.hoisted(() => vi.fn());
-vi.mock('@/features/people/actions/people-actions', () => ({ createPerson, updatePerson: vi.fn() }));
+const updatePerson = vi.hoisted(() => vi.fn());
+vi.mock('@/features/people/actions/people-actions', () => ({ createPerson, updatePerson }));
 const toastSuccess = vi.hoisted(() => vi.fn());
 vi.mock('sonner', () => ({ toast: { success: toastSuccess, error: vi.fn() } }));
 
@@ -25,6 +26,7 @@ async function tableNames() {
 
 beforeEach(() => {
   createPerson.mockReset();
+  updatePerson.mockReset();
   toastSuccess.mockReset();
 });
 
@@ -60,7 +62,7 @@ describe('PeopleScreen', () => {
     expect(await screen.findByText('No one matches. Try another name or skill.')).toBeInTheDocument();
   });
 
-  it('adds a person through the form and toasts', async () => {
+  it('adds a person with required Azure DevOps email through the form and toasts', async () => {
     createPerson.mockResolvedValue({ ok: true, data: { id: 'p-new' } });
     renderScreen(<PeopleScreen />);
     await tableNames();
@@ -68,16 +70,19 @@ describe('PeopleScreen', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Add person' });
     await userEvent.click(within(dialog).getByRole('button', { name: 'Add person' }));
     expect(await within(dialog).findByText('Enter a name')).toBeInTheDocument();
-    await userEvent.type(within(dialog).getByLabelText('Email (optional)'), 'nope');
+    expect(await within(dialog).findByText('Enter an Azure DevOps email')).toBeInTheDocument();
     await userEvent.type(within(dialog).getByLabelText('Name'), 'Meera');
+    await userEvent.type(within(dialog).getByLabelText('Azure DevOps email'), 'nope');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Add person' }));
-    expect(await within(dialog).findByText('Enter a valid email address')).toBeInTheDocument();
-    await userEvent.clear(within(dialog).getByLabelText('Email (optional)'));
+    expect(await within(dialog).findByText('Enter a valid Azure DevOps email')).toBeInTheDocument();
+    await userEvent.clear(within(dialog).getByLabelText('Azure DevOps email'));
+    await userEvent.type(within(dialog).getByLabelText('Azure DevOps email'), 'meera@example.com');
     await userEvent.type(within(dialog).getByLabelText('Skills (optional, comma-separated)'), 'React, Node');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Add person' }));
     await waitFor(() =>
       expect(createPerson).toHaveBeenCalledWith({
         name: 'Meera',
+        adoIdentity: 'meera@example.com',
         email: null,
         role: null,
         skills: ['React', 'Node'],
@@ -85,9 +90,30 @@ describe('PeopleScreen', () => {
       }),
     );
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(toastSuccess).toHaveBeenCalledWith(
-      'New person added · map their Azure DevOps account in Settings',
+    expect(toastSuccess).toHaveBeenCalledWith('New person added · tasks will match on next sync');
+  });
+
+  it('edits an existing person and updates their Azure DevOps email', async () => {
+    updatePerson.mockResolvedValue({ ok: true, data: { id: 'vaibhav' } });
+    renderScreen(<PeopleScreen />);
+    const table = await screen.findByRole('table', { name: 'Team members' });
+    await userEvent.click(within(table).getByRole('button', { name: 'Edit Vaibhav' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Edit person' });
+    const adoInput = within(dialog).getByLabelText('Azure DevOps email');
+    await userEvent.clear(adoInput);
+    await userEvent.type(adoInput, 'vaibhav.k@vidalhealth.com');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save changes' }));
+    await waitFor(() =>
+      expect(updatePerson).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: 'vaibhav',
+          name: 'Vaibhav',
+          adoIdentity: 'vaibhav.k@vidalhealth.com',
+        }),
+      ),
     );
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(toastSuccess).toHaveBeenCalledWith('Person updated');
   });
 
   it('returns focus to Add person after Esc closes the dialog (QA-11)', async () => {
@@ -108,6 +134,7 @@ describe('PeopleScreen', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Add person' }));
     const dialog = await screen.findByRole('dialog', { name: 'Add person' });
     await userEvent.type(within(dialog).getByLabelText('Name'), 'Meera');
+    await userEvent.type(within(dialog).getByLabelText('Azure DevOps email'), 'meera@example.com');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Add person' }));
     await waitFor(() => expect(createPerson).toHaveBeenCalled());
     expect(screen.getByRole('dialog')).toBeInTheDocument();

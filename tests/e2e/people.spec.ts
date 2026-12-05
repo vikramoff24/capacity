@@ -34,14 +34,27 @@ test.describe('People (mock mode)', () => {
     await expect.poll(async () => (await tableNames(page)).sort()).toEqual(ON_LEAVE);
   });
 
-  test('adds a person', async ({ page }) => {
+  test('adds and edits a person with required Azure DevOps email', async ({ page }) => {
     await gotoReady(page, '/people');
     await page.getByRole('button', { name: 'Add person' }).click();
     const dialog = page.getByRole('dialog', { name: 'Add person' });
     await dialog.getByLabel('Name').fill('Meera');
+    await dialog.getByLabel('Azure DevOps email').fill('meera@example.com');
     await dialog.getByRole('button', { name: 'Add person' }).click();
     await expect(dialog).toBeHidden();
     await expect.poll(() => tableNames(page)).toContain('Meera');
+
+    await page
+      .getByRole('table', { name: 'Team members' })
+      .getByRole('button', { name: 'Edit Meera' })
+      .click();
+    const editDialog = page.getByRole('dialog', { name: 'Edit person' });
+    await editDialog.getByLabel('Azure DevOps email').fill('meera.r@example.com');
+    await editDialog.getByRole('button', { name: 'Save changes' }).click();
+    await expect(editDialog).toBeHidden();
+    await expect(
+      page.getByRole('table', { name: 'Team members' }).getByText('meera.r@example.com'),
+    ).toBeVisible();
   });
 
   for (const scheme of ['light', 'dark'] as const) {

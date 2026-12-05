@@ -1,13 +1,13 @@
 # Status
 
-_Last updated: 2026-12-04 IST (PR #33 merged; `feat/first-team-setup` verified with live Clerk + Neon)_
+_Last updated: 2026-12-05 IST (PR #35 updated: removed ADO Project field + applied migrations 0002–0003 on dev DB)_
 
 > **Corrected 2026-12-01:** the claude.ai session's commits never reached this repo; the files were committed as one baseline commit on `main`.
 
 ## Where we are
-- **Start here: `docs/handover.md`** (state, fixes analysis, QA status, next steps) and `AGENTS.md` (rules for any coding agent). PRs #26–#33 are merged into `main`.
+- **Start here: `docs/handover.md`** (state, fixes analysis, QA status, next steps) and `AGENTS.md` (rules for any coding agent). PRs #26–#34 are merged into `main`.
 - **Stage 1a: all 18 plan tasks are merged into `main`** (PRs #1–#25). The whole app runs in mock mode: `pnpm install && pnpm dev:mock` → http://localhost:3000 (Overview, Timeline, Work, People, Leave, Reports, Settings + Import), and live dev runs against Clerk (`Capacity Planner` dev instance) + Neon Postgres (`capacity-planner-dev` `ap-southeast-1`).
-- **Remaining for 1a:** merge `feat/first-team-setup`, finish the first design sync once unpaused, and production go-live inputs (Clerk prod, prod Postgres, hosting, ADO token: `docs/deploy.md`).
+- **Remaining for 1a:** merge PR #35 (`feat/ado-email-sync-and-dates`), finish connecting Azure DevOps + adding Shrey in the live Settings/People UI (`http://localhost:3000`, blocked in sandbox browser by Clerk redirect to loopback), finish the first design sync once unpaused, and production go-live inputs (Clerk prod, prod Postgres, hosting, ADO token: `docs/deploy.md`).
 - **Way of working (decisions.md):** Claude works autonomously; independent tasks run as parallel subagents, each in its own git worktree, never pushing; the main session reviews, pushes and opens one PR per task against `main`. Keep it to **≤ 3 heavy agents**: more overloads the machine (load 50–70) and the DB tests time out in pre-push.
 
 ## Done
@@ -20,8 +20,8 @@ _Last updated: 2026-12-04 IST (PR #33 merged; `feat/first-team-setup` verified w
 - Session memory: `CLAUDE.md`, `docs/progress/`, and Claude Code hooks (`SessionStart` prints this file, the last session and decisions; `Stop` blocks ending a session until this file is updated), plus checkpoints after every plan step and an automatic snapshot (`auto-snapshot.md`) rewritten after every edit, before compaction and at session end, so a usage-limit cut-off loses at most the current step.
 
 ## In progress (exact next actions for the next session)
-1. **PRs #26–#33: all merged into `main`.** PR #31 landed the `Ring` reduced-motion fix, PR #32 (`feat/overview-week-nav`, QA-15) landed `‹ ›` week navigation on Overview, and PR #33 (`feat/clerk-auth-ui`) landed `/sign-up`, `LazyUserMenu` (`<UserButton />`), mock cron secret guard, and Open sign-up + Neon dev docs.
-2. **`feat/first-team-setup` (ready for PR):** adds the live-mode first-team setup flow (`/onboarding/team`, `LazyFirstTeamSetupScreen`, `createFirstTeam` action with idempotent team creation + default `stateMappings` seeding, `findFirstTeam` + `requireTeamOrg` gating all `(app)` routes, `AFTER_CREATE_URL = '/onboarding/team'`, shared `src/components/working-week-picker.tsx`, and live Playwright E2E `pnpm e2e:live` fixes).
+1. **PRs #26–#34: all merged into `main`.** PR #31 landed the `Ring` reduced-motion fix, PR #32 (`feat/overview-week-nav`, QA-15) landed `‹ ›` week navigation on Overview, PR #33 (`feat/clerk-auth-ui`) landed `/sign-up`, `LazyUserMenu` (`<UserButton />`), mock cron secret guard, and Open sign-up + Neon dev docs, and PR #34 (`feat/first-team-setup`) landed `/onboarding/team` first-team setup + `requireTeamOrg`.
+2. **PR #35 (`feat/ado-email-sync-and-dates`):** removed Azure DevOps `areaPath`, `useIterationDates` / `getIterations`, and `project` field dependencies (`drizzle/0002_remove-area-and-iteration-deps.sql` + `drizzle/0003_remove-ado-project-field.sql`, both applied to `capacity-planner-dev`); switched `DEFAULT_END_FIELD` to `Custom.EndDate`; switched WIQL & batch calls to org-level `_apis/wit/wiql` and `_apis/wit/workitemsbatch` matching dated Tasks assigned to active team members' Azure DevOps emails and resolving links via `System.TeamProject`; made `Azure DevOps email` required on Add & Edit person (`PersonDialog`); added URL-persisted `From`/`To` date-range filters on `/work`; fixed `resetMockDb()` busy-close error handling (`src/mocks/mock-db.ts`); cleared test leave in live `My React Team` and updated `Vikram S` to `vikram.s@bfhl.in`. Note: automated browser launch of `http://localhost:3001` was blocked by sandbox guard on Clerk's `https://patient-chipmunk-7678.clerk.accounts.dev` → `localhost` handshake redirect (`NAVIGATION_BLOCKED`).
 3. **First design sync: PAUSED INDEFINITELY by the lead (2026-12-03).** Don't work on `design-record-sync` (worktree `../capacity-design-sync`, wip `5b6e1a4`), the Design System artifact (https://claude.ai/artifact/B7C6nuzUgZFKqJM7mekJyh) or the canvas, and don't run the design-sync skill, until the lead explicitly says to resume. Leave the branch and the artifact as they are.
 4. **Open QA items not assigned yet:** QA-14 (bell/avatar: no data in 1a; lead to decide; `<UserButton />` handles live account avatar/sign-out).
 
@@ -83,19 +83,19 @@ _Last updated: 2026-12-04 IST (PR #33 merged; `feat/first-team-setup` verified w
 - **Health:** `not_started_near_end` = ≤ 2 working days after today up to the due date. Overdue items get `reasons: []`. Task 16 shows `overloaded_in_window` as the canvas "Overloaded" chip. All 14 November items match the canvas.
 
 ## Next actions
-1. Merge the `qa-ui-audit` PR once CI is green, then tackle QA-15 (if wanted by the lead) and the live-mode first-team setup screen (`design doc §16.4`). Item 3 (design sync) remains paused indefinitely.
-2. Lead: branch protection on `main` (`docs/contributing.md`); confirm open UI/implementer choices below; go-live inputs per `docs/deploy.md`.
+1. Merge PR #35 (`feat/ado-email-sync-and-dates`) into `main` once CI is green (`0002` and `0003` already applied to `capacity-planner-dev`; still needed on prod when deployed).
+2. In your signed-in browser (`My React Team` / `Frontend`, `pnpm dev` on `:3000`), add `Shrey Varshney` (`shrey.varshney@bfhl.in`) on `/people` and connect `https://dev.azure.com/vidalhealth` + PAT on `/settings` → **Save & sync** to list his 12 dated Tasks (or let us connect once signed in outside the redirect block).
+3. Lead: branch protection on `main` (`docs/contributing.md`); confirm open UI/implementer choices below; go-live inputs per `docs/deploy.md`. Item 3 (design sync) remains paused indefinitely.
 
 ## Blockers
-- None for Tasks 1–16 in mock mode.
-- Using the real Azure DevOps (Tasks 12–13 work in mock mode without it) waits on IT approval of the token; see design doc §16.
+- None for Stage 1a in mock mode; live `https://dev.azure.com/vidalhealth` (`Vidal International`) REST + WIQL verified read-only (production deploy still needs its runtime PAT in secret env per `docs/deploy.md`).
 
 ## Open questions for the lead
 - **UI choices from the QA fixes:** Timeline and Overview breakpoints at 1280px (the canvas says 820/900); the Capacity ring covers today → Friday; motion spec #1 is now rise + blur without fade (LCP fix); QA-14 bell/avatar.
-- **Task 17 choices:** sprint-dates toggle read-only; working-week labels Mon…Sun; PDF = browser print.
-- **Task 12/13 choices:** only `dev.azure.com` / `*.visualstudio.com` URLs; `datesFromSprint` not stored; the sync never sends an estimate.
+- **Task 17 choices:** working-week labels Mon…Sun; PDF = browser print. (Sprint-dates toggle removed 2026-12-05.)
+- **Task 12/13 choices:** only `dev.azure.com` / `*.visualstudio.com` URLs; the sync never sends an estimate. (`area_path`, `use_iteration_dates`, and `project` removed 2026-12-05; `DEFAULT_END_FIELD` = `Custom.EndDate`; dateless Tasks skipped; per-item links built from `System.TeamProject`.)
 - **Go-live decisions** (`docs/deploy.md`): Vercel Pro vs Hobby + Actions cron, custom domain for Clerk, Entra app, Neon backups, PAT scope.
-- **Clerk dashboard (by hand):** create a dev instance; enable Organizations; sign-up **Open** (or **Restricted** for private prod); Email + Microsoft sign-in; create a test user; put the keys in `.env.local`.
+- **Clerk dashboard:** dev instance done (PR #33); production Clerk instance + domain still needed for go-live (`docs/deploy.md`).
 - **Confirm the fixture's canvas guesses** (listed above).
 - **Task 9 implementer choices:** links null without `projectUrl`; blank Remaining Work falls back to Original Estimate; zone-less timestamps read as UTC and only ISO dates accepted; new problem codes `no_id` and `duplicate_item`; re-import keeps the app's own estimate, notes, pinned % and per-person dates; ADO allocations follow Assigned To (others removed); an empty preview marks nothing missing. OK?
 - **Task 8 implementer choices** (see the Task 8 line above): new problem codes `unknown_status`, `duplicate_person`, `duplicate_allocation`, `no_title`; unknown Status → in progress, On Hold → not started; unknown Approval → pending, Cancelled → rejected; "half" in a leave type = half day on the last day; text dates read day-first; rows for the same work item merge into one item. OK?

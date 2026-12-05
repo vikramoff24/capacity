@@ -87,7 +87,10 @@ const day = { from: '2026-11-23', to: '2026-11-24' };
 
 /** Every action, called by B with A's ids. */
 const ACTIONS: [string, () => Promise<ActionResult<unknown>>][] = [
-  ['createPerson in A’s team', () => createPerson({ teamId: a.teamId, name: 'Intruder' })],
+  [
+    'createPerson in A’s team',
+    () => createPerson({ teamId: a.teamId, name: 'Intruder', adoIdentity: 'intruder@example.com' }),
+  ],
   ['updatePerson', () => updatePerson({ id: a.person('Aditiya'), name: 'Hacked' })],
   ['createWorkItem in A’s team', () => createWorkItem({ teamId: a.teamId, title: 'Intruder' })],
   ['updateWorkItem', () => updateWorkItem({ id: a.item('98324'), title: 'Hacked' })],

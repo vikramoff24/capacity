@@ -232,7 +232,7 @@ describe('dev routes', MOCK_DB_TIMEOUT, () => {
     const fields = getMockAdo().store.get(98324)?.fields;
     expect(fields).toMatchObject({
       'Microsoft.VSTS.Scheduling.StartDate': '2026-11-15T18:30:00Z',
-      'Microsoft.VSTS.Scheduling.FinishDate': '2026-11-16T18:30:00Z',
+      'Custom.EndDate': '2026-11-16T18:30:00Z',
       'System.State': 'Active',
       'System.AssignedTo': { displayName: 'Yasir', uniqueName: 'yasir@example.com' },
       'Microsoft.VSTS.Scheduling.RemainingWork': 12,

@@ -3,9 +3,10 @@ import { eq } from 'drizzle-orm';
 import { randomBytes } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 
-import { allocations, workItems } from '@/db/schema';
+import { allocations, people, workItems } from '@/db/schema';
 import { isReconcileDue } from '@/integrations/azure-devops/sync';
-import { ADO_MOCK_AREA_PATH, ADO_MOCK_PROJECT, adoDate } from '@/mocks/azure-devops/state';
+import { DEFAULT_END_FIELD, DEFAULT_START_FIELD } from '@/lib/domain';
+import { adoDate, adoIdentity } from '@/mocks/azure-devops/state';
 
 import { at, NOVEMBER_TASKS, setupSyncFixture, spyLogger, TOKEN } from './sync-fixture';
 
@@ -58,8 +59,8 @@ describe('runAzureDevOpsSync', () => {
     f.ado.store.update(
       98324,
       {
-        'Microsoft.VSTS.Scheduling.StartDate': adoDate('2026-11-16'),
-        'Microsoft.VSTS.Scheduling.FinishDate': adoDate('2026-11-17'),
+        [DEFAULT_START_FIELD]: adoDate('2026-11-16'),
+        [DEFAULT_END_FIELD]: adoDate('2026-11-17'),
       },
       at(1),
     );
@@ -114,40 +115,61 @@ describe('runAzureDevOpsSync', () => {
     expect(allocation).toMatchObject({ pinnedPct: 50, startDate: '2026-11-12', endDate: '2026-11-12' });
   });
 
-  it('flags a Task that left the area path at the next reconcile, and unflags it when it is back', async () => {
+  it('flags a Task reassigned off the team (or cleared of dates) at reconcile, and unflags it when back', async () => {
     const a = await f.connectedTeam();
     await f.sync(a, 0);
-    f.ado.store.update(87628, { 'System.AreaPath': `${ADO_MOCK_PROJECT}\\Backend` }, at(1));
+    f.ado.store.update(87628, { 'System.AssignedTo': adoIdentity('Meera') }, at(1));
     expect(await f.sync(a, 5)).toMatchObject({ reconciled: false, markedMissing: 0 });
     expect((await f.itemByExternalId(a, '87628')).isMissingFromLastImport).toBe(false);
     expect(await f.sync(a, 30)).toMatchObject({ status: 'ok', reconciled: true, markedMissing: 1 });
     expect((await f.itemByExternalId(a, '87628')).isMissingFromLastImport).toBe(true);
     expect((await f.runs(a)).find((r) => r.markedMissing === 1)).toBeDefined();
-    f.ado.store.update(87628, { 'System.AreaPath': ADO_MOCK_AREA_PATH }, at(31));
+    f.ado.store.update(87628, { 'System.AssignedTo': adoIdentity('Vishok') }, at(31));
     await f.sync(a, 35);
     expect((await f.itemByExternalId(a, '87628')).isMissingFromLastImport).toBe(false);
     expect((await f.syncedItems(a)).length).toBe(NOVEMBER_TASKS.length);
   });
 
-  it('records skipped allocations as a partial run, and uses iteration dates and parent titles', async () => {
+  it('ignores dateless Tasks, pulls newly-added member history on manual sync, and marks bad dates partial', async () => {
     const a = await f.connectedTeam();
     f.ado.store.update(
       83869,
       {
-        'System.AssignedTo': { displayName: 'Meera', uniqueName: 'meera@example.com' },
-        'Microsoft.VSTS.Scheduling.StartDate': null,
-        'Microsoft.VSTS.Scheduling.FinishDate': null,
+        [DEFAULT_START_FIELD]: null,
+        [DEFAULT_END_FIELD]: null,
         'System.Parent': 100803,
       },
       at(-10),
     );
-    expect(await f.sync(a, 0)).toMatchObject({ status: 'partial', problems: 1, skipped: 1 });
+    await f.sync(a, 0);
+    expect((await f.syncedItems(a)).map((w) => w.externalId)).not.toContain('83869');
+
+    f.ado.store.update(
+      83869,
+      {
+        'System.AssignedTo': { displayName: 'Meera', uniqueName: 'meera@example.com' },
+        [DEFAULT_START_FIELD]: adoDate('2026-11-16'),
+        [DEFAULT_END_FIELD]: adoDate('2026-11-17'),
+        'System.Parent': 100803,
+      },
+      at(-5),
+    );
+    await f.org(a).insert(people, [{ teamId: a.teamId, name: 'Meera', adoIdentity: 'meera@example.com' }]);
+    const manual = await f.sync(a, 10, { trigger: 'manual' });
+    expect(manual).toMatchObject({ status: 'ok', reconciled: true });
     expect(await f.itemByExternalId(a, '83869')).toMatchObject({
       startDate: '2026-11-16',
-      endDate: '2026-11-27',
+      endDate: '2026-11-17',
       parentTitle: 'Enhancements for provider policy guidelines',
     });
-    expect(await f.runs(a)).toMatchObject([{ outcome: 'partial', skipped: 1 }]);
+
+    f.ado.store.update(
+      83869,
+      { [DEFAULT_START_FIELD]: adoDate('2026-11-18'), [DEFAULT_END_FIELD]: adoDate('2026-11-16') },
+      at(15),
+    );
+    expect(await f.sync(a, 20)).toMatchObject({ status: 'partial', problems: 1, skipped: 1 });
+    expect(await f.runs(a)).toContainEqual(expect.objectContaining({ outcome: 'partial', skipped: 1 }));
   });
 });
 

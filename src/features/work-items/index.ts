@@ -22,7 +22,9 @@ export {
 } from './constants/work-items-search-params';
 export {
   assigneeNames,
+  type DateRangeFilter,
   datesText,
+  filterByDateRange,
   filterItems,
   findItem,
   HEALTH_FILTER_LABEL,

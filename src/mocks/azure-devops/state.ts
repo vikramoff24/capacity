@@ -1,11 +1,12 @@
 /**
  * An in-memory Azure DevOps for mock mode and tests: the six-developer November 2026 team's work items (the same
- * ones as the canvas and `tests/fixtures/nov-2026.ts`) as Azure DevOps stores them, plus two sprints.
+ * ones as the canvas and `tests/fixtures/nov-2026.ts`) as Azure DevOps stores them.
  * Edit a ticket with `store.update(id, fields)` to "change Azure DevOps"; the MSW handlers serve the store.
  */
+import { DEFAULT_END_FIELD, DEFAULT_START_FIELD } from '@/lib/domain';
+
 export const ADO_MOCK_ORGANIZATION_URL = 'https://dev.azure.com/mock-org';
-export const ADO_MOCK_PROJECT = 'Vidal International';
-export const ADO_MOCK_AREA_PATH = `${ADO_MOCK_PROJECT}\\Frontend`;
+const ADO_MOCK_PROJECT = 'Vidal International';
 export const ADO_MOCK_USER = { displayName: 'Vikram', uniqueName: 'vikram@example.com' };
 
 /** Asia/Kolkata is UTC+5:30 all year (no daylight saving). */
@@ -13,9 +14,6 @@ const TEAM_UTC_OFFSET_MINUTES = 330;
 const MS_PER_MINUTE = 60_000;
 /** Every seeded item was last changed before "today" (10 Nov), so incremental syncs start empty. */
 const SEEDED_CHANGED_DATE = '2026-11-09T04:30:00Z';
-const SPRINT_23 = `${ADO_MOCK_PROJECT}\\Sprint 23`;
-const SPRINT_24 = `${ADO_MOCK_PROJECT}\\Sprint 24`;
-const SPRINT_23_LAST_DAY = '2026-11-13';
 
 /** Midnight of a team-timezone date as the UTC timestamp Azure DevOps stores (`2026-11-12` → `2026-11-11T18:30:00Z`). */
 export function adoDate(isoDate: string): string {
@@ -27,12 +25,6 @@ export interface AdoMockWorkItem {
   id: number;
   rev: number;
   fields: Record<string, unknown>;
-}
-
-export interface AdoMockIteration {
-  path: string;
-  startDate: string;
-  finishDate: string;
 }
 
 /** An Azure DevOps identity as `System.AssignedTo` holds it (`Yasir` → `yasir@example.com`). */
@@ -155,25 +147,18 @@ const SEEDS: readonly Seed[] = [
   },
 ];
 
-const ITERATIONS: readonly AdoMockIteration[] = [
-  { path: SPRINT_23, startDate: '2026-11-02T00:00:00Z', finishDate: '2026-11-13T00:00:00Z' },
-  { path: SPRINT_24, startDate: '2026-11-16T00:00:00Z', finishDate: '2026-11-27T00:00:00Z' },
-];
-
 function seedItem(seed: Seed): AdoMockWorkItem {
-  const inSprint23 = seed.end !== null && seed.end <= SPRINT_23_LAST_DAY;
   const fields: Record<string, unknown> = {
     'System.Id': seed.id,
+    'System.TeamProject': ADO_MOCK_PROJECT,
     'System.WorkItemType': seed.type ?? 'Task',
     'System.Title': seed.title,
     'System.State': seed.state,
-    'System.AreaPath': ADO_MOCK_AREA_PATH,
-    'System.IterationPath': inSprint23 ? SPRINT_23 : SPRINT_24,
     'System.ChangedDate': SEEDED_CHANGED_DATE,
   };
   if (seed.assignee) fields['System.AssignedTo'] = adoIdentity(seed.assignee);
-  if (seed.start) fields['Microsoft.VSTS.Scheduling.StartDate'] = adoDate(seed.start);
-  if (seed.end) fields['Microsoft.VSTS.Scheduling.FinishDate'] = adoDate(seed.end);
+  if (seed.start) fields[DEFAULT_START_FIELD] = adoDate(seed.start);
+  if (seed.end) fields[DEFAULT_END_FIELD] = adoDate(seed.end);
   return { id: seed.id, rev: 1, fields };
 }
 
@@ -186,7 +171,6 @@ export interface AzureDevOpsStore {
    * `rev` and sets `System.ChangedDate` to `now`. Returns the updated item, or `undefined` for an unknown id.
    */
   update: (id: number, fields: Record<string, unknown>, now?: Date) => AdoMockWorkItem | undefined;
-  iterations: () => AdoMockIteration[];
   /** Back to the seeded November data. */
   reset: () => void;
 }
@@ -215,7 +199,6 @@ export function createAzureDevOpsStore(): AzureDevOpsStore {
       items.set(id, updated);
       return copy(updated);
     },
-    iterations: () => ITERATIONS.map((i) => ({ ...i })),
     reset,
   };
 }

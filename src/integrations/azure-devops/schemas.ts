@@ -24,7 +24,3 @@ export const workItemSchema = z.object({
 export const workItemsBatchSchema = z.object({
   value: z.array(workItemSchema.nullable()),
 });
-
-export const iterationNodeSchema = z.object({
-  attributes: z.object({ startDate: z.string().optional(), finishDate: z.string().optional() }).optional(),
-});

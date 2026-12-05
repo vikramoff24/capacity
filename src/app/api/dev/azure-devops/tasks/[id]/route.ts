@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { DEFAULT_END_FIELD, DEFAULT_START_FIELD } from '@/lib/domain';
 import { isoDateSchema } from '@/lib/view-schemas';
 import { adoDate, adoIdentity } from '@/mocks/azure-devops/state';
 import { isMockMode } from '@/mocks/mode';
@@ -25,8 +26,8 @@ const orNull = <T, R>(value: T | null, map: (v: T) => R): R | null => (value ===
 /** The Azure DevOps fields an edit sets, only for the keys it names. */
 function toFields(edit: TicketEdit): Record<string, unknown> {
   const fields: Record<string, unknown> = {};
-  if (edit.start !== undefined) fields['Microsoft.VSTS.Scheduling.StartDate'] = orNull(edit.start, adoDate);
-  if (edit.end !== undefined) fields['Microsoft.VSTS.Scheduling.FinishDate'] = orNull(edit.end, adoDate);
+  if (edit.start !== undefined) fields[DEFAULT_START_FIELD] = orNull(edit.start, adoDate);
+  if (edit.end !== undefined) fields[DEFAULT_END_FIELD] = orNull(edit.end, adoDate);
   if (edit.state !== undefined) fields['System.State'] = edit.state;
   if (edit.assignee !== undefined) fields['System.AssignedTo'] = orNull(edit.assignee, adoIdentity);
   if (edit.remainingWork !== undefined)

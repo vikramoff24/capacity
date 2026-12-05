@@ -81,7 +81,7 @@ export function AzureDevOpsCard({ view, index }: { view: SettingsView; index?: n
       {isMockMode() && <p className="-mt-2 text-xs text-hero-muted">{COPY.mockMode}</p>}
       {connection && (
         <p className="-mt-2 text-xs break-all text-hero-muted">
-          {`${connection.organizationUrl.replace(/^https:\/\//, '')} / ${connection.project} / ${connection.areaPath}`}
+          {connection.organizationUrl.replace(/^https:\/\//, '')}
         </p>
       )}
       {connection === null ? (

@@ -17,37 +17,63 @@ import {
 import { notify } from '@/lib/notify';
 
 import { PEOPLE_COPY } from '../constants/people-copy';
-import { useCreatePerson } from '../hooks/use-person-mutations';
+import { useCreatePerson, useUpdatePerson } from '../hooks/use-person-mutations';
 import {
   ADD_PERSON_DEFAULTS,
   addPersonFormSchema,
   type AddPersonFormValues,
+  personFormDefaults,
   toCreatePersonInput,
+  toUpdatePersonInput,
 } from '../schema/person-schema';
+import type { PersonRow } from '../types/people-view';
 
 const COPY = PEOPLE_COPY.form;
 
-interface AddPersonDialogProps {
+const DIALOG_LABELS = {
+  add: {
+    title: COPY.title,
+    description: COPY.description,
+    save: COPY.save,
+    saving: COPY.saving,
+    success: PEOPLE_COPY.added,
+  },
+  edit: {
+    title: COPY.editTitle,
+    description: COPY.editDescription,
+    save: COPY.saveEdit,
+    saving: COPY.savingEdit,
+    success: PEOPLE_COPY.updated,
+  },
+} as const;
+
+interface PersonDialogProps {
   open: boolean;
+  person: PersonRow | null;
   onOpenChange: (open: boolean) => void;
 }
 
 /**
- * Add person (react-hook-form + `addPersonFormSchema`). Loaded on first open, so the form library and zod stay
- * out of the page's first-load JS. On success the dialog closes, People refreshes and a toast says what next.
+ * Add / Edit person dialog (react-hook-form + `addPersonFormSchema`). Loaded on first open, so the form
+ * library and zod stay out of the page's first-load JS.
  */
-export default function AddPersonDialog({ open, onOpenChange }: AddPersonDialogProps) {
+export default function PersonDialog({ open, person, onOpenChange }: PersonDialogProps) {
+  const labels = person ? DIALOG_LABELS.edit : DIALOG_LABELS.add;
   const create = useCreatePerson();
+  const update = useUpdatePerson();
   const form = useForm<AddPersonFormValues>({
     resolver: zodResolver(addPersonFormSchema),
-    defaultValues: ADD_PERSON_DEFAULTS,
+    defaultValues: person ? personFormDefaults(person) : ADD_PERSON_DEFAULTS,
   });
   const { errors, isSubmitting } = form.formState;
 
   const submit = form.handleSubmit(async (values) => {
-    await create.mutateAsync(toCreatePersonInput(values)).then(
+    const request = person
+      ? update.mutateAsync(toUpdatePersonInput(person.id, values))
+      : create.mutateAsync(toCreatePersonInput(values));
+    await request.then(
       () => {
-        void notify.success(PEOPLE_COPY.added);
+        void notify.success(labels.success);
         form.reset();
         onOpenChange(false);
       },
@@ -59,8 +85,8 @@ export default function AddPersonDialog({ open, onOpenChange }: AddPersonDialogP
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent showCloseButton={false} className="rounded-card-mobile bg-card app:rounded-card">
         <DialogHeader>
-          <DialogTitle>{COPY.title}</DialogTitle>
-          <DialogDescription>{COPY.description}</DialogDescription>
+          <DialogTitle>{labels.title}</DialogTitle>
+          <DialogDescription>{labels.description}</DialogDescription>
         </DialogHeader>
         <form noValidate onSubmit={(e) => void submit(e)} className="flex flex-col gap-3">
           <FormField
@@ -68,6 +94,14 @@ export default function AddPersonDialog({ open, onOpenChange }: AddPersonDialogP
             autoComplete="off"
             error={errors.name?.message}
             {...form.register('name')}
+          />
+          <FormField
+            label={COPY.adoIdentity}
+            type="email"
+            autoComplete="email"
+            hint={COPY.adoIdentityHint}
+            error={errors.adoIdentity?.message}
+            {...form.register('adoIdentity')}
           />
           <FormField
             label={COPY.email}
@@ -95,7 +129,7 @@ export default function AddPersonDialog({ open, onOpenChange }: AddPersonDialogP
               {COPY.cancel}
             </Button>
             <Button type="submit" className="h-11 rounded-pill px-5" disabled={isSubmitting}>
-              {isSubmitting ? COPY.saving : COPY.save}
+              {isSubmitting ? labels.saving : labels.save}
             </Button>
           </DialogFooter>
         </form>

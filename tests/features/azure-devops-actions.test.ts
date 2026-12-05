@@ -4,7 +4,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 
 import type { Database } from '@/db/client';
 import { ensureOrganisation } from '@/db/organisations';
-import { integrationConnections, syncRuns, teams } from '@/db/schema';
+import { integrationConnections, people, syncRuns, teams } from '@/db/schema';
 import { scoped } from '@/db/scoped';
 import {
   disconnectAzureDevOps,
@@ -13,7 +13,7 @@ import {
   testAzureDevOpsConnection,
 } from '@/features/settings';
 import { loadAzureDevOpsConnection } from '@/integrations/azure-devops/connection-store';
-import { ADO_MOCK_ORGANIZATION_URL, ADO_MOCK_PROJECT } from '@/mocks/azure-devops/state';
+import { ADO_MOCK_ORGANIZATION_URL } from '@/mocks/azure-devops/state';
 
 import { createTestDb, type TestDb } from '../db/test-db';
 import { createAdoTestServer } from '../integrations/ado-test-server';
@@ -34,7 +34,6 @@ vi.mock('@/db/client', async (importOriginal) => ({
 const ado = createAdoTestServer();
 const TOKEN = 'lead-pat-5f3a9c1e7b2d4f6a8c0e1b3d5f7a9c1e3b5d7f9a1c3eQ7xZ';
 const NEW_TOKEN = 'lead-pat-new-000000000000000000000000000000000000000NeW1';
-const AREA = 'Vidal International\\Frontend';
 
 let testDb: TestDb;
 let db: Database;
@@ -43,7 +42,7 @@ let orgB: string;
 let teamA: string;
 let teamB: string;
 
-const connection = { organizationUrl: ADO_MOCK_ORGANIZATION_URL, project: ADO_MOCK_PROJECT, areaPath: AREA };
+const connection = { organizationUrl: ADO_MOCK_ORGANIZATION_URL };
 const saveInput = (teamId: string) => ({ ...connection, teamId, token: TOKEN, tokenExpiresOn: '2027-02-01' });
 
 const as = (orgId: string) => {
@@ -70,6 +69,14 @@ beforeAll(async () => {
   orgA = await ensureOrganisation(db, 'org_a', 'Alpha');
   orgB = await ensureOrganisation(db, 'org_b', 'Beta');
   teamA = (await scoped(orgA, db).insert(teams, [{ name: 'Frontend' }]))[0]!.id;
+  await scoped(orgA, db).insert(
+    people,
+    ['Vaibhav', 'Shrey', 'Vishok', 'Aditiya', 'Yasir', 'Sanskar'].map((name) => ({
+      teamId: teamA,
+      name,
+      adoIdentity: `${name.toLowerCase()}@example.com`,
+    })),
+  );
   teamB = (await scoped(orgB, db).insert(teams, [{ name: 'Backend' }]))[0]!.id;
 });
 
@@ -85,10 +92,21 @@ afterAll(async () => {
 });
 
 describe('testAzureDevOpsConnection', () => {
-  it('returns who the token belongs to and how many Tasks the area path has, and saves nothing', async () => {
+  it('returns who the token belongs to and how many dated Tasks match team emails, and saves nothing', async () => {
     const result = await testAzureDevOpsConnection({ ...connection, token: TOKEN });
     expect(result).toEqual({ ok: true, data: { displayName: 'Vikram', taskCount: 11 } });
     await expect(db.select().from(integrationConnections)).resolves.toHaveLength(0);
+  });
+
+  it('returns 0 tasks when the team has no DevOps emails yet, and fails on unknown organisation', async () => {
+    as(orgB);
+    await expect(testAzureDevOpsConnection({ ...connection, token: TOKEN })).resolves.toEqual({
+      ok: true,
+      data: { displayName: 'Vikram', taskCount: 0 },
+    });
+    await expect(
+      testAzureDevOpsConnection({ organizationUrl: 'https://dev.azure.com/unknown-org', token: TOKEN }),
+    ).resolves.toMatchObject({ ok: false, code: 'NOT_FOUND' });
   });
 
   it('turns an Azure DevOps error into a code and a message, never a throw', async () => {
@@ -140,7 +158,7 @@ describe('saveAzureDevOpsConnection', () => {
     const result = await saveAzureDevOpsConnection(saveInput(teamA));
     expect(result).toMatchObject({
       ok: true,
-      data: { tokenLast4: 'Q7xZ', tokenExpiresOn: '2027-02-01', status: 'connected', areaPath: AREA },
+      data: { tokenLast4: 'Q7xZ', tokenExpiresOn: '2027-02-01', status: 'connected' },
     });
     expect(JSON.stringify(result)).not.toContain(TOKEN);
     const [row] = await db.select().from(integrationConnections);
@@ -162,10 +180,13 @@ describe('saveAzureDevOpsConnection', () => {
 
   it('updates the existing connection of the team instead of adding a second one', async () => {
     await saveAzureDevOpsConnection(saveInput(teamA));
-    await saveAzureDevOpsConnection({ ...saveInput(teamA), areaPath: 'Vidal International' });
+    await saveAzureDevOpsConnection({
+      ...saveInput(teamA),
+      endField: 'Microsoft.VSTS.Scheduling.FinishDate',
+    });
     const rows = await db.select().from(integrationConnections);
     expect(rows).toHaveLength(1);
-    expect(rows[0]?.areaPath).toBe('Vidal International');
+    expect(rows[0]?.endField).toBe('Microsoft.VSTS.Scheduling.FinishDate');
   });
 
   it('rejects an expiry date in the past', async () => {
@@ -267,7 +288,11 @@ describe('loadAzureDevOpsConnection', () => {
   it('returns the safe view: no token, no ciphertext', async () => {
     await saveAzureDevOpsConnection(saveInput(teamA));
     const view = await loadAzureDevOpsConnection(scoped(orgA, db), { teamId: teamA, today: '2027-01-25' });
-    expect(view).toMatchObject({ tokenLast4: 'Q7xZ', status: 'expiring', project: ADO_MOCK_PROJECT });
+    expect(view).toMatchObject({
+      tokenLast4: 'Q7xZ',
+      status: 'expiring',
+      organizationUrl: ADO_MOCK_ORGANIZATION_URL,
+    });
     expect(Object.keys(view ?? {}).join()).not.toMatch(/ciphertext|iv|tag/i);
   });
 

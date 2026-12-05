@@ -15,6 +15,20 @@
       "when": 1796142701763,
       "tag": "0001_azure-devops-connection",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796410840920,
+      "tag": "0002_remove-area-and-iteration-deps",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796413767703,
+      "tag": "0003_remove-ado-project-field",
+      "breakpoints": true
     }
   ]
 }

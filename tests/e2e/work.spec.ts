@@ -81,6 +81,22 @@ test.describe('Work items (mock mode)', () => {
     await expect(details(page).getByRole('status')).toHaveText('17–18 Nov');
   });
 
+  test('filters scheduled tasks by Start date and End date in URL', async ({ page }) => {
+    await gotoReady(page, '/work');
+    await page.getByLabel('Start date', { exact: true }).fill('2026-11-16');
+    await page.getByLabel('End date', { exact: true }).fill('2026-11-20');
+    await expect(page).toHaveURL(/from=2026-11-16/);
+    await expect(page).toHaveURL(/to=2026-11-20/);
+    const rows = page.getByRole('table', { name: 'Work items' }).getByRole('row');
+    await expect(rows).toHaveCount(6);
+    await page.reload({ waitUntil: 'networkidle' });
+    await expect(page.locator('section[aria-label^="Notifications"]')).toBeAttached({ timeout: 20_000 });
+    await expect(page.getByLabel('Start date', { exact: true })).toHaveValue('2026-11-16');
+    await expect(rows).toHaveCount(6);
+    await page.getByRole('button', { name: 'Clear dates' }).click();
+    await expect(rows).toHaveCount(12);
+  });
+
   for (const scheme of ['light', 'dark'] as const) {
     test(`axe finds no serious or critical violations in ${scheme} mode`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });

@@ -1,16 +1,15 @@
 /**
  * One Azure DevOps Task (as the REST API returns it) → the import preview rows the CSV import (Task 9) makes,
  * with the same field rules, shared through `src/import/ado-fields.ts`: UTC timestamps → team-timezone dates;
- * only one date or end before start → backlog with `bad_dates`; hours → days; unknown state → in progress;
- * `Assigned To` by email then name. Two rules the CSV import doesn't have:
- * - a Task with no dates takes its iteration's dates when the connection uses them (`datesFromSprint`);
- * - the estimate is never sent: in the sync the app owns it (plan Task 13), so `estimateDays` is null and
- *   `commitImport` keeps the stored value. Remaining Work still falls back to Original Estimate.
+ * missing, one-sided or reversed dates → skipped (only Tasks with both Start and End dates are synced);
+ * hours → days; unknown state → in progress; `Assigned To` by email then name; and the estimate is never
+ * sent: in the sync the app owns it (plan Task 13), so `estimateDays` is null and `commitImport` keeps the
+ * stored value. Remaining Work still falls back to Original Estimate.
  */
 import { z } from 'zod';
 
 import {
-  ADO_DATE_WARNINGS,
+  type AdoDateRange,
   type AdoPersonRef,
   adoWorkItemUrl,
   type EffortUnit,
@@ -28,47 +27,41 @@ import { type ProblemLog, problemLog } from '@/import/problems';
 import type { ImportProblem, NewAllocation, NewWorkItem } from '@/import/types';
 import type { StateCategory } from '@/lib/domain';
 
-import type { AdoIteration, AdoWorkItem } from './types';
+import type { AdoWorkItem } from './types';
 
 /** The `sheet` of a sync problem; its `row` is the work item id. */
 export const ADO_SYNC_SHEET = 'Azure DevOps';
-/** Iteration dates are calendar days stored as midnight UTC, so they are read in UTC. */
-const ITERATION_TIMEZONE = 'UTC';
 
-export interface IterationDates {
-  start: string;
-  end: string;
-}
+const SYNC_DATE_SKIPS = {
+  no_dates: 'Missing start or end date; skipped because only dated Tasks are synced.',
+  bad_dates: 'Only one date, an unreadable date or an end before the start; skipped.',
+} as const;
 
 export interface MapWorkItemContext extends EffortUnit {
   /** The team's IANA timezone. */
   timezone: string;
-  /** The connection's date fields (default `Microsoft.VSTS.Scheduling.StartDate` / `FinishDate`). */
+  /** The connection's date fields (default `Microsoft.VSTS.Scheduling.StartDate` / `Custom.EndDate`). */
   startField: string;
   endField: string;
-  /** Iteration path → its dates; empty when the connection doesn't use iteration dates. */
-  iterationDates: ReadonlyMap<string, IterationDates>;
   stateMap: Readonly<Record<string, StateCategory>>;
   people: readonly AdoPersonRef[];
-  /** `https://dev.azure.com/{org}/{project}`, for the work item and parent links. */
-  projectUrl: string;
+  /** `https://dev.azure.com/{org}`, combined with `System.TeamProject` for item and parent links. */
+  organizationUrl: string;
   /** Parent work item id → title (parents are User Stories or Bugs, fetched apart). */
   parentTitles: ReadonlyMap<number, string>;
 }
 
 export interface MappedWorkItem {
-  workItem: NewWorkItem;
+  workItem: NewWorkItem | null;
   allocation: NewAllocation | null;
   problems: ImportProblem[];
-  /** True when the dates came from the Task's iteration. */
-  datesFromSprint: boolean;
 }
 
 const F = {
   type: 'System.WorkItemType',
+  teamProject: 'System.TeamProject',
   title: 'System.Title',
   state: 'System.State',
-  iteration: 'System.IterationPath',
   assignedTo: 'System.AssignedTo',
   parent: 'System.Parent',
   remaining: 'Microsoft.VSTS.Scheduling.RemainingWork',
@@ -86,19 +79,6 @@ function text(value: unknown): string {
   return typeof value === 'number' ? String(value) : '';
 }
 
-/** Iteration dates as calendar days, keyed by path; iterations without both dates are left out. */
-export function iterationDateMap(iterations: readonly AdoIteration[]): Map<string, IterationDates> {
-  const map = new Map<string, IterationDates>();
-  for (const it of iterations) {
-    const range = readAdoRange(
-      readAdoDate(it.startDate ?? '', ITERATION_TIMEZONE),
-      readAdoDate(it.finishDate ?? '', ITERATION_TIMEZONE),
-    );
-    if (range.kind === 'range') map.set(it.path, { start: range.start, end: range.end });
-  }
-  return map;
-}
-
 interface Mapping {
   item: AdoWorkItem;
   ctx: MapWorkItemContext;
@@ -107,17 +87,15 @@ interface Mapping {
 
 const field = (m: Mapping, name: string): unknown => m.item.fields[name];
 
-function readDates(m: Mapping): Pick<NewWorkItem, 'start' | 'end'> & { datesFromSprint: boolean } {
-  const { timezone, startField, endField, iterationDates } = m.ctx;
+function readDates(m: Mapping): Extract<AdoDateRange, { kind: 'range' }> | null {
+  const { timezone, startField, endField } = m.ctx;
   const range = readAdoRange(
     readAdoDate(text(field(m, startField)), timezone),
     readAdoDate(text(field(m, endField)), timezone),
   );
-  if (range.kind === 'range') return { start: range.start, end: range.end, datesFromSprint: false };
-  const sprint = range.kind === 'no_dates' ? iterationDates.get(text(field(m, F.iteration))) : undefined;
-  if (sprint) return { ...sprint, datesFromSprint: true };
-  m.log.warn(m.item.id, range.kind, ADO_DATE_WARNINGS[range.kind]);
-  return { start: null, end: null, datesFromSprint: false };
+  if (range.kind === 'range') return range;
+  m.log.skip(m.item.id, range.kind, SYNC_DATE_SKIPS[range.kind]);
+  return null;
 }
 
 function readState(m: Mapping): Pick<NewWorkItem, 'rawState' | 'stateCategory'> {
@@ -134,12 +112,18 @@ function readTitle(m: Mapping): string {
   return `Task ${m.item.id}`;
 }
 
+const itemProjectUrl = (item: AdoWorkItem, organizationUrl: string): string => {
+  const base = organizationUrl.replace(/\/+$/, '');
+  const project = text(item.fields[F.teamProject]).trim();
+  return project ? `${base}/${encodeURIComponent(project)}` : base;
+};
+
 function readParent(m: Mapping): Pick<NewWorkItem, 'parentTitle' | 'parentUrl'> {
   const parent = field(m, F.parent);
   if (typeof parent !== 'number') return { parentTitle: null, parentUrl: null };
   return {
     parentTitle: m.ctx.parentTitles.get(parent) ?? null,
-    parentUrl: adoWorkItemUrl(m.ctx.projectUrl, parent),
+    parentUrl: adoWorkItemUrl(itemProjectUrl(m.item, m.ctx.organizationUrl), parent),
   };
 }
 
@@ -171,21 +155,43 @@ function readAllocation(m: Mapping, workItemKey: string): NewAllocation | null {
   };
 }
 
-/** Maps one Task; never throws: anything odd becomes a problem on the Task's id. */
+export interface TeamMemberIdentity {
+  isActive: boolean;
+  adoIdentity: string | null;
+  email: string | null;
+}
+
+/** Unique, non-empty Azure DevOps emails of active team members (`adoIdentity` first, then `email`). */
+export function assigneeEmails(members: readonly TeamMemberIdentity[]): string[] {
+  return [
+    ...new Set(
+      members
+        .filter((m) => m.isActive)
+        .flatMap((m) => {
+          const address = (m.adoIdentity ?? m.email)?.trim();
+          return address ? [address] : [];
+        }),
+    ),
+  ];
+}
+
+/** Maps one Task; never throws: dateless or invalid-date items are skipped (`workItem: null`). */
 export function mapWorkItem(item: AdoWorkItem, ctx: MapWorkItemContext): MappedWorkItem {
   const m: Mapping = { item, ctx, log: problemLog(ADO_SYNC_SHEET) };
+  const range = readDates(m);
+  if (range === null) return { workItem: null, allocation: null, problems: m.log.problems };
   const externalId = String(item.id);
   const key = `id:${externalId}`;
-  const { datesFromSprint, ...dates } = readDates(m);
   const workItem: NewWorkItem = {
     key,
     source: 'azure_devops',
     externalId,
-    url: adoWorkItemUrl(ctx.projectUrl, externalId),
+    url: adoWorkItemUrl(itemProjectUrl(item, ctx.organizationUrl), externalId),
     title: readTitle(m),
     type: text(field(m, F.type)) || 'Task',
     ...readState(m),
-    ...dates,
+    start: range.start,
+    end: range.end,
     remainingDays:
       readEffort(text(field(m, F.remaining)), ctx) ?? readEffort(text(field(m, F.estimate)), ctx),
     estimateDays: null,
@@ -193,5 +199,5 @@ export function mapWorkItem(item: AdoWorkItem, ctx: MapWorkItemContext): MappedW
     notes: null,
     sourceRow: item.id,
   };
-  return { workItem, allocation: readAllocation(m, key), problems: m.log.problems, datesFromSprint };
+  return { workItem, allocation: readAllocation(m, key), problems: m.log.problems };
 }

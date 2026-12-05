@@ -89,7 +89,7 @@ describe('no overlapping runs', () => {
     // Holds the first run inside Azure DevOps (after it took the lock) until the second has been tried.
     f.ado.server.use(
       http.post(
-        'https://dev.azure.com/:organization/:project/_apis/wit/wiql',
+        'https://dev.azure.com/:organization/_apis/wit/wiql',
         async () => {
           entered();
           await gate;

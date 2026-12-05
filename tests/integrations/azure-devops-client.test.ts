@@ -3,22 +3,28 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AdoError, createAzureDevOpsClient } from '@/integrations/azure-devops/client';
 import { ADO_BATCH_SIZE, OUTBOUND_TIMEOUT_MS } from '@/integrations/azure-devops/constants';
-import { ADO_MOCK_ORGANIZATION_URL, ADO_MOCK_PROJECT } from '@/mocks/azure-devops/state';
+import { DEFAULT_END_FIELD, DEFAULT_START_FIELD } from '@/lib/domain';
+import { ADO_MOCK_ORGANIZATION_URL } from '@/mocks/azure-devops/state';
 
 import { createAdoTestServer } from './ado-test-server';
 
 const ado = createAdoTestServer();
 const TOKEN = 'test-pat-0000000000000000000000000000000000000000wxyz';
-const AREA = 'Vidal International\\Frontend';
+const ASSIGNEES = [
+  'vaibhav@example.com',
+  'shrey@example.com',
+  'vishok@example.com',
+  'aditiya@example.com',
+  'yasir@example.com',
+  'sanskar@example.com',
+];
+const DATE_FIELDS = { startField: DEFAULT_START_FIELD, endField: DEFAULT_END_FIELD };
 const NOVEMBER_TASKS = 11;
 const RETRY_AFTER_MS = 1_000;
 
 /** No jitter, so backoff waits are exact. */
 const client = (random = () => 0) =>
-  createAzureDevOpsClient(
-    { organizationUrl: ADO_MOCK_ORGANIZATION_URL, project: ADO_MOCK_PROJECT, token: TOKEN },
-    { random },
-  );
+  createAzureDevOpsClient({ organizationUrl: ADO_MOCK_ORGANIZATION_URL, token: TOKEN }, { random });
 
 const codeOf = async (promise: Promise<unknown>): Promise<string> => {
   try {
@@ -44,21 +50,36 @@ describe('connectionData', () => {
     const expected = `Basic ${Buffer.from(`:${TOKEN}`).toString('base64')}`;
     expect(request?.headers.get('authorization')).toBe(expected);
   });
+  it('throws NOT_FOUND when the organisation does not exist', async () => {
+    const wrong = createAzureDevOpsClient({
+      organizationUrl: 'https://dev.azure.com/unknown-org',
+      token: TOKEN,
+    });
+    await expect(codeOf(wrong.connectionData())).resolves.toBe('NOT_FOUND');
+  });
 });
 
 describe('queryTaskIds', () => {
-  it('sends WIQL for Tasks under the area path and returns their ids', async () => {
-    const ids = await client().queryTaskIds({ areaPath: AREA, changedSince: null });
+  it('sends org-level WIQL for dated Tasks assigned to team emails without @project filters', async () => {
+    const ids = await client().queryTaskIds({ assignees: ASSIGNEES, ...DATE_FIELDS, changedSince: null });
     expect(ids).toHaveLength(NOVEMBER_TASKS);
     const body = await ado.requestsTo('/_apis/wit/wiql')[0]!.json();
     expect(body.query).toContain("[System.WorkItemType] = 'Task'");
-    expect(body.query).toContain("[System.AreaPath] UNDER 'Vidal International\\Frontend'");
+    expect(body.query).toContain("[Microsoft.VSTS.Scheduling.StartDate] <> ''");
+    expect(body.query).toContain("[Custom.EndDate] <> ''");
+    expect(body.query).toContain("[System.AssignedTo] IN ('vaibhav@example.com'");
+    expect(body.query).not.toContain('@project');
+    expect(body.query).not.toContain('AreaPath');
     expect(body.query).not.toContain('[System.ChangedDate]');
   });
 
   it('adds the changedSince filter with time precision', async () => {
     ado.store.update(98324, { 'System.Title': 'Edited' }, new Date('2026-11-10T09:00:00Z'));
-    const ids = await client().queryTaskIds({ areaPath: AREA, changedSince: '2026-11-10T08:00:00.000Z' });
+    const ids = await client().queryTaskIds({
+      assignees: ASSIGNEES,
+      ...DATE_FIELDS,
+      changedSince: '2026-11-10T08:00:00.000Z',
+    });
     expect(ids).toEqual([98324]);
     const request = ado.requestsTo('/_apis/wit/wiql')[0]!;
     expect(new URL(request.url).searchParams.get('timePrecision')).toBe('true');
@@ -66,17 +87,36 @@ describe('queryTaskIds', () => {
     expect(body.query).toContain("[System.ChangedDate] >= '2026-11-10T08:00:00.000Z'");
   });
 
-  it("escapes a single quote in the area path (O'Brien)", async () => {
-    const ids = await client().queryTaskIds({ areaPath: "Vidal International\\O'Brien", changedSince: null });
-    expect(ids).toEqual([]);
-    const body = await ado.requestsTo('/_apis/wit/wiql')[0]!.json();
-    expect(body.query).toContain("[System.AreaPath] UNDER 'Vidal International\\O''Brien'");
+  it('returns [] without calling Azure DevOps when there are no assignee emails', async () => {
+    await expect(
+      client().queryTaskIds({ assignees: [], ...DATE_FIELDS, changedSince: null }),
+    ).resolves.toEqual([]);
+    expect(ado.requests).toHaveLength(0);
   });
 
-  it('refuses a changedSince that is not a timestamp, so nothing can be injected', async () => {
-    await expect(client().queryTaskIds({ areaPath: AREA, changedSince: "2026' OR 1=1" })).rejects.toThrow(
-      RangeError,
-    );
+  it("escapes a single quote in an assignee email (o'brien@example.com)", async () => {
+    const ids = await client().queryTaskIds({
+      assignees: ["o'brien@example.com"],
+      ...DATE_FIELDS,
+      changedSince: null,
+    });
+    expect(ids).toEqual([]);
+    const body = await ado.requestsTo('/_apis/wit/wiql')[0]!.json();
+    expect(body.query).toContain("([System.AssignedTo] IN ('o''brien@example.com'))");
+  });
+
+  it('refuses invalid date field names or changedSince timestamps', async () => {
+    await expect(
+      client().queryTaskIds({ assignees: ASSIGNEES, ...DATE_FIELDS, changedSince: "2026' OR 1=1" }),
+    ).rejects.toThrow(RangeError);
+    await expect(
+      client().queryTaskIds({
+        assignees: ASSIGNEES,
+        startField: 'Bad] OR [1=1',
+        endField: DEFAULT_END_FIELD,
+        changedSince: null,
+      }),
+    ).rejects.toThrow(RangeError);
     expect(ado.requests).toHaveLength(0);
   });
 });
@@ -111,24 +151,6 @@ describe('getWorkItems', () => {
       ),
     );
     await expect(codeOf(client().getWorkItems([1], ['System.Title']))).resolves.toBe('BAD_RESPONSE');
-  });
-});
-
-describe('getIterations', () => {
-  it('returns each iteration path with its dates', async () => {
-    const iterations = await client().getIterations([
-      'Vidal International\\Sprint 24',
-      'Vidal International\\Sprint 24',
-      'Vidal International\\Sprint 99',
-    ]);
-    expect(iterations).toEqual([
-      {
-        path: 'Vidal International\\Sprint 24',
-        startDate: '2026-11-16T00:00:00Z',
-        finishDate: '2026-11-27T00:00:00Z',
-      },
-    ]);
-    expect(ado.requestsTo('/Sprint%2024')).toHaveLength(1);
   });
 });
 

@@ -9,19 +9,14 @@ import {
   MS_PER_SECOND,
   OUTBOUND_TIMEOUT_MS,
 } from './constants';
-import {
-  connectionDataSchema,
-  iterationNodeSchema,
-  wiqlResponseSchema,
-  workItemsBatchSchema,
-} from './schemas';
+import { connectionDataSchema, wiqlResponseSchema, workItemsBatchSchema } from './schemas';
 import type {
   AdoClientDeps,
   AdoConnectionConfig,
   AdoErrorCode,
-  AdoIteration,
   AdoWorkItem,
   AzureDevOpsClient,
+  TaskQueryParams,
 } from './types';
 
 /** A failed Azure DevOps call. `message` is safe to log and never contains the token. */
@@ -62,6 +57,13 @@ const HTTP_CLIENT_ERROR = 400;
 const HTTP_SERVER_ERROR = 500;
 const RETRYABLE: readonly AdoErrorCode[] = ['RATE_LIMITED', 'UNAVAILABLE'];
 const DATETIME = z.iso.datetime({ offset: true });
+const FIELD_REF = /^[A-Za-z0-9_.]+$/;
+
+function wiqlField(name: string): string {
+  const trimmed = name.trim();
+  if (!FIELD_REF.test(trimmed)) throw new RangeError('Field name must be a valid Azure DevOps reference');
+  return trimmed;
+}
 
 /** The error code for an HTTP status, `null` for success. A 203 is the sign-in page Azure DevOps sends for a bad token. */
 function codeForStatus(status: number): AdoErrorCode | null {
@@ -143,12 +145,20 @@ async function send<T>(ctx: Context, req: AdoRequest<T>, attempt = 1): Promise<T
 /** A WIQL string literal: single quotes doubled, so a value can never end the literal. */
 export const wiqlString = (value: string): string => `'${value.replaceAll("'", "''")}'`;
 
-/** The WIQL for Task ids under an area path, optionally only those changed since a timestamp. */
-export function buildTaskQuery(params: { areaPath: string; changedSince: string | null }): string {
+/**
+ * The WIQL for dated Tasks assigned to the team's Azure DevOps emails, optionally changed since a timestamp.
+ * Returns `null` when there are no assignee emails to query.
+ */
+export function buildTaskQuery(params: TaskQueryParams): string | null {
+  const assignees = [...new Set(params.assignees.map((a) => a.trim()).filter(Boolean))];
+  if (assignees.length === 0) return null;
+  const startField = wiqlField(params.startField);
+  const endField = wiqlField(params.endField);
   const clauses = [
-    '[System.TeamProject] = @project',
     `[System.WorkItemType] = ${wiqlString(ADO_TASK_TYPE)}`,
-    `[System.AreaPath] UNDER ${wiqlString(params.areaPath)}`,
+    `[${startField}] <> ''`,
+    `[${endField}] <> ''`,
+    `([System.AssignedTo] IN (${assignees.map(wiqlString).join(', ')}))`,
   ];
   if (params.changedSince !== null) {
     if (!DATETIME.safeParse(params.changedSince).success) {
@@ -165,15 +175,8 @@ function chunk<T>(items: readonly T[], size: number): T[][] {
   return chunks;
 }
 
-/** The node path under `Iterations/` for an iteration path: the leading project name is dropped. */
-function iterationNodePath(path: string, project: string): string {
-  const segments = path.split('\\').filter((s) => s !== '');
-  const rest = segments[0] === project ? segments.slice(1) : segments;
-  return rest.map(encodeURIComponent).join('/');
-}
-
 /**
- * A read-only Azure DevOps REST client for one organisation and project. Every call has a timeout, retries per
+ * A read-only Azure DevOps REST client for one organisation. Every call has a timeout, retries per
  * the integration rules and zod-parses the response; failures throw `AdoError`.
  */
 export function createAzureDevOpsClient(
@@ -187,23 +190,8 @@ export function createAzureDevOpsClient(
     authorization: `Basic ${Buffer.from(`:${config.token}`).toString('base64')}`,
   };
   const orgUrl = config.organizationUrl.replace(/\/+$/, '');
-  const projectUrl = `${orgUrl}/${encodeURIComponent(config.project)}/_apis/wit`;
+  const witUrl = `${orgUrl}/_apis/wit`;
   const version = `api-version=${ADO_API_VERSION}`;
-
-  const iteration = async (path: string): Promise<AdoIteration | null> => {
-    const url = `${projectUrl}/classificationnodes/Iterations/${iterationNodePath(path, config.project)}?${version}`;
-    try {
-      const node = await send(ctx, { url, method: 'GET', schema: iterationNodeSchema });
-      return {
-        path,
-        startDate: node.attributes?.startDate ?? null,
-        finishDate: node.attributes?.finishDate ?? null,
-      };
-    } catch (error) {
-      if (error instanceof AdoError && error.code === 'NOT_FOUND') return null;
-      throw error;
-    }
-  };
 
   return {
     connectionData: async () => {
@@ -214,7 +202,8 @@ export function createAzureDevOpsClient(
     },
     queryTaskIds: async (params) => {
       const query = buildTaskQuery(params);
-      const url = `${projectUrl}/wiql?${version}&timePrecision=true`;
+      if (query === null) return [];
+      const url = `${witUrl}/wiql?${version}&timePrecision=true`;
       const result = await send(ctx, { url, method: 'POST', body: { query }, schema: wiqlResponseSchema });
       return result.workItems.map((w) => w.id);
     },
@@ -222,17 +211,13 @@ export function createAzureDevOpsClient(
       const items: AdoWorkItem[] = [];
       for (const batch of chunk(ids, ADO_BATCH_SIZE)) {
         const body = { ids: batch, fields, errorPolicy: 'omit' };
-        const url = `${projectUrl}/workitemsbatch?${version}`;
+        const url = `${witUrl}/workitemsbatch?${version}`;
         const result = await send(ctx, { url, method: 'POST', body, schema: workItemsBatchSchema });
         for (const item of result.value) {
           if (item) items.push({ id: item.id, rev: item.rev, fields: item.fields, url: item.url ?? null });
         }
       }
       return items;
-    },
-    getIterations: async (paths) => {
-      const found = await Promise.all([...new Set(paths)].map(iteration));
-      return found.filter((i): i is AdoIteration => i !== null);
     },
   };
 }

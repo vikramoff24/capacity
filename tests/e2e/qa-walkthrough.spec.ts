@@ -131,13 +131,17 @@ test.describe('People', () => {
     }
   });
 
-  test('Add person rejects an empty name and a 500% capacity, and saves nothing', async ({ page }) => {
+  test('Add person rejects an empty name, missing DevOps email, and 500% capacity, and saves nothing', async ({
+    page,
+  }) => {
     await openPage(page, '/people');
     await page.getByRole('button', { name: 'Add person' }).click();
     const dialog = page.getByRole('dialog', { name: 'Add person' });
     await dialog.getByRole('button', { name: 'Add person' }).click();
     await expect(dialog.getByLabel('Name')).toHaveAttribute('aria-invalid', 'true');
+    await expect(dialog.getByLabel('Azure DevOps email')).toHaveAttribute('aria-invalid', 'true');
     await dialog.getByLabel('Name').fill('Meera');
+    await dialog.getByLabel('Azure DevOps email').fill('meera@example.com');
     await dialog.getByLabel('Capacity %').fill('500');
     await dialog.getByRole('button', { name: 'Add person' }).click();
     await expect(dialog.getByLabel('Capacity %')).toHaveAttribute('aria-invalid', 'true');
@@ -152,6 +156,7 @@ test.describe('People', () => {
     await page.getByRole('button', { name: 'Add person' }).click();
     const dialog = page.getByRole('dialog', { name: 'Add person' });
     await dialog.getByLabel('Name').fill('Meera');
+    await dialog.getByLabel('Azure DevOps email').fill('meera@example.com');
     await dialog.getByLabel('Skills (optional, comma-separated)').fill('Java');
     await dialog.getByRole('button', { name: 'Add person' }).click();
     await expect(dialog).toBeHidden();

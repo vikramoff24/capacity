@@ -43,7 +43,7 @@ const fetchInPage = (page: Page, path: string) =>
 
 test.beforeEach(async ({ page }) => {
   await page.request.post('/api/dev/reset');
-  await page.goto('/');
+  await page.goto('/', { waitUntil: 'networkidle' });
   await page.evaluate(() => window.localStorage.removeItem('cp-mock-scenario'));
   await expect(mockPill(page)).toBeVisible();
 });

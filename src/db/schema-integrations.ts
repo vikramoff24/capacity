@@ -1,6 +1,5 @@
 import { sql } from 'drizzle-orm';
 import {
-  boolean,
   check,
   date,
   index,
@@ -58,8 +57,6 @@ export const integrationConnections = pgTable(
       .references(() => teams.id, { onDelete: 'cascade' }),
     provider: integrationProvider().notNull().default('azure_devops'),
     organizationUrl: text().notNull(),
-    project: text().notNull(),
-    areaPath: text().notNull(),
     tokenCiphertext: text().notNull(),
     tokenIv: text().notNull(),
     tokenTag: text().notNull(),
@@ -68,7 +65,6 @@ export const integrationConnections = pgTable(
     effortUnit: effortUnit().notNull().default('hours'),
     startField: text().notNull().default(DEFAULT_START_FIELD),
     endField: text().notNull().default(DEFAULT_END_FIELD),
-    useIterationDates: boolean().notNull().default(true),
     status: connectionStatus().notNull().default('connected'),
     lastSuccessAt: timestamp({ withTimezone: true }),
     lastErrorCode: text(),

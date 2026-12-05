@@ -67,7 +67,9 @@ export function WorkItemTable({ rows, selectedId, currentYear, onOpen }: WorkIte
                     onClick={() => onOpen(itemHandle(row))}
                     className="flex min-h-11 w-full min-w-0 flex-col items-start justify-center rounded-control text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <span className="w-full truncate">{row.title}</span>
+                    <span className="w-full truncate" title={row.title}>
+                      {row.title}
+                    </span>
                     <span className="text-xs opacity-75">{sourceLabel(row)}</span>
                   </button>
                 </td>

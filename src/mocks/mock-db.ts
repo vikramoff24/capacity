@@ -66,9 +66,6 @@ export async function ensureMockDb(): Promise<MockSeed> {
 export async function resetMockDb(): Promise<MockSeed> {
   const previous = current();
   const next = await start();
-  await previous?.then(
-    (instance) => instance.close(),
-    () => undefined,
-  );
+  await previous?.then((instance) => instance.close()).catch(() => undefined);
   return next.seed;
 }
