@@ -35,7 +35,7 @@ describe('KpiStrip', () => {
     expect(values).toEqual([
       '6Team size',
       '3On leave today',
-      '1Overloaded',
+      '1Overloaded this week',
       '6Need attention',
       '61%Utilised',
     ]);
@@ -116,6 +116,8 @@ describe('TeamLoadCard', () => {
     expect(await within(card).findByRole('button', { name: 'Aditiya, 55%' })).toBeInTheDocument();
     expect(within(card).getAllByRole('button')).toHaveLength(6);
     expect(within(card).getByRole('link', { name: 'Open timeline' })).toHaveAttribute('href', '/timeline');
+    expect(within(card).getByRole('link', { name: 'Open timeline' })).toHaveClass('size-11');
+    expect(within(card).getByRole('link', { name: 'Open timeline' })).not.toHaveClass('app:size-8');
   });
 
   it('has an empty state', async () => {
@@ -145,15 +147,28 @@ describe('NeedsAttentionCard', () => {
     const card = await screen.findByRole('region', { name: 'Needs attention' });
     const rows = within(card).getAllByRole('listitem');
     expect(rows).toHaveLength(6);
-    expect(rows[0]).toHaveTextContent('80021 PA linked PHARMA Automation – Claims');
-    expect(rows[0]).toHaveTextContent('Overdue · Vaibhav · ended 4 Nov');
+    const firstRow = rows.at(0);
+    const overloadedRow = rows.at(5);
+    expect(firstRow).toBeDefined();
+    expect(overloadedRow).toBeDefined();
+    if (!firstRow || !overloadedRow) throw new Error('Expected attention rows');
+    expect(firstRow).toHaveTextContent('80021 PA linked PHARMA Automation – Claims');
+    expect(firstRow).toHaveTextContent('Overdue · Vaibhav · ended 4 Nov');
     // Truncated text can still be read in full on hover (QA-09).
-    expect(rows[0]?.querySelector('[title]')).toHaveAttribute(
+    expect(firstRow.querySelector('[title]')).toHaveAttribute(
       'title',
       '80021 PA linked PHARMA Automation – Claims · Overdue · Vaibhav · ended 4 Nov',
     );
-    expect(rows[5]).toHaveTextContent('Overloaded 12–13 Nov');
-    expect(rows[5]).toHaveTextContent('Over · Aditiya · 200%');
+    const firstLink = within(firstRow).getByRole('link');
+    expect(firstLink).toHaveAttribute('href', '/work?item=80021');
+    expect(firstLink).toHaveClass('min-h-11');
+    expect(within(firstLink).queryByRole('button')).not.toBeInTheDocument();
+
+    expect(overloadedRow).toHaveTextContent('Overloaded 12–13 Nov');
+    expect(overloadedRow).toHaveTextContent('Over · Aditiya · 200%');
+    const overloadedLink = within(overloadedRow).getByRole('link');
+    expect(overloadedLink).toHaveAttribute('href', '/timeline?person=aditiya&month=2026-11&day=2026-11-12');
+    expect(overloadedLink).toHaveClass('min-h-11');
     expect(within(card).getByRole('link', { name: 'See all 6' })).toHaveAttribute('href', '/work');
   });
 

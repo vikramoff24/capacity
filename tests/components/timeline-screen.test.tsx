@@ -27,10 +27,12 @@ describe('TimelineScreen', () => {
     expect(screen.getByRole('button', { name: /Aditiya/, pressed: true })).toBeInTheDocument();
   });
 
-  it('lists Aditiya’s tasks this month with their health and the month figures', async () => {
+  it('lists Aditiya’s tasks this month as clickable /work links with health and the month figures', async () => {
     renderScreen(<TimelineScreen />, { searchParams: ADITIYA_NOVEMBER });
     const panel = await screen.findByRole('complementary', { name: 'Aditiya' });
-    expect(within(panel).getByText(/98324/)).toBeInTheDocument();
+    const taskLink = within(panel).getByRole('link', { name: /98324/ });
+    expect(taskLink).toHaveAttribute('href', '/work?item=98324');
+    expect(taskLink).toHaveClass('min-h-11');
     expect(within(panel).getAllByText('Overloaded').length).toBeGreaterThan(0);
     expect(screen.getByText('2 days over')).toBeInTheDocument();
   });
@@ -58,10 +60,16 @@ describe('TimelineScreen', () => {
     expect(dayButton(/^12 Nov: On leave/)).toHaveTextContent('Leave');
   });
 
-  it('moves to the next month and back', async () => {
+  it('moves to the next month and back with 44×44px month buttons', async () => {
     renderScreen(<TimelineScreen />, { searchParams: ADITIYA_NOVEMBER });
     await screen.findByRole('list', { name: 'November 2026' });
-    await userEvent.click(screen.getByRole('button', { name: 'Next month' }));
+    const nextButton = screen.getByRole('button', { name: 'Next month' });
+    const prevButton = screen.getByRole('button', { name: 'Previous month' });
+    expect(nextButton).toHaveClass('size-11');
+    expect(nextButton).not.toHaveClass('app:size-9');
+    expect(prevButton).toHaveClass('size-11');
+    expect(prevButton).not.toHaveClass('app:size-9');
+    await userEvent.click(nextButton);
     expect(await screen.findByRole('list', { name: 'December 2026' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Previous month' }));
     expect(await screen.findByRole('list', { name: 'November 2026' })).toBeInTheDocument();

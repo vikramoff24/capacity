@@ -25,7 +25,7 @@ interface MonthHeaderProps {
 }
 
 const navButton =
-  'grid size-11 place-items-center rounded-pill outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring app:size-9';
+  'grid size-11 place-items-center rounded-pill outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring';
 
 /**
  * The top of the month card (canvas): load / available days counting up, the month with ‹ ›, then the

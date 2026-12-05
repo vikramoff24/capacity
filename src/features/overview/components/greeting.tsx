@@ -39,9 +39,15 @@ function TypedText({ text }: { text: string }) {
   );
 }
 
-/** "Tue 10 Nov · 3 working, 3 on leave". */
-function daySummary({ today, kpis }: OverviewView): string {
+/** "Tue 10 Nov · 3 working, 3 on leave", or "Sat 5 Dec · Weekend · 2 in team" on non-working days. */
+function daySummary({ today, todayIsWorkingDay, todayHoliday, kpis }: OverviewView): string {
   const day = `${formatWeekday(today)} ${formatDay(today, Number(today.slice(0, 4)))}`;
+  if (!todayIsWorkingDay) {
+    const status = todayHoliday
+      ? OVERVIEW_COPY.summaryHoliday(todayHoliday, kpis.teamSize)
+      : OVERVIEW_COPY.summaryWeekend(kpis.teamSize);
+    return `${day} · ${status}`;
+  }
   return `${day} · ${OVERVIEW_COPY.summary(kpis.teamSize - kpis.onLeaveToday, kpis.onLeaveToday)}`;
 }
 

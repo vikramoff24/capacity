@@ -77,7 +77,8 @@ const joinAnd = (parts: string[]): string =>
     ? (parts[0] ?? '')
     : `${parts.slice(0, -1).join(', ')}${COPY.summary.and}${parts.at(-1) ?? ''}`;
 
-const daysNumber = (days: number) => formatDays(days).replace(/ days?$/, '');
+/** Formats a number of days without its unit suffix ("6.5", "16"). */
+export const daysNumber = (days: number) => formatDays(days).replace(/ days?$/, '');
 
 /** "Aditiya, 12–13 Nov" for the Overload days tile. */
 export function overloadNames(view: ReportsView): string {

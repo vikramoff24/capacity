@@ -7,6 +7,7 @@ import { formatDays, formatPercent, PERCENT } from '@/lib/format';
 
 import { REPORTS_COPY } from '../constants/reports-copy';
 import type { ReportPersonRow, ReportsView } from '../types/reports-view';
+import { daysNumber } from '../utils/report-display';
 
 const COPY = REPORTS_COPY.bars;
 
@@ -30,7 +31,6 @@ function segmentsOf(p: ReportPersonRow): Segments {
 }
 
 const width = (days: number, working: number) => `${working > 0 ? (days / working) * PERCENT : 0}%`;
-const daysNumber = (days: number) => formatDays(days).replace(/ days?$/, '');
 
 const LEGEND = [
   { label: COPY.legend.assigned, swatch: 'bg-brand' },

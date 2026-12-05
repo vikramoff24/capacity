@@ -13,7 +13,8 @@ vi.mock('next/navigation', () => ({ usePathname: () => pathname.current }));
 const [topNav, bottomNav] = ['top', 'bottom'] as const;
 const navs = () => {
   const [top, bottom] = screen.getAllByRole('navigation', { name: 'Main' });
-  return { [topNav]: top!, [bottomNav]: bottom! };
+  if (!top || !bottom) throw new Error('Expected top and bottom navs');
+  return { [topNav]: top, [bottomNav]: bottom };
 };
 
 describe('NavPills', () => {
@@ -105,9 +106,9 @@ describe('NavPills', () => {
     render(<NavPills userMenu={<button type="button">Account</button>} />);
     const settings = screen.getByRole('link', { name: 'Settings' });
     const actions = settings.parentElement;
-    expect(actions).not.toBeNull();
-    expect(within(actions!).getByRole('button', { name: 'Toggle theme' })).toBeInTheDocument();
-    expect(within(actions!).getByRole('button', { name: 'Account' })).toBeInTheDocument();
+    if (!actions) throw new Error('Expected actions container');
+    expect(within(actions).getByRole('button', { name: 'Toggle theme' })).toBeInTheDocument();
+    expect(within(actions).getByRole('button', { name: 'Account' })).toBeInTheDocument();
   });
 
   it('marks the current page with aria-current, including nested routes', () => {

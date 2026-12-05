@@ -11,11 +11,13 @@ export const OVERVIEW_COPY = {
     neutral: 'Hello',
   },
   summary: (working: number, onLeave: number) => `${working} working, ${onLeave} on leave`,
+  summaryWeekend: (teamSize: number) => `Weekend · ${teamSize} in team`,
+  summaryHoliday: (holiday: string, teamSize: number) => `${holiday} · ${teamSize} in team`,
   share: { assigned: 'Assigned', leave: 'Leave', free: 'Free capacity' },
   kpi: {
     teamSize: 'Team size',
     onLeaveToday: 'On leave today',
-    overloaded: 'Overloaded',
+    overloaded: 'Overloaded this week',
     needAttention: 'Need attention',
     utilised: 'Utilised',
   },
@@ -35,12 +37,15 @@ export const OVERVIEW_COPY = {
   },
   capacity: {
     title: 'Capacity this week',
+    titleForRange: (range: string) => `Capacity · ${range}`,
     working: 'working',
     leave: 'leave',
     free: 'free',
     days: (load: string, available: string) => `${load} / ${available} days`,
     status: { over: 'Over', tight: 'Tight', fine: 'On track' },
     aria: (load: string, available: string) => `${load} of ${available} available days assigned this week`,
+    ariaForRange: (load: string, available: string, range: string) =>
+      `${load} of ${available} available days assigned for ${range}`,
   },
   attention: {
     title: 'Needs attention',
@@ -75,6 +80,7 @@ export const OVERVIEW_COPY = {
     onLeave: (names: string) => `${names} on leave`,
     pending: 'Pending',
     empty: 'Nothing planned this week.',
+    noSpecialEvents: 'No leave, holidays, or overloads this week.',
     days: 'Days',
     listLabel: 'This week',
     previousWeek: (day: string) => `${day} (previous week)`,
