@@ -1,9 +1,9 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { lazy, type ReactNode, Suspense, useRef, useState } from 'react';
 
 import { cva } from 'class-variance-authority';
-import { SettingsIcon } from 'lucide-react';
+import { SettingsIcon, XIcon } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -27,7 +27,7 @@ const NavPillIndicator = dynamic(() => import('./nav-pill-indicator').then((mod)
 export interface NavItem {
   href: string;
   label: string;
-  /** Other routes this item counts as current for (the bottom nav's More). */
+  /** Other routes this item counts as current for. */
   alsoActiveOn?: string[];
 }
 
@@ -42,31 +42,112 @@ export const TOP_NAV_ITEMS: NavItem[] = [
 ];
 
 export const SETTINGS_HREF = '/settings';
+export const IMPORT_HREF = '/settings/import';
 const SETTINGS_LABEL = 'Settings';
 const NAV_LABEL = 'Main';
+const MORE_LABEL = 'More';
+const MORE_NAV_LABEL = 'More pages';
+const MORE_DESCRIPTION = 'People, Reports, Settings and Import';
+const CLOSE_MENU_LABEL = 'Close menu';
 
-/** Bottom pill nav, below the `app` breakpoint (canvas "Overview — mobile"). */
+/** Bottom pill nav links, below the `app` breakpoint (paired with the More menu trigger). */
 export const BOTTOM_NAV_ITEMS: NavItem[] = [
   { href: '/', label: 'Overview' },
   { href: '/timeline', label: 'Timeline' },
   { href: '/work', label: 'Work' },
   { href: '/leave', label: 'Leave' },
-  { href: SETTINGS_HREF, label: 'More', alsoActiveOn: ['/people', '/reports'] },
+];
+
+/** Routes reachable from the mobile bottom nav's More sheet. */
+export const MORE_NAV_ITEMS: NavItem[] = [
+  { href: '/people', label: 'People' },
+  { href: '/reports', label: 'Reports' },
+  { href: SETTINGS_HREF, label: SETTINGS_LABEL },
+  { href: IMPORT_HREF, label: 'Import' },
 ];
 
 const matchesRoute = (route: string, pathname: string): boolean =>
   route === '/' ? pathname === '/' : pathname === route || pathname.startsWith(`${route}/`);
 
+const isMoreMenuItemActive = (item: NavItem, pathname: string): boolean =>
+  item.href === SETTINGS_HREF ? pathname === SETTINGS_HREF : matchesRoute(item.href, pathname);
+
 /** Whether `item` is the current page for `pathname` (nested routes count). */
 export const isNavItemActive = (item: NavItem, pathname: string): boolean =>
   [item.href, ...(item.alsoActiveOn ?? [])].some((route) => matchesRoute(route, pathname));
+
+/** Lazy-loaded bottom sheet so Radix Dialog stays out of every route's first-load JS budget. */
+const LazyMoreSheet = lazy(async () => {
+  const { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle } =
+    await import('@/components/ui/sheet');
+  return {
+    default: function MoreSheet({
+      open,
+      onOpenChange,
+      pathname,
+      onReturnFocus,
+    }: {
+      open: boolean;
+      onOpenChange: (open: boolean) => void;
+      pathname: string;
+      onReturnFocus: () => void;
+    }) {
+      return (
+        <Sheet open={open} onOpenChange={onOpenChange}>
+          <SheetContent
+            side="bottom"
+            showCloseButton={false}
+            onCloseAutoFocus={(e) => {
+              e.preventDefault();
+              onReturnFocus();
+            }}
+            className="rounded-t-card bg-card p-card pb-8"
+          >
+            <SheetHeader className="flex-row items-center justify-between gap-3 p-0">
+              <SheetTitle className="text-base font-medium">{MORE_LABEL}</SheetTitle>
+              <SheetDescription className="sr-only">{MORE_DESCRIPTION}</SheetDescription>
+              <SheetClose asChild>
+                <button
+                  type="button"
+                  aria-label={CLOSE_MENU_LABEL}
+                  className="grid size-11 place-items-center rounded-full outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <XIcon aria-hidden className="size-4" />
+                </button>
+              </SheetClose>
+            </SheetHeader>
+            <nav aria-label={MORE_NAV_LABEL} className="flex flex-col gap-1.5">
+              {MORE_NAV_ITEMS.map((item) => {
+                const active = isMoreMenuItemActive(item, pathname);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? 'page' : undefined}
+                    onClick={() => onOpenChange(false)}
+                    className={cn(
+                      'flex min-h-11 items-center rounded-control px-4 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      active ? 'bg-foreground text-background' : 'text-foreground hover:bg-muted',
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
+          </SheetContent>
+        </Sheet>
+      );
+    },
+  };
+});
 
 const pillVariants = cva(
   'relative isolate rounded-pill outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
   {
     variants: {
       place: {
-        top: 'px-3.5 py-1.5 text-sm',
+        top: 'inline-flex min-h-11 items-center px-3.5 text-sm',
         bottom: 'grid min-h-11 flex-1 place-items-center text-xs',
       },
       active: {
@@ -113,7 +194,16 @@ export interface NavPillsProps {
  */
 export function NavPills({ userMenu }: NavPillsProps) {
   const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const [hasOpened, setHasOpened] = useState(false);
+  const moreRef = useRef<HTMLButtonElement | null>(null);
   const settingsActive = matchesRoute(SETTINGS_HREF, pathname);
+  const moreActive = MORE_NAV_ITEMS.some((item) => matchesRoute(item.href, pathname));
+
+  const openMore = () => {
+    setHasOpened(true);
+    setOpen(true);
+  };
 
   return (
     <>
@@ -142,7 +232,29 @@ export function NavPills({ userMenu }: NavPillsProps) {
         className="fixed inset-x-3 bottom-3 z-40 flex justify-between rounded-pill bg-card p-1 shadow-card app:hidden"
       >
         <PillList items={BOTTOM_NAV_ITEMS} place="bottom" pathname={pathname} />
+        <button
+          ref={moreRef}
+          type="button"
+          aria-expanded={open}
+          aria-haspopup="dialog"
+          aria-current={moreActive ? 'page' : undefined}
+          onClick={openMore}
+          className={pillVariants({ place: 'bottom', active: moreActive })}
+        >
+          {moreActive && <NavPillIndicator place="bottom" className={NAV_PILL_CLASS} />}
+          {MORE_LABEL}
+        </button>
       </nav>
+      {hasOpened && (
+        <Suspense fallback={null}>
+          <LazyMoreSheet
+            open={open}
+            onOpenChange={setOpen}
+            pathname={pathname}
+            onReturnFocus={() => moreRef.current?.focus()}
+          />
+        </Suspense>
+      )}
     </>
   );
 }
