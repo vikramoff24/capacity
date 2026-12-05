@@ -63,6 +63,16 @@ describe('FirstTeamSetupScreen', () => {
     expect(screen.getByRole('option', { name: 'Europe/Berlin' })).toBeInTheDocument();
   });
 
+  it('normalizes legacy Asia/Calcutta browser timezone to Asia/Kolkata without duplicating India', async () => {
+    mocks.detectTimeZone.mockReturnValue('Asia/Calcutta');
+    renderScreen(<FirstTeamSetupScreen />);
+
+    const select = await screen.findByLabelText('Time zone');
+    await waitFor(() => expect(select).toHaveValue('Asia/Kolkata'));
+    expect(screen.queryByRole('option', { name: /Calcutta/i })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('option', { name: /Kolkata/i })).toHaveLength(1);
+  });
+
   it('shows a validation error on blank team name without submitting', async () => {
     const user = userEvent.setup();
     renderScreen(<FirstTeamSetupScreen />);

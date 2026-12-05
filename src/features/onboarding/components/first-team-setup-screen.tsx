@@ -13,6 +13,7 @@ import { DEFAULT_TIMEZONE } from '@/lib/domain';
 import { detectTimeZone } from '@/lib/timezone';
 
 import {
+  canonicalTimeZone,
   HOURS_STEP,
   MAX_HOURS,
   MIN_HOURS,
@@ -129,7 +130,7 @@ export function FirstTeamSetupScreen() {
   });
 
   useEffect(() => {
-    const detected = detectTimeZone();
+    const detected = canonicalTimeZone(detectTimeZone());
     if (!form.getFieldState('timezone').isDirty && detected !== DEFAULT_TIMEZONE) {
       form.setValue('timezone', detected, { shouldDirty: false });
     }
