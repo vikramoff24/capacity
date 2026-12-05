@@ -1,13 +1,13 @@
 # Status
 
-_Last updated: 2026-12-05 IST (PR #35 updated: removed ADO Project field + applied migrations 0002–0003 on dev DB)_
+_Last updated: 2026-12-05 IST (Phase 1 QA fixes — Stream 2: work items add/save, people deactivate, leave/holidays CRUD, touch targets)_
 
 > **Corrected 2026-12-01:** the claude.ai session's commits never reached this repo; the files were committed as one baseline commit on `main`.
 
 ## Where we are
-- **Start here: `docs/handover.md`** (state, fixes analysis, QA status, next steps) and `AGENTS.md` (rules for any coding agent). PRs #26–#34 are merged into `main`.
+- **Start here: `docs/handover.md`** (state, fixes analysis, QA status, next steps) and `AGENTS.md` (rules for any coding agent). PRs #26–#35 are merged into `main`.
 - **Stage 1a: all 18 plan tasks are merged into `main`** (PRs #1–#25). The whole app runs in mock mode: `pnpm install && pnpm dev:mock` → http://localhost:3000 (Overview, Timeline, Work, People, Leave, Reports, Settings + Import), and live dev runs against Clerk (`Capacity Planner` dev instance) + Neon Postgres (`capacity-planner-dev` `ap-southeast-1`).
-- **Remaining for 1a:** merge PR #35 (`feat/ado-email-sync-and-dates`), finish connecting Azure DevOps + adding Shrey in the live Settings/People UI (`http://localhost:3000`, blocked in sandbox browser by Clerk redirect to loopback), finish the first design sync once unpaused, and production go-live inputs (Clerk prod, prod Postgres, hosting, ADO token: `docs/deploy.md`).
+- **Remaining for 1a:** merge the three Phase 1 live QA fix PRs (`fix/sync-import-and-states`, `fix/work-people-leave-ui`, `fix/nav-overview-reports-a11y`), re-verify against live `vidalhealth` in the signed-in browser if desired, finish the first design sync once unpaused, and production go-live inputs (Clerk prod, prod Postgres, hosting, ADO token: `docs/deploy.md`).
 - **Way of working (decisions.md):** Claude works autonomously; independent tasks run as parallel subagents, each in its own git worktree, never pushing; the main session reviews, pushes and opens one PR per task against `main`. Keep it to **≤ 3 heavy agents**: more overloads the machine (load 50–70) and the DB tests time out in pre-push.
 
 ## Done
@@ -21,9 +21,13 @@ _Last updated: 2026-12-05 IST (PR #35 updated: removed ADO Project field + appli
 
 ## In progress (exact next actions for the next session)
 1. **PRs #26–#34: all merged into `main`.** PR #31 landed the `Ring` reduced-motion fix, PR #32 (`feat/overview-week-nav`, QA-15) landed `‹ ›` week navigation on Overview, PR #33 (`feat/clerk-auth-ui`) landed `/sign-up`, `LazyUserMenu` (`<UserButton />`), mock cron secret guard, and Open sign-up + Neon dev docs, and PR #34 (`feat/first-team-setup`) landed `/onboarding/team` first-team setup + `requireTeamOrg`.
-2. **PR #35 (`feat/ado-email-sync-and-dates`):** removed Azure DevOps `areaPath`, `useIterationDates` / `getIterations`, and `project` field dependencies (`drizzle/0002_remove-area-and-iteration-deps.sql` + `drizzle/0003_remove-ado-project-field.sql`, both applied to `capacity-planner-dev`); switched `DEFAULT_END_FIELD` to `Custom.EndDate`; switched WIQL & batch calls to org-level `_apis/wit/wiql` and `_apis/wit/workitemsbatch` matching dated Tasks assigned to active team members' Azure DevOps emails and resolving links via `System.TeamProject`; made `Azure DevOps email` required on Add & Edit person (`PersonDialog`); added URL-persisted `From`/`To` date-range filters on `/work`; fixed `resetMockDb()` busy-close error handling (`src/mocks/mock-db.ts`); cleared test leave in live `My React Team` and updated `Vikram S` to `vikram.s@bfhl.in`. Note: automated browser launch of `http://localhost:3001` was blocked by sandbox guard on Clerk's `https://patient-chipmunk-7678.clerk.accounts.dev` → `localhost` handshake redirect (`NAVIGATION_BLOCKED`).
-3. **First design sync: PAUSED INDEFINITELY by the lead (2026-12-03).** Don't work on `design-record-sync` (worktree `../capacity-design-sync`, wip `5b6e1a4`), the Design System artifact (https://claude.ai/artifact/B7C6nuzUgZFKqJM7mekJyh) or the canvas, and don't run the design-sync skill, until the lead explicitly says to resume. Leave the branch and the artifact as they are.
-4. **Open QA items not assigned yet:** QA-14 (bell/avatar: no data in 1a; lead to decide; `<UserButton />` handles live account avatar/sign-out).
+2. **PR #35 (`feat/ado-email-sync-and-dates`):** merged into `main` (`5b25541`).
+3. **Phase 1 live QA fixes — Stream 2 (`fix/work-people-leave-ui`):**
+   - **Work items (`#5`, `#10`, `#22`, `#23`, `#24`, `#29`, `#30`):** added atomic `saveWorkItemDetails` action, added "Add work item" modal for manual backlog/scheduled tasks with optional assignee, disabled Sync now when Azure DevOps is disconnected, fixed stale table flash on Scheduled ↔ Backlog switch, clarified overdue unpinned effort (`100%/day`), replaced misleading drag copy, and enlarged tablet/mobile controls (`>=44px`, split below `1100px`).
+   - **People (`#11b`, `#30`, `#31`):** enabled deactivate/reactivate via `Active` switch on Edit person and `"Inactive"` filter chip, preserved optional ADO email on unlinked/imported edits while keeping it required on Add/linked edits, fixed `PersonDialog` focus restoration cleanly outside `aria-hidden`, and ensured 44px mobile searchbox height.
+   - **Leave & Holidays (`#7`, `#25a`, `#26`, `#30`):** added leave Edit, Delete, and Approve/Reject actions, Holiday Edit and Delete actions, weekend/holiday-aware leave working-day previews, month navigation sync, and 44px touch targets.
+4. **First design sync: PAUSED INDEFINITELY by the lead (2026-12-03).** Don't work on `design-record-sync` (worktree `../capacity-design-sync`, wip `5b6e1a4`), the Design System artifact (https://claude.ai/artifact/B7C6nuzUgZFKqJM7mekJyh) or the canvas, and don't run the design-sync skill, until the lead explicitly says to resume. Leave the branch and the artifact as they are.
+5. **Open QA items not assigned yet:** QA-14 (bell/avatar: no data in 1a; lead to decide; `<UserButton />` handles live account avatar/sign-out).
 
 **Cleanup when convenient:** old merged task worktrees under `.claude/worktrees/` (`git worktree list`), the local junk branch `fix-audit-uuid`, and the remote junk branch `task-14-snapshots` (deleting it was blocked for Claude).
 
@@ -83,9 +87,9 @@ _Last updated: 2026-12-05 IST (PR #35 updated: removed ADO Project field + appli
 - **Health:** `not_started_near_end` = ≤ 2 working days after today up to the due date. Overdue items get `reasons: []`. Task 16 shows `overloaded_in_window` as the canvas "Overloaded" chip. All 14 November items match the canvas.
 
 ## Next actions
-1. Merge PR #35 (`feat/ado-email-sync-and-dates`) into `main` once CI is green (`0002` and `0003` already applied to `capacity-planner-dev`; still needed on prod when deployed).
-2. In your signed-in browser (`My React Team` / `Frontend`, `pnpm dev` on `:3000`), add `Shrey Varshney` (`shrey.varshney@bfhl.in`) on `/people` and connect `https://dev.azure.com/vidalhealth` + PAT on `/settings` → **Save & sync** to list his 12 dated Tasks (or let us connect once signed in outside the redirect block).
-3. Lead: branch protection on `main` (`docs/contributing.md`); confirm open UI/implementer choices below; go-live inputs per `docs/deploy.md`. Item 3 (design sync) remains paused indefinitely.
+1. Merge the three QA fix PRs (`fix/sync-import-and-states`, `fix/work-people-leave-ui`, `fix/nav-overview-reports-a11y`) into `main` one at a time after CI is green (resolving `docs/progress/*` merge conflicts by keeping all updates).
+2. Re-run optional live browser smoke test against `https://dev.azure.com/vidalhealth` (`Sanskar Mishra`) if desired after merge.
+3. Lead: confirm Stream 1–3 choices in `decisions.md` (including optional ADO email for unlinked member edits), configure branch protection on `main` (`docs/contributing.md`), and supply production go-live inputs per `docs/deploy.md`. Item 4 (design sync) remains paused indefinitely.
 
 ## Blockers
 - None for Stage 1a in mock mode; live `https://dev.azure.com/vidalhealth` (`Vidal International`) REST + WIQL verified read-only (production deploy still needs its runtime PAT in secret env per `docs/deploy.md`).
