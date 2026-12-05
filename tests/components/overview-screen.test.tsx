@@ -64,11 +64,13 @@ describe('OverviewScreen', () => {
 
     await user.click(screen.getByRole('button', { name: '16 Nov (next week)' }));
     expect(await screen.findByRole('region', { name: '16–22 Nov' })).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Capacity this week' })).toHaveTextContent('16–22 Nov');
+    expect(screen.getByRole('region', { name: 'Capacity · 16–22 Nov' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Capacity this week' })).not.toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Away this week' })).toHaveTextContent('Shrey');
 
     await user.click(screen.getByRole('button', { name: '9 Nov (previous week)' }));
     expect(await screen.findByRole('region', { name: '9–15 Nov' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Capacity this week' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: '2 Nov (previous week)' }));
     expect(await screen.findByRole('region', { name: '2–8 Nov' })).toBeInTheDocument();

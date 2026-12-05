@@ -21,7 +21,7 @@ function OpenTimeline() {
     <Link
       href={OVERVIEW_LINKS.timeline}
       aria-label={COPY.openTimeline}
-      className="grid size-11 place-items-center rounded-full text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring app:size-8"
+      className="grid size-11 place-items-center rounded-full text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
     >
       <ArrowUpRightIcon className="size-4" aria-hidden />
     </Link>

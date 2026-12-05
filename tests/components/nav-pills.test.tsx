@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { NavPills } from '@/components/nav-pills';
@@ -12,7 +13,8 @@ vi.mock('next/navigation', () => ({ usePathname: () => pathname.current }));
 const [topNav, bottomNav] = ['top', 'bottom'] as const;
 const navs = () => {
   const [top, bottom] = screen.getAllByRole('navigation', { name: 'Main' });
-  return { [topNav]: top!, [bottomNav]: bottom! };
+  if (!top || !bottom) throw new Error('Expected top and bottom navs');
+  return { [topNav]: top, [bottomNav]: bottom };
 };
 
 describe('NavPills', () => {
@@ -20,7 +22,7 @@ describe('NavPills', () => {
     pathname.current = '/';
   });
 
-  it('renders the six top items as links', () => {
+  it('renders the six top items as 44px+ links', () => {
     render(<NavPills />);
     const top = within(navs().top);
     const expected = [
@@ -33,11 +35,14 @@ describe('NavPills', () => {
     ];
     expect(top.getAllByRole('link')).toHaveLength(expected.length);
     for (const [name, href] of expected) {
-      expect(top.getByRole('link', { name })).toHaveAttribute('href', href);
+      const link = top.getByRole('link', { name });
+      expect(link).toHaveAttribute('href', href);
+      expect(link).toHaveClass('min-h-11');
     }
   });
 
-  it('renders the five bottom items as links, More going to Settings', () => {
+  it('renders four bottom links and a More menu trigger button on mobile', async () => {
+    const user = userEvent.setup();
     render(<NavPills />);
     const bottom = within(navs().bottom);
     expect(bottom.getAllByRole('link').map((link) => link.textContent)).toEqual([
@@ -45,9 +50,50 @@ describe('NavPills', () => {
       'Timeline',
       'Work',
       'Leave',
-      'More',
     ]);
-    expect(bottom.getByRole('link', { name: 'More' })).toHaveAttribute('href', '/settings');
+
+    const more = bottom.getByRole('button', { name: 'More' });
+    expect(more).toHaveClass('min-h-11');
+    expect(more).toHaveAttribute('aria-expanded', 'false');
+
+    await user.click(more);
+    const dialog = await screen.findByRole('dialog', { name: 'More' });
+    expect(more).toHaveAttribute('aria-expanded', 'true');
+
+    const menuLinks = within(dialog).getAllByRole('link');
+    expect(menuLinks.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['People', '/people'],
+      ['Reports', '/reports'],
+      ['Settings', '/settings'],
+      ['Import', '/settings/import'],
+    ]);
+    for (const link of menuLinks) {
+      expect(link).toHaveClass('min-h-11');
+    }
+    expect(within(dialog).getByRole('button', { name: 'Close menu' })).toHaveClass('size-11');
+  });
+
+  it('closes the mobile More menu on Escape and returns focus to More', async () => {
+    const user = userEvent.setup();
+    render(<NavPills />);
+    const more = within(navs().bottom).getByRole('button', { name: 'More' });
+    await user.click(more);
+    await screen.findByRole('dialog', { name: 'More' });
+
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'More' })).not.toBeInTheDocument());
+    expect(more).toHaveAttribute('aria-expanded', 'false');
+    await waitFor(() => expect(more).toHaveFocus());
+  });
+
+  it('closes the mobile More menu when a destination link is clicked', async () => {
+    const user = userEvent.setup();
+    render(<NavPills />);
+    const more = within(navs().bottom).getByRole('button', { name: 'More' });
+    await user.click(more);
+    const dialog = await screen.findByRole('dialog', { name: 'More' });
+    await user.click(within(dialog).getByRole('link', { name: 'People' }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'More' })).not.toBeInTheDocument());
   });
 
   it('has a Settings link and the theme toggle', () => {
@@ -60,9 +106,9 @@ describe('NavPills', () => {
     render(<NavPills userMenu={<button type="button">Account</button>} />);
     const settings = screen.getByRole('link', { name: 'Settings' });
     const actions = settings.parentElement;
-    expect(actions).not.toBeNull();
-    expect(within(actions!).getByRole('button', { name: 'Toggle theme' })).toBeInTheDocument();
-    expect(within(actions!).getByRole('button', { name: 'Account' })).toBeInTheDocument();
+    if (!actions) throw new Error('Expected actions container');
+    expect(within(actions).getByRole('button', { name: 'Toggle theme' })).toBeInTheDocument();
+    expect(within(actions).getByRole('button', { name: 'Account' })).toBeInTheDocument();
   });
 
   it('marks the current page with aria-current, including nested routes', () => {
@@ -81,11 +127,24 @@ describe('NavPills', () => {
     expect(top.getByRole('link', { name: 'Work' })).not.toHaveAttribute('aria-current');
   });
 
-  it('marks More on mobile for pages that are not in the bottom nav', () => {
-    pathname.current = '/reports';
+  it.each([
+    ['/people', 'People'],
+    ['/reports', 'Reports'],
+    ['/settings', 'Settings'],
+    ['/settings/import', 'Import'],
+  ])('marks More active on mobile for %s and marks %s current inside the menu', async (path, label) => {
+    const user = userEvent.setup();
+    pathname.current = path;
     render(<NavPills />);
-    expect(within(navs().bottom).getByRole('link', { name: 'More' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: 'Settings' })).not.toHaveAttribute('aria-current');
+    const more = within(navs().bottom).getByRole('button', { name: 'More' });
+    expect(more).toHaveAttribute('aria-current', 'page');
+
+    await user.click(more);
+    const dialog = await screen.findByRole('dialog', { name: 'More' });
+    expect(within(dialog).getByRole('link', { name: label })).toHaveAttribute('aria-current', 'page');
+    if (path === '/settings/import') {
+      expect(within(dialog).getByRole('link', { name: 'Settings' })).not.toHaveAttribute('aria-current');
+    }
   });
 
   it.each(['/settings', '/settings/import'])('shows Settings as the current page on %s', (path) => {

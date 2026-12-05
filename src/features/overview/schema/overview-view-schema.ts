@@ -75,6 +75,8 @@ const weekDaySchema = z.object({
 
 export const overviewViewSchema = z.object({
   today: isoDateSchema,
+  todayIsWorkingDay: z.boolean(),
+  todayHoliday: z.string().nullable(),
   team: teamRefSchema,
   kpis: z.object({
     teamSize: z.number().int().nonnegative(),

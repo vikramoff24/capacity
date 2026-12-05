@@ -1,6 +1,7 @@
 'use client';
 
 import { XIcon } from 'lucide-react';
+import Link from 'next/link';
 
 import { HealthChip } from '@/components/health-chip';
 import { InitialsAvatar } from '@/components/initials-avatar';
@@ -23,13 +24,19 @@ function taskName(task: TimelineTask): string {
 function TaskRow({ task, currentYear }: { task: TimelineTask; currentYear: number }) {
   const range =
     task.start && task.end ? formatDayRange({ from: task.start, to: task.end }, currentYear) : null;
+  const handle = task.externalId ?? task.workItemId;
   return (
-    <li className="flex justify-between gap-2.5 border-t border-border py-2 text-xs">
-      <span className="min-w-0">
-        <span className="block text-sm leading-snug">{taskName(task)}</span>
-        {range && <span className="text-muted-foreground">{range}</span>}
-      </span>
-      <HealthChip item={task} className="self-start" />
+    <li className="border-t border-border text-xs">
+      <Link
+        href={`/work?item=${encodeURIComponent(handle)}`}
+        className="flex min-h-11 items-start justify-between gap-2.5 rounded-control py-2 outline-none hover:opacity-80 focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <span className="min-w-0">
+          <span className="block text-sm leading-snug">{taskName(task)}</span>
+          {range && <span className="text-muted-foreground">{range}</span>}
+        </span>
+        <HealthChip item={task} className="self-start" />
+      </Link>
     </li>
   );
 }
@@ -81,7 +88,7 @@ export function DayCard({
             type="button"
             aria-label={TIMELINE_COPY.closeDay}
             onClick={onClose}
-            className="grid size-11 place-items-center rounded-pill outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring app:size-8"
+            className="grid size-11 place-items-center rounded-pill outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
           >
             <XIcon className="size-4" aria-hidden />
           </button>
@@ -116,7 +123,13 @@ export function PersonPanel({ view, pickedDay, onCloseDay }: PersonPanelProps) {
   if (!person) return null;
   const currentYear = Number(view.today.slice(0, 4));
   const day = pickedDay ? view.days.find((d) => d.date === pickedDay) : undefined;
-  const subtitle = [person.role ?? person.skills.join(', '), view.team.name].filter(Boolean).join(' · ');
+  const roleOrSkills =
+    person.role?.trim() ||
+    person.skills
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .join(', ');
+  const subtitle = [roleOrSkills, view.team.name.trim()].filter(Boolean).join(' · ');
   return (
     <aside
       aria-label={person.name}

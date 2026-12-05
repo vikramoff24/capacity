@@ -1,13 +1,13 @@
 # Status
 
-_Last updated: 2026-12-05 IST (Phase 1 QA fixes — Stream 2: work items add/save, people deactivate, leave/holidays CRUD, touch targets; Stream 1 #36 merged)_
+_Last updated: 2026-12-05 IST (Phase 1 QA fixes — Stream 3: mobile More menu, onboarding, Overview/Reports/Timeline, Settings Team & Appearance; Streams 1–2 #36–#37 merged)_
 
 > **Corrected 2026-12-01:** the claude.ai session's commits never reached this repo; the files were committed as one baseline commit on `main`.
 
 ## Where we are
-- **Start here: `docs/handover.md`** (state, fixes analysis, QA status, next steps) and `AGENTS.md` (rules for any coding agent). PRs #26–#36 are merged into `main`.
+- **Start here: `docs/handover.md`** (state, fixes analysis, QA status, next steps) and `AGENTS.md` (rules for any coding agent). PRs #26–#37 are merged into `main`.
 - **Stage 1a: all 18 plan tasks are merged into `main`** (PRs #1–#25). The whole app runs in mock mode: `pnpm install && pnpm dev:mock` → http://localhost:3000 (Overview, Timeline, Work, People, Leave, Reports, Settings + Import), and live dev runs against Clerk (`Capacity Planner` dev instance) + Neon Postgres (`capacity-planner-dev` `ap-southeast-1`).
-- **Remaining for 1a:** merge the remaining two Phase 1 live QA fix PRs (`fix/work-people-leave-ui` #37, `fix/nav-overview-reports-a11y` #38), re-verify against live `vidalhealth` in the signed-in browser if desired, finish the first design sync once unpaused, and production go-live inputs (Clerk prod, prod Postgres, hosting, ADO token: `docs/deploy.md`).
+- **Remaining for 1a:** merge the final Phase 1 live QA fix PR (`fix/nav-overview-reports-a11y` #38), re-verify against live `vidalhealth` in the signed-in browser if desired, finish the first design sync once unpaused, and production go-live inputs (Clerk prod, prod Postgres, hosting, ADO token: `docs/deploy.md`).
 - **Way of working (decisions.md):** Claude works autonomously; independent tasks run as parallel subagents, each in its own git worktree, never pushing; the main session reviews, pushes and opens one PR per task against `main`. Keep it to **≤ 3 heavy agents**: more overloads the machine (load 50–70) and the DB tests time out in pre-push.
 
 ## Done
@@ -22,13 +22,16 @@ _Last updated: 2026-12-05 IST (Phase 1 QA fixes — Stream 2: work items add/sav
 ## In progress (exact next actions for the next session)
 1. **PRs #26–#34: all merged into `main`.** PR #31 landed the `Ring` reduced-motion fix, PR #32 (`feat/overview-week-nav`, QA-15) landed `‹ ›` week navigation on Overview, PR #33 (`feat/clerk-auth-ui`) landed `/sign-up`, `LazyUserMenu` (`<UserButton />`), mock cron secret guard, and Open sign-up + Neon dev docs, and PR #34 (`feat/first-team-setup`) landed `/onboarding/team` first-team setup + `requireTeamOrg`.
 2. **PR #35 (`feat/ado-email-sync-and-dates`):** merged into `main` (`5b25541`).
-3. **Phase 1 live QA fixes — Stream 1 (`fix/sync-import-and-states`, merged #36) & Stream 2 (`fix/work-people-leave-ui`, PR #37):**
+3. **Phase 1 live QA fixes — Stream 1 (`#36` merged), Stream 2 (`#37` merged) & Stream 3 (`fix/nav-overview-reports-a11y`, PR #38):**
    - **Stream 1 — ADO sync & mapping (`#1`, `#2`, `#4`):** query open undated Tasks (excluding Done/Removed states) alongside dated Tasks and save them to Backlog (`startDate: null, endDate: null`); keep `StoryPoints` unmapped (`estimateDays` stays manual, `remainingDays` from `RemainingWork`/`OriginalEstimate`); auto-seed unknown ADO workflow states (e.g. `Code Review`) into `state_mappings` (`in_progress`) so Settings shows and counts them accurately; prevent sync runs from flipping Backlog items or clobbering manual estimates.
    - **Stream 1 — Excel & CSV import (`#8`, `#9`):** SSR-safe lazy loader on `/settings/import` (`React.lazy` without `{ ssr: false }`), friendly missing-column/duplicate/format errors, map Excel `Role / Skill` to `person.skills` without overwriting non-empty `role`, map unknown/optional tracker columns safely, and add duplicate/re-import UX polish.
    - **Stream 1 — Settings UI (`#13`, `#31`):** add manual "Add state" mapping form + invalidate `['settings', 'current']`, clear ADO field inputs/state select `id`/`name` attributes cleanly.
    - **Stream 2 — Work items (`#5`, `#10`, `#22`, `#23`, `#24`, `#29`, `#30`):** added atomic `saveWorkItemDetails` action, added "Add work item" modal for manual backlog/scheduled tasks with optional assignee, disabled Sync now when Azure DevOps is disconnected, fixed stale table flash on Scheduled ↔ Backlog switch, clarified overdue unpinned effort (`100%/day`), replaced misleading drag copy, and enlarged tablet/mobile controls (`>=44px`, split below `1100px`).
    - **Stream 2 — People (`#11b`, `#30`, `#31`):** enabled deactivate/reactivate via `Active` switch on Edit person and `"Inactive"` filter chip, preserved optional ADO email on unlinked/imported edits while keeping it required on Add/linked edits, fixed `PersonDialog` focus restoration cleanly outside `aria-hidden`, and ensured 44px mobile searchbox height.
    - **Stream 2 — Leave & Holidays (`#7`, `#25a`, `#26`, `#30`):** added leave Edit, Delete, and Approve/Reject actions, Holiday Edit and Delete actions, weekend/holiday-aware leave working-day previews, month navigation sync, and 44px touch targets.
+   - **Stream 3 — Navigation & Onboarding (`#6`, `#27`, `#28`, `#30`):** added mobile `More` bottom-nav drawer linking `/people`, `/reports`, `/settings`, `/settings/import` with `aria-current`, Esc/link focus management, and ≥ 44px shell targets; removed duplicate `h1` and skipped invite step in onboarding; deduplicated `Asia/Kolkata` timezone list.
+   - **Stream 3 — Settings (`#12`, `#30`):** added editable team name, working week, hours/day, and canonical timezone normalization (`saveTeamSettings` with cross-org coverage), 44px skill remove buttons, and synced `AppearanceCard` reduce-motion feedback.
+   - **Stream 3 — Overview, Reports & Timeline (`#14`, `#15`, `#16`, `#18`, `#19`, `#20`, `#21`, `#25b`, `#30`):** distinguished quiet week-strip copy when tasks are assigned vs empty, formatted weekend/holiday Greeting subtitles cleanly, kept `Overloaded this week` current-week scoped, linked `Needs attention` item and overloaded rows to `/work?item=...` and `/timeline?person=...`, fixed singular/plural grammar and rounding consistency on Reports, fixed blank role middots + unlinked item links on Timeline `PersonPanel`, and enlarged 44px touch targets.
 4. **First design sync: PAUSED INDEFINITELY by the lead (2026-12-03).** Don't work on `design-record-sync` (worktree `../capacity-design-sync`, wip `5b6e1a4`), the Design System artifact (https://claude.ai/artifact/B7C6nuzUgZFKqJM7mekJyh) or the canvas, and don't run the design-sync skill, until the lead explicitly says to resume. Leave the branch and the artifact as they are.
 5. **Open QA items not assigned yet:** QA-14 (bell/avatar: no data in 1a; lead to decide; `<UserButton />` handles live account avatar/sign-out).
 
@@ -90,7 +93,7 @@ _Last updated: 2026-12-05 IST (Phase 1 QA fixes — Stream 2: work items add/sav
 - **Health:** `not_started_near_end` = ≤ 2 working days after today up to the due date. Overdue items get `reasons: []`. Task 16 shows `overloaded_in_window` as the canvas "Overloaded" chip. All 14 November items match the canvas.
 
 ## Next actions
-1. Merge the remaining two QA fix PRs (`fix/work-people-leave-ui` #37, `fix/nav-overview-reports-a11y` #38) into `main` (PR #36 `fix/sync-import-and-states` merged).
+1. Merge the final QA fix PR (`fix/nav-overview-reports-a11y` #38) into `main` (PRs #36 `fix/sync-import-and-states` and #37 `fix/work-people-leave-ui` merged).
 2. Re-run optional live browser smoke test against `https://dev.azure.com/vidalhealth` (`Sanskar Mishra`) if desired after merge.
 3. Lead: confirm Stream 1–3 choices in `decisions.md` (including optional ADO email for unlinked member edits), configure branch protection on `main` (`docs/contributing.md`), and supply production go-live inputs per `docs/deploy.md`. Item 4 (design sync) remains paused indefinitely.
 

@@ -60,8 +60,8 @@ interface RowProps {
 /** One entry: avatar, title, "tag · detail", and the resolve button (check pops, dots burst). */
 function Row({ row, resolved, burst, onToggle, phoneHidden }: RowProps) {
   const reduced = useReducedMotion();
-  return (
-    <li className={cn('flex items-center gap-3', phoneHidden && 'max-app:hidden')}>
+  const content = (
+    <>
       <span
         aria-hidden="true"
         className="grid size-8 shrink-0 place-items-center rounded-full border border-hero-muted text-xs"
@@ -69,15 +69,30 @@ function Row({ row, resolved, burst, onToggle, phoneHidden }: RowProps) {
         {row.initials}
       </span>
       {/* The full text on hover, where the card is too narrow for it (QA-09). */}
-      <div
+      <span
         title={`${row.title} · ${row.tag} · ${row.detail}`}
         className={cn('min-w-0 flex-1', resolved && 'line-through opacity-50')}
       >
-        <p className="truncate text-sm">{row.title}</p>
-        <p className="truncate text-xs text-hero-muted">
+        <span className="block truncate text-sm">{row.title}</span>
+        <span className="block truncate text-xs text-hero-muted">
           {row.tag} · {row.detail}
-        </p>
-      </div>
+        </span>
+      </span>
+    </>
+  );
+
+  return (
+    <li className={cn('flex items-center gap-2', phoneHidden && 'max-app:hidden')}>
+      {row.href ? (
+        <Link
+          href={row.href}
+          className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-control outline-none hover:opacity-85 focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {content}
+        </Link>
+      ) : (
+        <div className="flex min-h-11 min-w-0 flex-1 items-center gap-3">{content}</div>
+      )}
       <button
         type="button"
         aria-pressed={resolved}

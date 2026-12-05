@@ -22,11 +22,19 @@ export const TIMEZONE_OPTIONS: readonly TimeZoneOption[] = [
   { value: 'UTC', label: 'UTC' },
 ] as const;
 
+export const TIMEZONE_ALIASES: Readonly<Record<string, string>> = {
+  'Asia/Calcutta': 'Asia/Kolkata',
+};
+
+/** Maps legacy IANA aliases such as `Asia/Calcutta` to their canonical zone (`Asia/Kolkata`). */
+export const canonicalTimeZone = (zone: string): string => TIMEZONE_ALIASES[zone] ?? zone;
+
 /** Includes a valid browser-detected time zone at the top when it is not in the preset list. */
 export function resolveTimeZoneOptions(selectedZone?: string): readonly TimeZoneOption[] {
-  if (!selectedZone || !isTimeZone(selectedZone)) return TIMEZONE_OPTIONS;
-  if (TIMEZONE_OPTIONS.some((option) => option.value === selectedZone)) return TIMEZONE_OPTIONS;
-  return [{ value: selectedZone, label: selectedZone }, ...TIMEZONE_OPTIONS];
+  const normalized = selectedZone ? canonicalTimeZone(selectedZone) : undefined;
+  if (!normalized || !isTimeZone(normalized)) return TIMEZONE_OPTIONS;
+  if (TIMEZONE_OPTIONS.some((option) => option.value === normalized)) return TIMEZONE_OPTIONS;
+  return [{ value: normalized, label: normalized }, ...TIMEZONE_OPTIONS];
 }
 
 /** Every string shown on the first-team setup screen (docs/engineering-standards.md § 6). */

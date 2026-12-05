@@ -1,5 +1,7 @@
 'use client';
 
+import { type KeyboardEvent, useRef, useSyncExternalStore } from 'react';
+
 import { useRouter } from 'next/navigation';
 import { useTheme } from 'next-themes';
 
@@ -25,23 +27,53 @@ const MODES = [
   },
 ] as const;
 
+const emptySubscribe = () => () => {};
+const getClientMounted = () => true;
+const getServerMounted = () => false;
+
 /** "Appearance" (canvas "Settings"): Light / Dark / System and the user's own Reduce motion. */
 export function AppearanceCard({ view, index }: { view: SettingsView; index?: number }) {
   const { theme, setTheme } = useTheme();
+  const mounted = useSyncExternalStore(emptySubscribe, getClientMounted, getServerMounted);
+  const radioRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const router = useRouter();
   const setUser = useSetUserSettings();
-  const current = theme ?? 'system';
+  // `theme` is undefined during SSR; wait for client mount before marking any radio checked to avoid a
+  // hydration mismatch that can leave `System` stuck checked after reloading Dark/Light.
+  const current = mounted ? (theme ?? 'system') : null;
+
+  const moveFocus = (indexNow: number, delta: number) => {
+    const nextIndex = (indexNow + delta + MODES.length) % MODES.length;
+    const nextMode = MODES[nextIndex];
+    if (!nextMode) return;
+    setTheme(nextMode.value);
+    radioRefs.current[nextIndex]?.focus();
+  };
+
+  const handleRadioKeyDown = (indexNow: number, event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+      event.preventDefault();
+      moveFocus(indexNow, 1);
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      moveFocus(indexNow, -1);
+    }
+  };
 
   return (
     <PanelCard title={COPY.title} index={index}>
       <div role="radiogroup" aria-label={COPY.theme} className={cn('grid grid-cols-3 gap-2', LIGHT)}>
-        {MODES.map((mode) => (
+        {MODES.map((mode, i) => (
           <button
             key={mode.value}
+            ref={(el) => {
+              radioRefs.current[i] = el;
+            }}
             type="button"
             role="radio"
             aria-checked={current === mode.value}
             onClick={() => setTheme(mode.value)}
+            onKeyDown={(e) => handleRadioKeyDown(i, e)}
             className={cn(
               'flex h-21 flex-col items-center justify-center gap-2 rounded-[18px] bg-background text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring',
               current === mode.value ? 'border-2 border-brand' : 'border border-border',

@@ -2,6 +2,7 @@
 export { createFirstTeam, type CreateFirstTeamResult } from './actions/create-team-action';
 export { LazyFirstTeamSetupScreen } from './components/lazy-first-team-setup-screen';
 export {
+  canonicalTimeZone,
   DEFAULT_HOURS_PER_DAY,
   DEFAULT_TIMEZONE,
   DEFAULT_WORKING_WEEKDAYS,
@@ -10,6 +11,7 @@ export {
   MIN_HOURS,
   ONBOARDING_COPY,
   resolveTimeZoneOptions,
+  TIMEZONE_ALIASES,
   TIMEZONE_OPTIONS,
   type TimeZoneOption,
 } from './constants/onboarding-copy';

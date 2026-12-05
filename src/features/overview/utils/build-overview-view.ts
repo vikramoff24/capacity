@@ -85,8 +85,12 @@ export function buildOverviewView(data: TeamData, params: Pick<OverviewParams, '
   const attention = needsAttention(data, { health: healthByItem(input, grid), grid });
   const people = activePeople(input);
   const overloaded = overloadedPeople(grid, currentWeek);
+  const todayIsWorkingDay = workingDayValue(input.calendar, today) > NONE;
+  const todayHoliday = input.calendar.holidays.find((h) => h.date === today)?.name ?? null;
   return {
     today,
+    todayIsWorkingDay,
+    todayHoliday,
     team: { id: data.team.id, name: data.team.name },
     kpis: {
       teamSize: people.length,

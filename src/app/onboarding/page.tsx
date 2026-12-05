@@ -21,8 +21,9 @@ export default function OnboardingPage() {
         {!isMockMode() && <LazyUserMenu />}
       </header>
       <main className="flex flex-1 flex-col items-center justify-center gap-gap">
-        <h1 className="text-2xl font-normal">Create your team</h1>
-        <p className="text-sm text-muted-foreground">Name your team to start planning its capacity.</p>
+        <p className="text-sm text-muted-foreground">
+          Name your organisation to start planning team capacity.
+        </p>
         <ThemedCreateOrganization />
       </main>
     </div>

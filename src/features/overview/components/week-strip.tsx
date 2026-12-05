@@ -75,6 +75,7 @@ function Chip({ event, order }: { event: WeekEvent; order: number }) {
 function Strip({ view }: { view: OverviewView }) {
   const columns = weekColumns(view);
   const events = weekEvents(view);
+  const hasAssignedLoad = view.capacityThisWeek.load > 0 || view.week.some((d) => d.load > 0);
   return (
     <>
       <ol
@@ -90,7 +91,7 @@ function Strip({ view }: { view: OverviewView }) {
         ))}
       </ol>
       {events.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{COPY.empty}</p>
+        <p className="text-sm text-muted-foreground">{hasAssignedLoad ? COPY.noSpecialEvents : COPY.empty}</p>
       ) : (
         <ul
           aria-label={COPY.listLabel}

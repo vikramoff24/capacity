@@ -1,3 +1,5 @@
+const dayNoun = (count: string) => (count === '1' ? 'day' : 'days');
+
 /** Every string the Reports screen shows (docs/engineering-standards.md § 6: copy lives with the feature). */
 export const REPORTS_COPY = {
   title: 'Reports',
@@ -45,7 +47,7 @@ export const REPORTS_COPY = {
     copied: 'Summary copied',
     copyFailed: 'Couldn’t copy. Select the text and copy it instead.',
     team: (t: { period: string; people: number; working: string; leave: string; pct: string }) =>
-      `${t.period}: ${t.people} ${t.people === 1 ? 'developer' : 'developers'}, ${t.working} working days, ${t.leave} days of leave (${t.pct}).`,
+      `${t.period}: ${t.people} ${t.people === 1 ? 'developer' : 'developers'}, ${t.working} working ${dayNoun(t.working)}, ${t.leave} ${dayNoun(t.leave)} of leave (${t.pct}).`,
     utilisation: (pct: string) => `Utilisation ${pct} of available time.`,
     risks: (parts: string) => `Risks: ${parts}.`,
     noRisks: 'Risks: none right now.',

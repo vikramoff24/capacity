@@ -1,6 +1,6 @@
 import { formatDay, formatDayRange, formatPercent, formatWeekday } from '@/lib/format';
 
-import { OVERVIEW_COPY, TIGHT_UTILISATION } from '../constants/overview-copy';
+import { OVERVIEW_COPY, OVERVIEW_LINKS, TIGHT_UTILISATION } from '../constants/overview-copy';
 import type { AttentionEntry, OverviewView } from '../types/overview-view';
 
 const COPY = OVERVIEW_COPY;
@@ -35,11 +35,25 @@ const daysRange = (days: string[], year: number): string =>
 export interface AttentionRow {
   id: string;
   kind: AttentionEntry['kind'];
+  href: string | null;
   initials: string;
   title: string;
   tag: string;
   detail: string;
 }
+
+const workItemHref = (e: { workItemId: string; externalId: string | null }): string =>
+  `${OVERVIEW_LINKS.work}?item=${encodeURIComponent(e.externalId ?? e.workItemId)}`;
+
+const overloadedHref = (entry: Extract<AttentionEntry, { kind: 'overloaded' }>): string => {
+  const firstDay = entry.days[0];
+  const params = new URLSearchParams({ person: entry.personId });
+  if (firstDay) {
+    params.set('month', firstDay.slice(0, 7));
+    params.set('day', firstDay);
+  }
+  return `${OVERVIEW_LINKS.timeline}?${params.toString()}`;
+};
 
 const itemTitle = (e: { externalId: string | null; title: string }): string =>
   e.externalId && e.externalId !== e.title ? `${e.externalId} ${e.title}` : e.title;
@@ -54,6 +68,7 @@ function attentionRow(entry: AttentionEntry, year: number): AttentionRow {
       return {
         id: `overdue-${entry.workItemId}`,
         kind: entry.kind,
+        href: workItemHref(entry),
         initials: initials(entry.assignees[0] ?? ''),
         title: itemTitle(entry),
         tag,
@@ -65,6 +80,7 @@ function attentionRow(entry: AttentionEntry, year: number): AttentionRow {
       return {
         id: `at_risk-${entry.workItemId}`,
         kind: entry.kind,
+        href: workItemHref(entry),
         initials: initials(entry.assignees[0] ?? ''),
         title: itemTitle(entry),
         tag,
@@ -75,6 +91,7 @@ function attentionRow(entry: AttentionEntry, year: number): AttentionRow {
       return {
         id: `overloaded-${entry.personId}`,
         kind: entry.kind,
+        href: overloadedHref(entry),
         initials: initials(entry.name),
         title: COPY.attention.overloadedTitle(daysRange(entry.days, year)),
         tag,

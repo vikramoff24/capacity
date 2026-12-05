@@ -108,3 +108,11 @@ Append a new entry at the bottom at the end of every session.
   - Added leave Edit, Delete, and Approve/Reject actions, Holiday Edit and Delete actions, working-day impact preview excluding weekends/holidays, tablet/mobile row wrapping fixes on `LeaveRegister`/`HolidaysCard` (`xl:grid-cols-[2fr_1fr]`), and 44px touch targets on Leave.
 - **Decisions:** recorded Lead Decisions A1–A4 + Stream 2 edit-person safeguard note in `docs/progress/decisions.md`.
 - **Verified:** `SKIP_ENV_VALIDATION=1 pnpm build`, `pnpm size` (all routes <= 196.45 kB), and `pnpm e2e` (`503 passed`); pushing runs `.husky/pre-push` (`progress:check`, `tokens:check`, `typecheck`, `lint`, `test --coverage`, `test:bench`).
+
+## 2026-12-05 (Phase 1 QA Stream 3) · Antigravity · Navigation More menu, Onboarding, Overview/Reports/Timeline, Settings & A11y (`fix/nav-overview-reports-a11y`)
+- **Done:** fixed Phase 1 live QA issues `#6`, `#12`, `#14`, `#15`, `#16`, `#18`–`#21`, `#25b`, `#27`, `#28`, and `#30` (shell/Overview/Timeline/Settings touch targets):
+  - Added mobile `More` bottom-nav sheet ([`mobile-more-sheet.tsx`](src/components/mobile-more-sheet.tsx) split via `next/dynamic` `ssr:false` to stay under the 200 kB budget) reaching `/people`, `/reports`, `/settings`, and `/settings/import` with `aria-current`, Esc/link focus restoration, and 44px targets; removed duplicate `h1` and skipped invite step in onboarding; deduplicated `Asia/Kolkata`.
+  - Added `saveTeamSettings` (team rename, canonical timezone normalization, working week, hours/day, skills) with cross-org test coverage, 44px skill chips, and synced `AppearanceCard` reduce-motion feedback.
+  - Distinguished quiet week-strip copy, cleaned weekend/holiday Greeting subtitles, kept `Overloaded this week` scoped to `currentWeek`, linked overloaded rows in `Needs attention` to `/timeline?person=...`, fixed Reports singular/plural grammar and rounding consistency, and fixed Timeline `PersonPanel` blank-role middots + unlinked item links.
+- **Decisions:** recorded Lead Decisions A1–A4 + Stream 2 edit-person safeguard note in `docs/progress/decisions.md`.
+- **Verified:** `SKIP_ENV_VALIDATION=1 pnpm build`, `pnpm size` (all routes <= 196.79 kB), and `pnpm e2e` (`503 passed`); pushing runs `.husky/pre-push` (`progress:check`, `tokens:check`, `typecheck`, `lint`, `test --coverage`, `test:bench`).

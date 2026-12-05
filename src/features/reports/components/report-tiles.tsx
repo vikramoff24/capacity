@@ -6,11 +6,11 @@ import { CountUp } from '@/components/count-up';
 import { CARD_STAGGER_MS } from '@/components/panel-card';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { cn } from '@/lib/cn';
-import { formatDays, formatPercent, PERCENT } from '@/lib/format';
+import { formatPercent, PERCENT } from '@/lib/format';
 
 import { REPORTS_COPY } from '../constants/reports-copy';
 import type { ReportsView } from '../types/reports-view';
-import { overloadNames } from '../utils/report-display';
+import { daysNumber, overloadNames } from '../utils/report-display';
 
 const COPY = REPORTS_COPY.tiles;
 
@@ -27,8 +27,6 @@ interface Tile {
   sub: string;
   hero?: boolean;
 }
-
-const daysNumber = (days: number) => formatDays(days).replace(/ days?$/, '');
 
 function tilesOf({ totals, insights, ...view }: ReportsView): Tile[] {
   const overloadDays = insights.overloads.reduce((sum, o) => sum + o.days.length, 0);
@@ -94,7 +92,7 @@ export function ReportTiles({ view }: { view: ReportsView }) {
           <CountUp
             value={tile.value}
             suffix={tile.suffix}
-            decimals={Number.isInteger(tile.value) ? 0 : 1}
+            decimals={Number.isInteger(tile.value) ? 0 : 2}
             className="text-[40px] leading-tight font-light tracking-tight"
           />
           <span className="text-[11px] opacity-75">{tile.sub}</span>
