@@ -86,19 +86,37 @@ describe('mapWorkItem', () => {
     expect(inDays.workItem?.remainingDays).toBe(2);
   });
 
-  it('never sends an estimate: the app owns it', () => {
+  it('never sends an estimate and ignores StoryPoints: the app owns estimates', () => {
     const { workItem } = mapWorkItem(item({ 'Microsoft.VSTS.Scheduling.OriginalEstimate': 24 }), ctx);
     expect(workItem?.estimateDays).toBeNull();
+    const storyPointOnly = mapWorkItem(item({ 'Microsoft.VSTS.Scheduling.StoryPoints': 5 }), ctx);
+    expect(storyPointOnly.workItem?.remainingDays).toBeNull();
+    expect(storyPointOnly.workItem?.estimateDays).toBeNull();
   });
 
-  it('skips a Task without both Start and End dates (no iteration fallback)', () => {
+  it('syncs an undated open Task to Backlog with null dates and skips undated done/removed Tasks', () => {
     const undated = mapWorkItem(
-      item({ ...NO_DATES, 'System.IterationPath': 'Vidal International\\Sprint 24' }),
+      item({
+        ...NO_DATES,
+        'System.State': 'Active',
+        'System.AssignedTo': { displayName: 'Yasir', uniqueName: 'yasir@example.com' },
+        'System.IterationPath': 'Vidal International\\Sprint 24',
+      }),
       ctx,
     );
-    expect(undated.workItem).toBeNull();
-    expect(undated.allocation).toBeNull();
-    expect(undated.problems).toMatchObject([{ code: 'no_dates', row: 98324, skipped: true }]);
+    expect(undated.workItem).toMatchObject({
+      externalId: '98324',
+      start: null,
+      end: null,
+      stateCategory: 'in_progress',
+    });
+    expect(undated.allocation).toMatchObject({ personKey: 'yasir', workItemKey: 'id:98324' });
+    expect(undated.problems).toMatchObject([{ code: 'no_dates', row: 98324, skipped: false }]);
+
+    const closedUndated = mapWorkItem(item({ ...NO_DATES, 'System.State': 'Closed' }), ctx);
+    expect(closedUndated.workItem).toBeNull();
+    expect(closedUndated.allocation).toBeNull();
+    expect(closedUndated.problems).toMatchObject([{ code: 'no_dates', row: 98324, skipped: true }]);
   });
 
   it('skips a Task with only one date, an unreadable date, or an end before its start', () => {

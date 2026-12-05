@@ -32,9 +32,37 @@ function wiqlValue(query: string, clause: RegExp): string | null {
 const TYPE_CLAUSE = /\[System\.WorkItemType\] = '((?:[^']|'')*)'/;
 const CHANGED_CLAUSE = /\[System\.ChangedDate\] >= '((?:[^']|'')*)'/;
 const NON_EMPTY_CLAUSE = /\[([A-Za-z0-9_.]+)\] <> ''/g;
+const DATE_OR_OPEN_CLAUSE =
+  /\(\(\[([A-Za-z0-9_.]+)\] <> '' AND \[([A-Za-z0-9_.]+)\] <> ''\) OR \(\[\1\] = '' AND \[\2\] = ''(?: AND \[System\.State\] NOT IN \(([^)]+)\))?\)\)/;
 const ASSIGNED_IN_CLAUSE = /\[System\.AssignedTo\] IN \(([^)]+)\)/;
 const ASSIGNED_EQ_CLAUSE = /\[System\.AssignedTo\] = '((?:[^']|'')*)'/;
 const STRING_LITERAL = /'((?:[^']|'')*)'/g;
+
+function stringLiterals(fragment: string): Set<string> {
+  return new Set(
+    [...fragment.matchAll(STRING_LITERAL)].map((m) => (m[1] ?? '').replaceAll("''", "'").toLowerCase()),
+  );
+}
+
+function dateOrOpenFilter(query: string): { rest: string; matches: (item: AdoMockWorkItem) => boolean } {
+  const match = DATE_OR_OPEN_CLAUSE.exec(query);
+  if (!match?.[1] || !match[2]) return { rest: query, matches: () => true };
+  const [, startField, endField, closedList] = match;
+  const closed = closedList ? stringLiterals(closedList) : new Set<string>();
+  return {
+    rest: query.replace(match[0], ''),
+    matches: (item) => {
+      const hasStart = hasNonEmptyField(item, startField);
+      const hasEnd = hasNonEmptyField(item, endField);
+      if (hasStart && hasEnd) return true;
+      if (hasStart || hasEnd) return false;
+      const state = String(item.fields['System.State'] ?? '')
+        .trim()
+        .toLowerCase();
+      return !closed.has(state);
+    },
+  };
+}
 
 function requiredFields(query: string): string[] {
   return [...query.matchAll(NON_EMPTY_CLAUSE)].flatMap((m) => (m[1] ? [m[1]] : []));
@@ -65,14 +93,16 @@ const hasNonEmptyField = (item: AdoMockWorkItem, field: string): boolean => {
   return value !== undefined && value !== null && String(value).trim() !== '';
 };
 
-/** Ids matching the WIQL the client sends: type, non-empty date fields, assignee emails and optional ChangedDate. */
+/** Ids matching the WIQL the client sends: type, dated or open-undated, assignee emails and ChangedDate. */
 export function runWiql(items: AdoMockWorkItem[], query: string): number[] {
   const type = wiqlValue(query, TYPE_CLAUSE);
   const changedSince = wiqlValue(query, CHANGED_CLAUSE);
-  const nonEmpty = requiredFields(query);
+  const dateFilter = dateOrOpenFilter(query);
+  const nonEmpty = requiredFields(dateFilter.rest);
   const assignees = allowedAssignees(query);
   return items
     .filter((item) => type === null || item.fields['System.WorkItemType'] === type)
+    .filter(dateFilter.matches)
     .filter((item) => nonEmpty.every((field) => hasNonEmptyField(item, field)))
     .filter((item) => {
       if (assignees === null) return true;

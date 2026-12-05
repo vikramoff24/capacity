@@ -44,11 +44,27 @@ export const SETTINGS_COPY = {
     recent: 'Recent syncs',
     noRuns: 'No syncs yet.',
     run: {
-      changes: (n: number) => `${n} ${n === 1 ? 'task' : 'tasks'} updated`,
+      created: (n: number) => `${n} ${n === 1 ? 'task' : 'tasks'} created`,
+      updated: (n: number) => `${n} ${n === 1 ? 'task' : 'tasks'} updated`,
+      synced: (created: number, updated: number) =>
+        `${created + updated} ${created + updated === 1 ? 'task' : 'tasks'} synced (${created} created, ${updated} updated)`,
       none: 'No changes',
       missing: (n: number) => ` · ${n} missing`,
+      partial: ' · some skipped',
       failed: 'Failed',
+      failedWith: (reason: string) => `Failed · ${reason}`,
       running: 'Running…',
+    },
+    partialNotice:
+      'The latest sync skipped one or more tasks (missing or invalid dates, or unmapped assignee).',
+    errorReasons: {
+      UNAUTHORIZED: 'token rejected',
+      FORBIDDEN: 'access denied',
+      NOT_FOUND: 'organisation not found',
+      RATE_LIMITED: 'rate limited',
+      UNAVAILABLE: 'unavailable',
+      BAD_RESPONSE: 'bad response',
+      UNEXPECTED: 'unexpected error',
     },
     tiles: {
       plansWith: 'Plans with',
@@ -71,8 +87,12 @@ export const SETTINGS_COPY = {
     cancel: 'Cancel',
     disconnected: 'Azure DevOps disconnected',
     mockMode: 'Mock mode: Azure DevOps is simulated',
-    syncResult: (n: number) =>
-      n === 0 ? 'Synced · no changes' : `Synced · ${n} ${n === 1 ? 'task' : 'tasks'} updated`,
+    syncResult: (created: number, updated: number) => {
+      if (created > 0 && updated > 0) return `Synced · ${created} created, ${updated} updated`;
+      if (created > 0) return `Synced · ${created} ${created === 1 ? 'task' : 'tasks'} created`;
+      if (updated > 0) return `Synced · ${updated} ${updated === 1 ? 'task' : 'tasks'} updated`;
+      return 'Synced · no changes';
+    },
     syncRunning: 'A sync is already running',
   },
   connectionForm: {
@@ -106,6 +126,17 @@ export const SETTINGS_COPY = {
     category: (state: string) => `Group for ${state}`,
     categories: { not_started: 'Not started', in_progress: 'In progress', done: 'Done', removed: 'Removed' },
     saved: 'Saved · applies from the next sync or import',
+    addState: '+ Add state',
+    addFormLabel: 'Add state',
+    stateName: 'State name',
+    statePlaceholder: 'e.g. Code Review',
+    groupLabel: 'Group',
+    addSubmit: 'Add',
+    adding: 'Adding…',
+    cancelAdd: 'Cancel',
+    emptyError: 'Enter an Azure DevOps state name.',
+    duplicateError: 'That state is already mapped. Change it in the list above.',
+    added: 'Added · applies from the next sync or import',
   },
   appearance: {
     title: 'Appearance',

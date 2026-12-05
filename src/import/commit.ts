@@ -9,7 +9,7 @@
  * Items of the imported sources that the preview lacks are flagged `missing_from_last_import`, never
  * deleted; the flag clears when they come back. A preview with no work items flags nothing.
  */
-import { eq, inArray } from 'drizzle-orm';
+import { eq, inArray, sql } from 'drizzle-orm';
 
 import type { Database } from '@/db/client';
 import { holidayCalendars, holidays, leaves, people, teams } from '@/db/schema';
@@ -46,6 +46,9 @@ async function loadTeam(ctx: CommitContext): Promise<Team> {
   return team;
 }
 
+const keptOrImportedRole = sql`coalesce(nullif(trim(${people.role}), ''), ${excluded(people.role)})`;
+const importedOrKeptSkills = sql`case when cardinality(${excluded(people.skills)}) > 0 then ${excluded(people.skills)} else ${people.skills} end`;
+
 /** Upserts the preview's people; returns person key → id for them and the team's existing people. */
 async function commitPeople(ctx: CommitContext, preview: ImportPreview): Promise<Map<string, string>> {
   const stored = await ctx.org.select(people, eq(people.teamId, ctx.teamId));
@@ -54,9 +57,13 @@ async function commitPeople(ctx: CommitContext, preview: ImportPreview): Promise
     existing,
     rows: firstByKey(preview.people, (p) => p.key).map(({ key, row: p }) => ({
       key,
-      row: { teamId: ctx.teamId, name: p.name, role: p.role, isActive: p.active },
+      row: { teamId: ctx.teamId, name: p.name, role: p.role, skills: p.skills, isActive: p.active },
     })),
-    set: { role: importedOrKept(people.role), isActive: excluded(people.isActive) },
+    set: {
+      role: keptOrImportedRole,
+      skills: importedOrKeptSkills,
+      isActive: excluded(people.isActive),
+    },
   });
   return new Map([...existing, ...written]);
 }
@@ -128,7 +135,12 @@ async function commitHolidays(ctx: CommitContext, preview: ImportPreview, team: 
 async function commitAll(ctx: CommitContext, preview: ImportPreview, flagMissing: boolean): Promise<number> {
   const team = await loadTeam(ctx);
   const personIds = await commitPeople(ctx, preview);
+  const beforeItems = { ...ctx.tally };
   const itemIds = await commitWorkItems(ctx, preview.workItems);
+  ctx.workItemTally = {
+    created: ctx.tally.created - beforeItems.created,
+    updated: ctx.tally.updated - beforeItems.updated,
+  };
   const mirrored = preview.workItems.filter((w) => w.source === 'azure_devops');
   await commitAllocations(ctx, preview.allocations, {
     people: personIds,
@@ -139,7 +151,30 @@ async function commitAll(ctx: CommitContext, preview: ImportPreview, flagMissing
   await commitHolidays(ctx, preview, team);
   if (!flagMissing) return 0;
   const sources = [...new Set(preview.workItems.map((w) => w.source))];
-  return markMissing(ctx, { sources, ids: [...itemIds.values()] });
+  const adoHasUrl = mirrored.length > 0 ? mirrored.some((w) => w.url !== null) : undefined;
+  return markMissing(ctx, { sources, ids: [...itemIds.values()], adoHasUrl });
+}
+
+async function runCommit(
+  db: Database,
+  scope: CommitScope,
+  input: ImportPreview,
+): Promise<{
+  tally: CommitContext['tally'];
+  workItemTally: CommitContext['workItemTally'];
+  markedMissing: number;
+}> {
+  const preview = importPreviewSchema.parse(input);
+  return db.transaction(async (tx) => {
+    const ctx: CommitContext = {
+      org: scoped(scope.orgId, tx),
+      teamId: scope.teamId,
+      tally: { created: 0, updated: 0 },
+      workItemTally: { created: 0, updated: 0 },
+    };
+    const markedMissing = await commitAll(ctx, preview, scope.markMissing ?? true);
+    return { tally: ctx.tally, workItemTally: ctx.workItemTally, markedMissing };
+  });
 }
 
 /**
@@ -151,14 +186,16 @@ export async function commitImport(
   scope: CommitScope,
   input: ImportPreview,
 ): Promise<CommitResult> {
-  const preview = importPreviewSchema.parse(input);
-  return db.transaction(async (tx) => {
-    const ctx: CommitContext = {
-      org: scoped(scope.orgId, tx),
-      teamId: scope.teamId,
-      tally: { created: 0, updated: 0 },
-    };
-    const markedMissing = await commitAll(ctx, preview, scope.markMissing ?? true);
-    return { ...ctx.tally, markedMissing };
-  });
+  const { tally, markedMissing } = await runCommit(db, scope, input);
+  return { ...tally, markedMissing };
+}
+
+/** Commits a sync preview and returns work-item-only counts (never counting allocation rows). */
+export async function commitSyncImport(
+  db: Database,
+  scope: CommitScope,
+  input: ImportPreview,
+): Promise<CommitResult> {
+  const { workItemTally, markedMissing } = await runCommit(db, scope, input);
+  return { ...workItemTally, markedMissing };
 }

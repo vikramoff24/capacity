@@ -7,6 +7,7 @@ import { cva } from 'class-variance-authority';
 import { PanelCard } from '@/components/panel-card';
 import { isMockMode } from '@/mocks/mode';
 
+import { ADO_ERROR_MESSAGES, SETTINGS_MESSAGES } from '../constants/azure-devops';
 import { SETTINGS_COPY } from '../constants/settings-copy';
 import type { ConnectionView, SettingsView } from '../types/settings-view';
 import { agoText, daysUntil, shortDate } from '../utils/settings-display';
@@ -33,7 +34,10 @@ const BANNER = 'animate-pop-in rounded-2xl px-3.5 py-3 text-[13px] leading-norma
 const BANNER_BUTTON =
   'mt-2 block h-11 rounded-pill bg-brand-foreground px-4 text-xs font-medium text-hero-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-brand';
 
-/** The expiring (yellow) or stopped (orange) banner, each with Replace token. */
+const errorMessageFor = (code: string): string =>
+  Object.entries(ADO_ERROR_MESSAGES).find(([key]) => key === code)?.[1] ?? SETTINGS_MESSAGES.UNEXPECTED;
+
+/** The expiring (yellow), stopped (orange), or transient sync-problem banner. */
 function Banner({
   view,
   connection,
@@ -43,7 +47,19 @@ function Banner({
   connection: ConnectionView;
   onReplace: () => void;
 }) {
-  if (connection.status === 'connected') return null;
+  if (connection.status === 'connected') {
+    const hasPartialRun = connection.recentRuns[0]?.outcome === 'partial';
+    if (!connection.lastErrorCode && !hasPartialRun) return null;
+    const notice = connection.lastErrorCode ? errorMessageFor(connection.lastErrorCode) : COPY.partialNotice;
+    return (
+      <div
+        role="status"
+        className="rounded-2xl border border-hero-muted/40 px-3.5 py-2.5 text-xs leading-normal text-hero-foreground"
+      >
+        {notice}
+      </div>
+    );
+  }
   const expiring = connection.status === 'expiring';
   const text = expiring
     ? COPY.expiring(

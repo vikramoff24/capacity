@@ -26,6 +26,7 @@ export const newPersonSchema = z.object({
   key,
   name: z.string().min(1),
   role: z.string().nullable(),
+  skills: z.array(z.string()).default([]),
   /** The tracker's Team column, kept for the preview; the commit puts everyone in the chosen team. */
   team: z.string().nullable(),
   active: z.boolean(),

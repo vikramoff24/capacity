@@ -1,7 +1,7 @@
 /** Resources sheet → people. Names are matched trimmed and case-insensitively (Review Focus 4). */
 import type { Scalar } from './cells';
 import { scalarText } from './cells';
-import { matchKey } from './normalise';
+import { collapseSpaces, matchKey } from './normalise';
 import { problemLog } from './problems';
 import type { SheetRow } from './sheet';
 import type { ImportProblem, NewPerson } from './types';
@@ -17,6 +17,23 @@ export const RESOURCES_REQUIRED = [RESOURCES.name];
 
 const YES = new Set(['yes', 'y', 'true', '1', 'active']);
 const NO = new Set(['no', 'n', 'false', '0', 'inactive']);
+const SKILL_SEPARATORS = /[,/]/;
+
+/** Splits `"Role / Skill"` on commas and slashes, trims/collapses whitespace, and dedupes case-insensitively. */
+function parseSkills(raw: string | null): string[] {
+  if (raw === null) return [];
+  const seen = new Set<string>();
+  const skills: string[] = [];
+  for (const part of raw.split(SKILL_SEPARATORS)) {
+    const clean = collapseSpaces(part);
+    if (clean === '') continue;
+    const key = matchKey(clean);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    skills.push(clean);
+  }
+  return skills;
+}
 
 type ActiveFlag = { active: boolean; problem: string | null };
 
@@ -51,9 +68,18 @@ export function parseResources(rows: SheetRow[]): { people: NewPerson[]; problem
     }
     const role = r.text(RESOURCES.role);
     if (role === null) log.warn(r.row, 'missing_role', `${name} has no role; imported without one.`);
+    const skills = parseSkills(role);
     const flag = readActive(r.value(RESOURCES.active), name);
     if (flag.problem !== null) log.warn(r.row, 'not_active_flag', flag.problem);
-    seen.set(key, { key, name, role, team: r.text(RESOURCES.team), active: flag.active, sourceRow: r.row });
+    seen.set(key, {
+      key,
+      name,
+      role,
+      skills,
+      team: r.text(RESOURCES.team),
+      active: flag.active,
+      sourceRow: r.row,
+    });
   }
   return { people: [...seen.values()], problems: log.problems };
 }

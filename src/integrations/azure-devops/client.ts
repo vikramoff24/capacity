@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { DEFAULT_STATE_MAP } from '@/lib/domain';
+
 import {
   ADO_API_VERSION,
   ADO_BACKOFF_BASE_MS,
@@ -58,6 +60,9 @@ const HTTP_SERVER_ERROR = 500;
 const RETRYABLE: readonly AdoErrorCode[] = ['RATE_LIMITED', 'UNAVAILABLE'];
 const DATETIME = z.iso.datetime({ offset: true });
 const FIELD_REF = /^[A-Za-z0-9_.]+$/;
+const DEFAULT_CLOSED_STATES = Object.entries(DEFAULT_STATE_MAP)
+  .filter(([, category]) => category === 'done' || category === 'removed')
+  .map(([state]) => state);
 
 function wiqlField(name: string): string {
   const trimmed = name.trim();
@@ -146,18 +151,24 @@ async function send<T>(ctx: Context, req: AdoRequest<T>, attempt = 1): Promise<T
 export const wiqlString = (value: string): string => `'${value.replaceAll("'", "''")}'`;
 
 /**
- * The WIQL for dated Tasks assigned to the team's Azure DevOps emails, optionally changed since a timestamp.
- * Returns `null` when there are no assignee emails to query.
+ * The WIQL for dated Tasks or open undated Tasks assigned to the team's Azure DevOps emails, optionally
+ * changed since a timestamp. Returns `null` when there are no assignee emails to query.
  */
 export function buildTaskQuery(params: TaskQueryParams): string | null {
   const assignees = [...new Set(params.assignees.map((a) => a.trim()).filter(Boolean))];
   if (assignees.length === 0) return null;
   const startField = wiqlField(params.startField);
   const endField = wiqlField(params.endField);
+  const closed = [
+    ...new Set((params.closedStates ?? DEFAULT_CLOSED_STATES).map((s) => s.trim()).filter(Boolean)),
+  ];
+  const undatedOpen =
+    closed.length > 0
+      ? `[${startField}] = '' AND [${endField}] = '' AND [System.State] NOT IN (${closed.map(wiqlString).join(', ')})`
+      : `[${startField}] = '' AND [${endField}] = ''`;
   const clauses = [
     `[System.WorkItemType] = ${wiqlString(ADO_TASK_TYPE)}`,
-    `[${startField}] <> ''`,
-    `[${endField}] <> ''`,
+    `(([${startField}] <> '' AND [${endField}] <> '') OR (${undatedOpen}))`,
     `([System.AssignedTo] IN (${assignees.map(wiqlString).join(', ')}))`,
   ];
   if (params.changedSince !== null) {
