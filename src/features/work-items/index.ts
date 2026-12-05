@@ -1,11 +1,20 @@
-export { createWorkItem, removeAllocation, setAllocation, updateWorkItem } from './actions/work-item-actions';
-export { fetchWorkItems } from './api/fetch-work-items';
-export { useUpdateWorkItem } from './hooks/use-work-item-mutations';
 export {
+  createWorkItem,
+  removeAllocation,
+  saveWorkItemDetails,
+  setAllocation,
+  updateWorkItem,
+} from './actions/work-item-actions';
+export { fetchWorkItems } from './api/fetch-work-items';
+export { useSaveWorkItemDetails, useUpdateWorkItem } from './hooks/use-work-item-mutations';
+export {
+  allocationShareSchema,
   type CreateWorkItemInput,
   createWorkItemSchema,
   type RemoveAllocationInput,
   removeAllocationSchema,
+  type SaveWorkItemDetailsInput,
+  saveWorkItemDetailsSchema,
   type SetAllocationInput,
   setAllocationSchema,
   type UpdateWorkItemInput,
@@ -35,10 +44,16 @@ export {
   stateText,
   syncedText,
 } from './utils/work-items-display';
+export { WORK_ITEMS_COPY } from './constants/work-items-copy';
 export { LazyWorkItemsScreen } from './components/lazy-work-items-screen';
 export {
+  ADD_WORK_ITEM_DEFAULTS,
+  type AddWorkItemFormValues,
+  addWorkItemFormSchema,
   emptyAsNull,
+  toCreateWorkItemInput,
   workItemChanges,
+  workItemDetailsPayload,
   workItemFormDefaults,
   type WorkItemFormValues,
   workItemFormSchema,

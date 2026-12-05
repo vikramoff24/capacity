@@ -88,7 +88,7 @@ export function LeaveScreen() {
           <div className="flex flex-col items-start gap-gap app:flex-row">
             <div className="flex w-full min-w-0 flex-1 flex-col gap-gap">
               <LazyLeaveStrip view={view} index={0} />
-              <div className="grid w-full gap-gap app:grid-cols-[2fr_1fr]">
+              <div className="grid w-full gap-gap xl:grid-cols-[2fr_1fr]">
                 <LeaveRegister view={view} index={1} />
                 <LazyHolidaysCard view={view} index={2} />
               </div>

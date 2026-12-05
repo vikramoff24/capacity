@@ -15,6 +15,7 @@ const actions = vi.hoisted(() => ({
   setAllocation: vi.fn(),
   createWorkItem: vi.fn(),
   removeAllocation: vi.fn(),
+  saveWorkItemDetails: vi.fn(),
 }));
 vi.mock('@/features/work-items/actions/work-item-actions', () => actions);
 const syncNow = vi.hoisted(() => vi.fn());
@@ -84,14 +85,14 @@ describe('WorkItemsScreen', () => {
     expect(await within(details).findByLabelText('Estimate (days)')).toBeInTheDocument();
     expect(within(details).queryByLabelText('Start')).not.toBeInTheDocument();
     expect(within(details).getByText('Dates')).toBeInTheDocument();
-    expect(within(details).queryByText('Dates · drag on Timeline or nudge here')).not.toBeInTheDocument();
+    expect(within(details).queryByText('Dates · nudge here or edit below')).not.toBeInTheDocument();
   });
 
   it('nudges a manual item one working day later through updateWorkItem', async () => {
     renderScreen(<WorkItemsScreen />);
     await openItem(/Capture and log login source IPs/);
     // QA-18: manual and Excel items say how their dates move.
-    expect(within(panel()).getByText('Dates · drag on Timeline or nudge here')).toBeInTheDocument();
+    expect(within(panel()).getByText('Dates · nudge here or edit below')).toBeInTheDocument();
     await userEvent.click(within(panel()).getByRole('button', { name: 'Move one working day later' }));
     await waitFor(() =>
       expect(actions.updateWorkItem).toHaveBeenCalledWith({
@@ -122,17 +123,11 @@ describe('WorkItemsScreen', () => {
     await userEvent.type(within(details).getByLabelText('Aditiya’s share of the day (%)'), '50');
     await userEvent.click(within(details).getByRole('button', { name: 'Save details' }));
     await waitFor(() =>
-      expect(actions.updateWorkItem).toHaveBeenCalledWith({
+      expect(actions.saveWorkItemDetails).toHaveBeenCalledWith({
         id: '97810',
         estimateDays: 4,
         notes: 'Pair with Yasir',
-      }),
-    );
-    await waitFor(() =>
-      expect(actions.setAllocation).toHaveBeenCalledWith({
-        workItemId: '97810',
-        personId: 'aditiya',
-        pinnedPct: 50,
+        allocations: [{ personId: 'aditiya', pinnedPct: 50 }],
       }),
     );
     expect(toast.success).toHaveBeenCalledWith('Details saved');

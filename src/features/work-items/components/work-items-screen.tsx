@@ -1,10 +1,14 @@
 'use client';
 
+import { type RefObject, useEffect, useRef, useState } from 'react';
+
+import { PlusIcon } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useQueryStates } from 'nuqs';
 
 import { FilterChips } from '@/components/filter-chips';
 import { QueryState } from '@/components/query-state';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { DESKTOP_MEDIA_QUERY } from '@/lib/constants';
@@ -27,8 +31,9 @@ import { WorkItemPanel } from './work-item-panel';
 import { WorkItemCards, WorkItemTable } from './work-item-table';
 
 const WorkItemSheet = dynamic(() => import('./work-item-sheet'));
+const AddWorkItemDialog = dynamic(() => import('./add-work-item-dialog'));
 const DATE_INPUT =
-  'h-11 rounded-pill border border-border bg-card px-3.5 text-sm shadow-card outline-none focus-visible:ring-2 focus-visible:ring-ring app:h-10';
+  'min-h-11 rounded-pill border border-border bg-card px-3.5 text-sm shadow-card outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 type Params = ReturnType<typeof useWorkItemsParams>;
 
@@ -83,11 +88,20 @@ function DateRangeFilterBar({ params }: { params: Params }) {
         <button
           type="button"
           onClick={params.clearDates}
-          className="h-11 rounded-pill border border-border bg-card px-3.5 text-xs text-muted-foreground shadow-card outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring app:h-10"
+          className="min-h-11 rounded-pill border border-border bg-card px-3.5 text-xs text-muted-foreground shadow-card outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
         >
           {WORK_ITEMS_COPY.dateFilter.clear}
         </button>
       )}
+    </div>
+  );
+}
+
+function TabLoadingSkeleton() {
+  return (
+    <div role="status" aria-live="polite">
+      <span className="sr-only">{WORK_ITEMS_COPY.loading}</span>
+      <Skeleton className="h-96 w-full rounded-card bg-muted" />
     </div>
   );
 }
@@ -115,7 +129,7 @@ function Body({ view, params }: { view: WorkItemsView; params: Params }) {
     );
   }
   return (
-    <div className="flex gap-gap max-app:flex-col app:items-start">
+    <div className="flex flex-col gap-gap min-[1100px]:flex-row min-[1100px]:items-start">
       <WorkItemTable
         rows={rows}
         selectedId={shown?.id ?? null}
@@ -126,7 +140,7 @@ function Body({ view, params }: { view: WorkItemsView; params: Params }) {
       {shown && (
         <aside
           aria-label={WORK_ITEMS_COPY.panel.label}
-          className="w-85 shrink-0 rounded-card bg-card p-card shadow-card max-app:hidden"
+          className="w-full rounded-card bg-card p-card shadow-card max-app:hidden min-[1100px]:w-85 min-[1100px]:shrink-0"
         >
           <WorkItemPanel key={shown.id} row={shown} {...panel} />
         </aside>
@@ -138,21 +152,80 @@ function Body({ view, params }: { view: WorkItemsView; params: Params }) {
   );
 }
 
-/**
- * Work items (canvas "Work items"): Scheduled / Backlog tabs, health and date-range filters, the table
- * (cards on phones) and the selected item's panel (a sheet on phones). Filters live in the URL.
- */
-export function WorkItemsScreen() {
-  const params = useWorkItemsParams();
-  const query = useWorkItems(params.tab);
-  const view = query.data;
-  const dated = view ? filterByDateRange(view.items, { from: params.from, to: params.to }) : null;
-  const counts = dated ? healthFilterCounts(dated) : null;
+function useRestoreFocus(open: boolean, buttonRef: RefObject<HTMLButtonElement | null>) {
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (open) {
+      wasOpen.current = true;
+      return;
+    }
+    if (wasOpen.current) {
+      wasOpen.current = false;
+      buttonRef.current?.focus();
+    }
+  }, [buttonRef, open]);
+}
+
+function WorkItemsHeader({
+  view,
+  params,
+  addButtonRef,
+  onAdd,
+}: {
+  view: WorkItemsView | undefined;
+  params: Params;
+  addButtonRef: RefObject<HTMLButtonElement | null>;
+  onAdd: () => void;
+}) {
   const tabChips = WORK_ITEMS_TABS.map((value) => ({
     value,
     label: WORK_ITEMS_COPY.tabs[value],
     count: view?.counts[value],
   }));
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 className="text-3xl font-normal tracking-tight app:text-display">
+          <span className="app:hidden">{WORK_ITEMS_COPY.phoneTitle}</span>
+          <span className="max-app:hidden">{WORK_ITEMS_COPY.title}</span>
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {WORK_ITEMS_COPY.subtitle(syncedText(view?.syncedMinutesAgo ?? null))}
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button ref={addButtonRef} type="button" className="min-h-11 rounded-pill px-4" onClick={onAdd}>
+          <PlusIcon className="size-4" aria-hidden />
+          {WORK_ITEMS_COPY.addWorkItem}
+        </Button>
+        <SyncNowButton isConnected={view?.isConnected ?? false} />
+        <FilterChips
+          label={WORK_ITEMS_COPY.tabsLabel}
+          chips={tabChips}
+          value={params.tab}
+          onChange={params.pickTab}
+          className="[&>button]:min-h-11"
+        />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Work items (canvas "Work items"): Scheduled / Backlog tabs, health and date-range filters, Add work item,
+ * the table (cards on phones) and the selected item's panel (a sheet on phones). Filters live in the URL.
+ */
+export function WorkItemsScreen() {
+  const params = useWorkItemsParams();
+  const query = useWorkItems(params.tab);
+  const [adding, setAdding] = useState(false);
+  const addButtonRef = useRef<HTMLButtonElement | null>(null);
+  useRestoreFocus(adding, addButtonRef);
+
+  const view = query.data;
+  const activeView = view && view.tab === params.tab ? view : undefined;
+  const dated = activeView ? filterByDateRange(activeView.items, { from: params.from, to: params.to }) : null;
+  const counts = dated ? healthFilterCounts(dated) : null;
   const healthChips = HEALTH_FILTERS.map((value) => ({
     value,
     label: HEALTH_FILTER_LABEL[value],
@@ -161,26 +234,7 @@ export function WorkItemsScreen() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-normal tracking-tight app:text-display">
-            <span className="app:hidden">{WORK_ITEMS_COPY.phoneTitle}</span>
-            <span className="max-app:hidden">{WORK_ITEMS_COPY.title}</span>
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {WORK_ITEMS_COPY.subtitle(syncedText(view?.syncedMinutesAgo ?? null))}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <SyncNowButton />
-          <FilterChips
-            label={WORK_ITEMS_COPY.tabsLabel}
-            chips={tabChips}
-            value={params.tab}
-            onChange={params.pickTab}
-          />
-        </div>
-      </div>
+      <WorkItemsHeader view={view} params={params} addButtonRef={addButtonRef} onAdd={() => setAdding(true)} />
       {params.tab === 'scheduled' && (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <FilterChips
@@ -188,6 +242,7 @@ export function WorkItemsScreen() {
             chips={healthChips}
             value={params.health}
             onChange={params.pickHealth}
+            className="[&>button]:min-h-11"
           />
           <DateRangeFilterBar params={params} />
         </div>
@@ -199,8 +254,15 @@ export function WorkItemsScreen() {
         empty={null}
         skeleton={<Skeleton className="h-96 w-full rounded-card bg-muted" />}
       >
-        {(data) => <Body view={data} params={params} />}
+        {(data) =>
+          query.isPlaceholderData || data.tab !== params.tab ? (
+            <TabLoadingSkeleton />
+          ) : (
+            <Body view={data} params={params} />
+          )
+        }
       </QueryState>
+      {adding && <AddWorkItemDialog open people={view?.people ?? []} onOpenChange={setAdding} />}
     </div>
   );
 }

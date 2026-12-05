@@ -29,6 +29,15 @@ export const updateLeaveSchema = z.object({
   note: z.string().max(MAX_NOTE).nullable().optional(),
 });
 
+export const updateLeaveStatusSchema = z.object({
+  id: z.uuid(),
+  status: leaveStatusSchema,
+});
+
+export const deleteLeaveSchema = z.object({
+  id: z.uuid(),
+});
+
 export const createHolidaySchema = z.object({
   teamId: z.uuid().optional(),
   date: isoDateSchema,
@@ -36,9 +45,26 @@ export const createHolidaySchema = z.object({
   half: z.boolean().default(false),
 });
 
+export const updateHolidaySchema = z.object({
+  teamId: z.uuid().optional(),
+  originalDate: isoDateSchema,
+  date: isoDateSchema.optional(),
+  name: z.string().trim().min(1, 'Enter a name').max(MAX_NAME).optional(),
+  half: z.boolean().optional(),
+});
+
+export const deleteHolidaySchema = z.object({
+  teamId: z.uuid().optional(),
+  date: isoDateSchema,
+});
+
 export type CreateLeaveInput = z.input<typeof createLeaveSchema>;
 export type UpdateLeaveInput = z.input<typeof updateLeaveSchema>;
+export type UpdateLeaveStatusInput = z.input<typeof updateLeaveStatusSchema>;
+export type DeleteLeaveInput = z.input<typeof deleteLeaveSchema>;
 export type CreateHolidayInput = z.input<typeof createHolidaySchema>;
+export type UpdateHolidayInput = z.input<typeof updateHolidaySchema>;
+export type DeleteHolidayInput = z.input<typeof deleteHolidaySchema>;
 
 /** The Add leave form's draft, sent to `leaveImpact` to show what the leave would affect. */
 export const leaveImpactInputSchema = z.object({

@@ -19,6 +19,8 @@ const NONE = 0;
 export interface WorkItemsOptions {
   /** Whole minutes since the team's last successful Azure DevOps sync; `null` (default) when never. */
   syncedMinutesAgo?: number | null;
+  /** Whether the team has an Azure DevOps connection (`true` by default for mocks). */
+  isConnected?: boolean;
 }
 
 function assignees(input: EngineInput, workItemId: string): WorkItemRow['assignees'] {
@@ -121,5 +123,6 @@ export function buildWorkItemsView(
     items: shown.map((item) => row(data, { item, health: healthOf(item), grid })),
     people: activePeople(input).map((p) => ({ id: p.id, name: p.name })),
     syncedMinutesAgo: options.syncedMinutesAgo ?? null,
+    isConnected: options.isConnected ?? true,
   };
 }

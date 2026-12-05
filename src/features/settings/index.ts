@@ -22,15 +22,23 @@ export {
 } from './schema/connection-schema';
 export type { SyncNowResult } from './types/sync-now';
 export type { ConnectionTestResult } from './utils/azure-devops-connection';
-export { setStateMapping, setUserSettings, updateTeamSettings } from './actions/settings-actions';
+export {
+  addStateMapping,
+  setStateMapping,
+  setUserSettings,
+  updateTeamSettings,
+} from './actions/settings-actions';
 export { fetchSettings } from './api/fetch-settings';
 export { useSettings } from './hooks/use-settings';
 export {
+  useAddStateMapping,
   useSetStateMapping,
   useSetUserSettings,
   useUpdateTeamSettings,
 } from './hooks/use-settings-mutations';
 export {
+  type AddStateMappingInput,
+  addStateMappingSchema,
   type SetStateMappingInput,
   setStateMappingSchema,
   type SetUserSettingsInput,

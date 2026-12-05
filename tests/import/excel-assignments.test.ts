@@ -153,4 +153,12 @@ describe('parseTrackerWorkbook: Assignments', () => {
     });
     expect(pct.allocations[0]?.pinnedPct).toBe(150);
   });
+
+  it('keeps estimateDays and remainingDays null for Excel assignments per A3', async () => {
+    const p = await parse({
+      Resources: PEOPLE,
+      Assignments: [row({ 'Project / CR / Task': 'Excel task', 'Allocation %': 0.5 })],
+    });
+    expect(p.workItems[0]).toMatchObject({ estimateDays: null, remainingDays: null });
+  });
 });

@@ -7,23 +7,27 @@ import { teamData, type ViewContext } from './team-loader';
 
 const MS_PER_MINUTE = 60_000;
 
-/** Whole minutes since the team's last successful Azure DevOps sync, or `null` when it never synced. */
-async function syncedMinutesAgo(ctx: ViewContext, teamId: string, now: Date): Promise<number | null> {
+/** Connection flag and whole minutes since the last successful Azure DevOps sync. */
+async function syncState(
+  ctx: ViewContext,
+  teamId: string,
+  now: Date,
+): Promise<{ isConnected: boolean; syncedMinutesAgo: number | null }> {
   const connection = await findConnection(scoped(ctx.orgId, ctx.db), teamId);
-  const last = connection?.lastSuccessAt;
-  if (!last) return null;
-  return Math.max(0, Math.floor((now.getTime() - last.getTime()) / MS_PER_MINUTE));
+  if (!connection) return { isConnected: false, syncedMinutesAgo: null };
+  const last = connection.lastSuccessAt;
+  const syncedMinutesAgo = last
+    ? Math.max(0, Math.floor((now.getTime() - last.getTime()) / MS_PER_MINUTE))
+    : null;
+  return { isConnected: true, syncedMinutesAgo };
 }
 
 /**
  * The Work items loader on its own (see `overview-loader.ts` for why pages import per-view loaders): the
- * view for one tab plus the "synced {n} min ago" figure from the team's Azure DevOps connection.
+ * view for one tab plus the "synced {n} min ago" and connection status from the team's Azure DevOps link.
  */
 export async function loadWorkItemsView(ctx: ViewContext, params: WorkItemsParams): Promise<WorkItemsView> {
   const team = await resolveTeam(ctx.db, ctx.orgId, params.team);
-  const [data, minutes] = await Promise.all([
-    teamData(ctx, { team: team.id }),
-    syncedMinutesAgo(ctx, team.id, new Date()),
-  ]);
-  return buildWorkItemsView(data, params.tab, { syncedMinutesAgo: minutes });
+  const [data, sync] = await Promise.all([teamData(ctx, { team: team.id }), syncState(ctx, team.id, new Date())]);
+  return buildWorkItemsView(data, params.tab, sync);
 }

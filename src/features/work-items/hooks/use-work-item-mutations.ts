@@ -7,6 +7,7 @@ import { LOAD_VIEWS, teamInput } from '@/lib/query-keys';
 import {
   createWorkItem,
   removeAllocation,
+  saveWorkItemDetails,
   setAllocation,
   updateWorkItem,
 } from '../actions/work-item-actions';
@@ -34,6 +35,11 @@ export function useUpdateWorkItem() {
 /** Assigns a person (or changes their pinned %). */
 export function useSetAllocation() {
   return useActionMutation({ action: setAllocation, invalidates: LOAD_VIEWS });
+}
+
+/** Saves work-item details and assignee shares atomically with a single view invalidation. */
+export function useSaveWorkItemDetails() {
+  return useActionMutation({ action: saveWorkItemDetails, invalidates: LOAD_VIEWS });
 }
 
 /** Unassigns a person. */

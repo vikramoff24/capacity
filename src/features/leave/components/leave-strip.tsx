@@ -1,6 +1,7 @@
 'use client';
 
 import { cva } from 'class-variance-authority';
+import Link from 'next/link';
 
 import { PanelCard } from '@/components/panel-card';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
@@ -39,11 +40,25 @@ const offWeek = (week: Set<string>, date: string) => (week.has(date) ? '' : 'max
 
 /**
  * "Who's away" (canvas "Leave"): a person × day table for the month; each cell says in words what it is
- * (title and screen-reader text), so colour is never the only signal. Phones show this week only.
+ * (title and screen-reader text), so colour is never the only signal. Shows an empty-team state when 0 people exist.
  */
 export function LeaveStrip({ view, index }: { view: LeaveView; index?: number }) {
   const reduced = useReducedMotion();
   const week = phoneWeek(view);
+
+  if (view.people.length === 0) {
+    return (
+      <PanelCard title={COPY.title} index={index}>
+        <p className="text-sm text-muted-foreground">{COPY.empty}</p>
+        <Link
+          href="/people"
+          className="inline-flex min-h-11 items-center self-start rounded-pill border border-border px-4 text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {COPY.goToPeople}
+        </Link>
+      </PanelCard>
+    );
+  }
 
   return (
     <PanelCard title={COPY.title} index={index}>

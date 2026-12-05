@@ -8,7 +8,7 @@ import type { ReactElement } from 'react';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse, type RequestHandler } from 'msw';
 import { NuqsTestingAdapter, type OnUrlUpdateFunction } from 'nuqs/adapters/testing';
 import { beforeEach } from 'vitest';
 
@@ -93,14 +93,17 @@ export interface RenderScreenOptions {
   /** The page's starting query string (`?person=aditiya&month=2026-11`). */
   searchParams?: string;
   onUrlUpdate?: OnUrlUpdateFunction;
+  /** Per-test MSW overrides layered above the default screen handlers. */
+  handlers?: RequestHandler[];
 }
 
 /** Serves the views in `state` and renders `ui` with a fresh query client and URL. */
 export function renderScreen(
   ui: ReactElement,
-  { state = 'success', searchParams = '', onUrlUpdate }: RenderScreenOptions = {},
+  { state = 'success', searchParams = '', onUrlUpdate, handlers }: RenderScreenOptions = {},
 ) {
   serve(state);
+  if (handlers?.length) screensServer.use(...handlers);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return {
     client,
