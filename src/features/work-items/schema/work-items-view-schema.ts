@@ -67,6 +67,8 @@ export const workItemsViewSchema = z.object({
   people: z.array(z.object({ id: idSchema, name: z.string() })),
   /** Whole minutes since the last successful Azure DevOps sync; `null` when the team has never synced. */
   syncedMinutesAgo: z.number().int().nonnegative().nullable(),
+  /** True when the team has a saved Azure DevOps connection. */
+  isConnected: z.boolean().default(true),
 });
 
 export const workItemsParamsSchema = teamParamSchema.extend({

@@ -59,7 +59,16 @@ export const addPersonFormSchema = z.object({
     .int('Enter a whole number')
     .min(0, 'Enter a number from 0 to 100')
     .max(FULL_CAPACITY_PCT, 'Enter a number from 0 to 100'),
+  isActive: z.boolean(),
 });
+
+/** Edit form for members without an Azure DevOps email yet (e.g. Excel import): email stays optional until entered. */
+export const editPersonFormSchema = addPersonFormSchema.extend({
+  adoIdentity: z.union([z.literal(''), adoIdentity]),
+});
+
+export const personFormSchema = (requireAdoIdentity: boolean) =>
+  requireAdoIdentity ? addPersonFormSchema : editPersonFormSchema;
 
 export type AddPersonFormValues = z.infer<typeof addPersonFormSchema>;
 
@@ -70,6 +79,7 @@ export const ADD_PERSON_DEFAULTS: AddPersonFormValues = {
   role: '',
   skills: '',
   capacityPct: FULL_CAPACITY_PCT,
+  isActive: true,
 };
 
 export function personFormDefaults(person: PersonRow): AddPersonFormValues {
@@ -80,6 +90,7 @@ export function personFormDefaults(person: PersonRow): AddPersonFormValues {
     role: person.role ?? '',
     skills: person.skills.join(', '),
     capacityPct: person.capacityPct,
+    isActive: person.isActive,
   };
 }
 
@@ -99,5 +110,11 @@ export function toCreatePersonInput(values: AddPersonFormValues): CreatePersonIn
 }
 
 export function toUpdatePersonInput(id: string, values: AddPersonFormValues): UpdatePersonInput {
-  return { id, ...toCreatePersonInput(values) };
+  const { adoIdentity: trimmedAdo, ...rest } = toCreatePersonInput(values);
+  return {
+    id,
+    ...rest,
+    ...(trimmedAdo ? { adoIdentity: trimmedAdo } : {}),
+    isActive: values.isActive,
+  };
 }

@@ -8,6 +8,7 @@ export const PEOPLE_COPY = {
   loadError: 'Couldn’t load people. Check your connection and try again.',
   emptyTeam: 'No one is in the team yet. Add the first person to start planning.',
   noMatch: 'No one matches. Try another name or skill.',
+  noMatchInactive: 'No inactive team members.',
   tableLabel: 'Team members',
   columns: {
     name: 'Name',
@@ -37,6 +38,8 @@ export const PEOPLE_COPY = {
     skills: 'Skills (optional, comma-separated)',
     capacity: 'Capacity %',
     capacityHint: '100 = full time; 50 = half time.',
+    isActive: 'Active team member',
+    isActiveHint: 'Inactive members stay archived and don’t count toward future load.',
     cancel: 'Cancel',
     save: 'Add person',
     saveEdit: 'Save changes',

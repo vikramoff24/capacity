@@ -1,6 +1,6 @@
 'use server';
 
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 
 import type { Database } from '@/db/client';
 import { resolveTeam, type TeamRow } from '@/db/load-input';
@@ -15,10 +15,18 @@ import {
   createHolidaySchema,
   type CreateLeaveInput,
   createLeaveSchema,
+  type DeleteHolidayInput,
+  deleteHolidaySchema,
+  type DeleteLeaveInput,
+  deleteLeaveSchema,
   type LeaveImpactInput,
   leaveImpactInputSchema,
+  type UpdateHolidayInput,
+  updateHolidaySchema,
   type UpdateLeaveInput,
   updateLeaveSchema,
+  type UpdateLeaveStatusInput,
+  updateLeaveStatusSchema,
 } from '../schema/leave-schema';
 import type { LeaveImpact } from '../types/leave-view';
 import { leaveImpact } from '../utils/leave-impact';
@@ -70,6 +78,24 @@ export async function updateLeave(input: UpdateLeaveInput): Promise<Saved> {
   );
 }
 
+/** Updates a leave record's status (approve / reject / pending) within this organisation. */
+export async function updateLeaveStatus(input: UpdateLeaveStatusInput): Promise<Saved> {
+  return runAction(updateLeaveStatusSchema, input, async ({ db, orgId }, { id, status }) => {
+    const [row] = await scoped(orgId, db).update(leaves, id, { status });
+    if (!row) throw notFound('Leave');
+    return { id: row.id };
+  });
+}
+
+/** Removes a leave record within this organisation. */
+export async function deleteLeave(input: DeleteLeaveInput): Promise<Saved> {
+  return runAction(deleteLeaveSchema, input, async ({ db, orgId }, { id }) => {
+    const removed = await scoped(orgId, db).remove(leaves, id);
+    if (removed === 0) throw notFound('Leave');
+    return { id };
+  });
+}
+
 /** The team's holiday calendar, created (and linked to the team) when it has none. */
 async function calendarOf(tx: Database, { orgId, team }: { orgId: string; team: TeamRow }): Promise<string> {
   if (team.holidayCalendarId !== null) return team.holidayCalendarId;
@@ -78,6 +104,21 @@ async function calendarOf(tx: Database, { orgId, team }: { orgId: string; team: 
   if (!calendar) throw notFound('Holiday calendar');
   await org.update(teams, team.id, { holidayCalendarId: calendar.id });
   return calendar.id;
+}
+
+async function findTeamHoliday(
+  { db, orgId }: { db: Database; orgId: string },
+  { teamId, date }: { teamId?: string; date: string },
+) {
+  const team = await resolveTeam(db, orgId, teamId);
+  if (team.holidayCalendarId === null) throw notFound('Holiday');
+  const org = scoped(orgId, db);
+  const [row] = await org.select(
+    holidays,
+    and(eq(holidays.calendarId, team.holidayCalendarId), eq(holidays.date, date)),
+  );
+  if (!row) throw notFound('Holiday');
+  return row;
 }
 
 /** Adds a holiday to the team's calendar (creating the calendar on first use), in one transaction. */
@@ -90,6 +131,34 @@ export async function createHoliday(input: CreateHolidayInput): Promise<Saved> {
       if (!row) throw notFound('Holiday');
       return { id: row.id };
     });
+  });
+}
+
+/** Updates an existing holiday on the team's calendar (matched by `originalDate`). */
+export async function updateHoliday(input: UpdateHolidayInput): Promise<Saved> {
+  return runAction(
+    updateHolidaySchema,
+    input,
+    async ({ db, orgId }, { teamId, originalDate, date, name, half }) => {
+      const current = await findTeamHoliday({ db, orgId }, { teamId, date: originalDate });
+      const [row] = await scoped(orgId, db).update(holidays, current.id, {
+        date: date ?? current.date,
+        name: name ?? current.name,
+        isHalfDay: half ?? current.isHalfDay,
+      });
+      if (!row) throw notFound('Holiday');
+      return { id: row.id };
+    },
+  );
+}
+
+/** Removes a holiday from the team's calendar by `date`. */
+export async function deleteHoliday(input: DeleteHolidayInput): Promise<Saved> {
+  return runAction(deleteHolidaySchema, input, async ({ db, orgId }, { teamId, date }) => {
+    const current = await findTeamHoliday({ db, orgId }, { teamId, date });
+    const removed = await scoped(orgId, db).remove(holidays, current.id);
+    if (removed === 0) throw notFound('Holiday');
+    return { id: current.id };
   });
 }
 

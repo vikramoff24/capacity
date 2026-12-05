@@ -34,7 +34,7 @@ const loadText = (row: WorkItemRow) => (row.dailyLoadPct === null ? '—' : `${r
 export function WorkItemTable({ rows, selectedId, currentYear, onOpen }: WorkItemTableProps) {
   const reduced = useReducedMotion();
   return (
-    <div className="min-w-0 flex-1 overflow-x-auto rounded-card bg-card px-3.5 pt-2.5 pb-3.5 shadow-card max-app:hidden">
+    <div className="w-full min-w-0 flex-1 overflow-x-auto rounded-card bg-card px-3.5 pt-2.5 pb-3.5 shadow-card max-app:hidden">
       <table className="w-full min-w-180 border-separate border-spacing-y-1 text-sm">
         <caption className="sr-only">{WORK_ITEMS_COPY.tableLabel}</caption>
         <thead>
@@ -102,7 +102,7 @@ export function WorkItemCards({ rows, currentYear, onOpen }: Omit<WorkItemTableP
           <button
             type="button"
             onClick={() => onOpen(itemHandle(row))}
-            className="flex w-full flex-col gap-1.5 rounded-card-mobile bg-card p-3.5 text-left shadow-card outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex min-h-11 w-full flex-col gap-1.5 rounded-card-mobile bg-card p-3.5 text-left shadow-card outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span className="flex items-start justify-between gap-2">
               <span className="min-w-0 text-sm">{row.title}</span>

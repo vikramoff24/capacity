@@ -11,10 +11,10 @@ import { Label } from '@/components/ui/label';
 import { notify } from '@/lib/notify';
 
 import { WORK_ITEMS_COPY } from '../constants/work-items-copy';
-import { useSetAllocation, useUpdateWorkItem } from '../hooks/use-work-item-mutations';
+import { useSaveWorkItemDetails } from '../hooks/use-work-item-mutations';
 import {
   emptyAsNull,
-  workItemChanges,
+  workItemDetailsPayload,
   workItemFormDefaults,
   workItemFormSchema,
   type WorkItemFormValues,
@@ -22,16 +22,16 @@ import {
 import type { WorkItemRow } from '../types/work-items-view';
 
 const COPY = WORK_ITEMS_COPY.form;
+const TOUCH_INPUT = '[&_input]:min-h-11';
 
 /**
  * The panel's Details form (react-hook-form + `workItemFormSchema`), loaded on demand so the form library and
  * zod stay out of first-load JS. Dates show only for manual and Excel items; estimate, notes and each
- * assignee's share stay editable for Azure DevOps items. Only changed fields are sent.
+ * assignee's share stay editable for Azure DevOps items. Changes save atomically in one transaction.
  */
 export default function WorkItemDetailsForm({ row }: { row: WorkItemRow }) {
   const notesId = useId();
-  const update = useUpdateWorkItem();
-  const setAllocation = useSetAllocation();
+  const save = useSaveWorkItemDetails();
   const form = useForm<WorkItemFormValues>({
     resolver: zodResolver(workItemFormSchema),
     values: workItemFormDefaults(row),
@@ -39,10 +39,9 @@ export default function WorkItemDetailsForm({ row }: { row: WorkItemRow }) {
   const { errors, isSubmitting } = form.formState;
 
   const submit = form.handleSubmit(async (values) => {
-    const changes = workItemChanges(row, values);
+    const payload = workItemDetailsPayload(row, values);
     try {
-      if (changes.item) await update.mutateAsync(changes.item);
-      for (const allocation of changes.allocations) await setAllocation.mutateAsync(allocation);
+      if (payload) await save.mutateAsync(payload);
       void notify.success(COPY.saved);
     } catch {
       // The mutation hook has already shown the error; the values stay in the form to retry.
@@ -57,10 +56,17 @@ export default function WorkItemDetailsForm({ row }: { row: WorkItemRow }) {
           <FormField
             label={COPY.start}
             type="date"
+            className={TOUCH_INPUT}
             error={errors.start?.message}
             {...form.register('start')}
           />
-          <FormField label={COPY.end} type="date" error={errors.end?.message} {...form.register('end')} />
+          <FormField
+            label={COPY.end}
+            type="date"
+            className={TOUCH_INPUT}
+            error={errors.end?.message}
+            {...form.register('end')}
+          />
         </div>
       )}
       <FormField
@@ -68,6 +74,7 @@ export default function WorkItemDetailsForm({ row }: { row: WorkItemRow }) {
         type="number"
         inputMode="decimal"
         step="0.5"
+        className={TOUCH_INPUT}
         error={errors.estimateDays?.message}
         {...form.register('estimateDays', { setValueAs: emptyAsNull })}
       />
@@ -78,6 +85,7 @@ export default function WorkItemDetailsForm({ row }: { row: WorkItemRow }) {
           type="number"
           inputMode="numeric"
           hint={COPY.shareHint}
+          className={TOUCH_INPUT}
           error={errors.shares?.[i]?.pinnedPct?.message}
           {...form.register(`shares.${i}.pinnedPct`, { setValueAs: emptyAsNull })}
         />
@@ -91,7 +99,7 @@ export default function WorkItemDetailsForm({ row }: { row: WorkItemRow }) {
           {...form.register('notes')}
         />
       </div>
-      <Button type="submit" variant="outline" className="h-11 rounded-pill px-5" disabled={isSubmitting}>
+      <Button type="submit" variant="outline" className="min-h-11 rounded-pill px-5" disabled={isSubmitting}>
         {isSubmitting ? COPY.saving : COPY.save}
       </Button>
     </form>
