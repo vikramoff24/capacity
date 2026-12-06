@@ -248,6 +248,7 @@ test.describe('Overview', () => {
       .getByRole('button', { name: /^Vaibhav/ })
       .hover();
     await expect(page.getByRole('tooltip', { name: /^Vaibhav · \d+%$/ })).toBeVisible();
+    await expect(page.locator('[data-slot="tooltip-content"] svg')).toHaveCount(0);
     await expect(
       page.getByRole('region', { name: 'Capacity this week' }).getByRole('img'),
     ).toHaveAccessibleName(/\d+.*days/);
@@ -258,5 +259,6 @@ test.describe('Overview', () => {
     const card = await page.getByRole('region', { name: 'Team load' }).boundingBox();
     const pill = await page.getByRole('tooltip', { name: /on 12–13 Nov/ }).boundingBox();
     expect(pill!.x).toBeGreaterThanOrEqual(card!.x);
+    await expect(page.locator('[data-slot="tooltip-content"] svg')).toHaveCount(0);
   });
 });

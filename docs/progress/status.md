@@ -1,13 +1,13 @@
 # Status
 
-_Last updated: 2026-12-05 IST (Phase 1 QA fixes — Stream 3: mobile More menu, onboarding, Overview/Reports/Timeline, Settings Team & Appearance; Streams 1–2 #36–#37 merged)_
+_Last updated: 2026-12-06 IST (`fix/bars-tooltip-arrow`: remove protruding Radix tooltip arrow from Team load `Bars` value pill; PRs #36–#38 merged)_
 
 > **Corrected 2026-12-01:** the claude.ai session's commits never reached this repo; the files were committed as one baseline commit on `main`.
 
 ## Where we are
-- **Start here: `docs/handover.md`** (state, fixes analysis, QA status, next steps) and `AGENTS.md` (rules for any coding agent). PRs #26–#37 are merged into `main`.
+- **Start here: `docs/handover.md`** (state, fixes analysis, QA status, next steps) and `AGENTS.md` (rules for any coding agent). PRs #26–#38 are merged into `main`.
 - **Stage 1a: all 18 plan tasks are merged into `main`** (PRs #1–#25). The whole app runs in mock mode: `pnpm install && pnpm dev:mock` → http://localhost:3000 (Overview, Timeline, Work, People, Leave, Reports, Settings + Import), and live dev runs against Clerk (`Capacity Planner` dev instance) + Neon Postgres (`capacity-planner-dev` `ap-southeast-1`).
-- **Remaining for 1a:** merge the final Phase 1 live QA fix PR (`fix/nav-overview-reports-a11y` #38), re-verify against live `vidalhealth` in the signed-in browser if desired, finish the first design sync once unpaused, and production go-live inputs (Clerk prod, prod Postgres, hosting, ADO token: `docs/deploy.md`).
+- **Remaining for 1a:** merge `fix/bars-tooltip-arrow` into `main` (and any active `fix/settings-button-dark-mode` PR), re-verify against live `vidalhealth` in the signed-in browser if desired, finish the first design sync once unpaused, and production go-live inputs (Clerk prod, prod Postgres, hosting, ADO token: `docs/deploy.md`).
 - **Way of working (decisions.md):** Claude works autonomously; independent tasks run as parallel subagents, each in its own git worktree, never pushing; the main session reviews, pushes and opens one PR per task against `main`. Keep it to **≤ 3 heavy agents**: more overloads the machine (load 50–70) and the DB tests time out in pre-push.
 
 ## Done
@@ -93,7 +93,7 @@ _Last updated: 2026-12-05 IST (Phase 1 QA fixes — Stream 3: mobile More menu, 
 - **Health:** `not_started_near_end` = ≤ 2 working days after today up to the due date. Overdue items get `reasons: []`. Task 16 shows `overloaded_in_window` as the canvas "Overloaded" chip. All 14 November items match the canvas.
 
 ## Next actions
-1. Merge the final QA fix PR (`fix/nav-overview-reports-a11y` #38) into `main` (PRs #36 `fix/sync-import-and-states` and #37 `fix/work-people-leave-ui` merged).
+1. Merge `fix/bars-tooltip-arrow` into `main` (PRs #36, #37, and #38 are merged).
 2. Re-run optional live browser smoke test against `https://dev.azure.com/vidalhealth` (`Sanskar Mishra`) if desired after merge.
 3. Lead: confirm Stream 1–3 choices in `decisions.md` (including optional ADO email for unlinked member edits), configure branch protection on `main` (`docs/contributing.md`), and supply production go-live inputs per `docs/deploy.md`. Item 4 (design sync) remains paused indefinitely.
 
