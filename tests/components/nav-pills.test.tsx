@@ -153,5 +153,15 @@ describe('NavPills', () => {
     const settings = screen.getByRole('link', { name: 'Settings' });
     expect(settings).toHaveAttribute('aria-current', 'page');
     expect(settings).toHaveClass('bg-foreground', 'text-background');
+    expect(settings).not.toHaveClass('dark:bg-input/30', 'dark:hover:bg-input/50');
+  });
+
+  it('uses card and foreground styling on Settings when another route is active', () => {
+    pathname.current = '/';
+    render(<NavPills />);
+    const settings = screen.getByRole('link', { name: 'Settings' });
+    expect(settings).not.toHaveAttribute('aria-current');
+    expect(settings).toHaveClass('bg-card', 'text-foreground');
+    expect(settings).not.toHaveClass('bg-foreground', 'dark:bg-input/30', 'dark:hover:bg-input/50');
   });
 });

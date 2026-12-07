@@ -10,7 +10,6 @@ import { usePathname } from 'next/navigation';
 
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/cn';
 
 /** The solid ink pill behind the active nav item. */
 const NAV_PILL_CLASS = 'absolute inset-0 -z-10 rounded-pill bg-foreground';
@@ -83,6 +82,15 @@ const pillVariants = cva(
   },
 );
 
+const settingsButtonVariants = cva('hidden h-11 rounded-pill px-4 shadow-card app:inline-flex', {
+  variants: {
+    active: {
+      true: 'bg-foreground text-background hover:bg-foreground/90 hover:text-background',
+      false: 'bg-card text-foreground hover:bg-muted hover:text-foreground',
+    },
+  },
+});
+
 interface PillListProps {
   items: NavItem[];
   place: 'top' | 'bottom';
@@ -136,14 +144,7 @@ export function NavPills({ userMenu }: NavPillsProps) {
         <PillList items={TOP_NAV_ITEMS} place="top" pathname={pathname} />
       </nav>
       <div className="flex items-center gap-2">
-        <Button
-          asChild
-          variant="outline"
-          className={cn(
-            'hidden h-11 rounded-pill border-0 bg-card px-4 shadow-card app:inline-flex',
-            settingsActive && 'bg-foreground text-background hover:bg-foreground/90 hover:text-background',
-          )}
-        >
+        <Button asChild className={settingsButtonVariants({ active: settingsActive })}>
           <Link href={SETTINGS_HREF} aria-current={settingsActive ? 'page' : undefined}>
             <SettingsIcon aria-hidden />
             {SETTINGS_LABEL}

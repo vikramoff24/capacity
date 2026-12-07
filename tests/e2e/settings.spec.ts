@@ -70,6 +70,39 @@ test.describe('Settings (mock mode)', () => {
       await expect(adoCard(page)).toBeVisible();
       await expectNoBlockingAxeViolations(page);
     });
+
+    test(`keeps the active Settings pill visible with inverse colours in ${scheme} mode`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+      await gotoReady(page, '/settings');
+      const settingsLink = page.getByRole('link', { name: 'Settings' });
+      await expect(settingsLink).toBeVisible();
+      await expect(settingsLink).toHaveAttribute('aria-current', 'page');
+      if (scheme === 'dark') await expect(page.locator('html')).toHaveClass(/\bdark\b/);
+
+      const styles = await settingsLink.evaluate((el) => {
+        const computed = getComputedStyle(el);
+        const body = getComputedStyle(document.body);
+        return {
+          backgroundColor: computed.backgroundColor,
+          color: computed.color,
+          bodyBackgroundColor: body.backgroundColor,
+          bodyColor: body.color,
+        };
+      });
+      expect(styles.backgroundColor).toBe(styles.bodyColor);
+      expect(styles.color).toBe(styles.bodyBackgroundColor);
+      expect(styles.backgroundColor).not.toBe(styles.color);
+
+      await settingsLink.hover();
+      const hoverStyles = await settingsLink.evaluate((el) => {
+        const computed = getComputedStyle(el);
+        return { backgroundColor: computed.backgroundColor, color: computed.color };
+      });
+      expect(hoverStyles.color).toBe(styles.bodyBackgroundColor);
+      expect(hoverStyles.backgroundColor).not.toBe(hoverStyles.color);
+    });
   }
 });
 
