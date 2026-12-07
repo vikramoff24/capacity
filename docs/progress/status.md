@@ -1,13 +1,13 @@
 # Status
 
-_Last updated: 2026-12-06 IST (`fix/settings-button-dark-mode`: fix active Settings nav pill dark-mode visibility; PRs #36–#38 merged)_
+_Last updated: 2026-12-07 IST (merged `main` / PR #39 into `fix/settings-button-dark-mode` #40; PRs #26–#39 merged)_
 
 > **Corrected 2026-12-01:** the claude.ai session's commits never reached this repo; the files were committed as one baseline commit on `main`.
 
 ## Where we are
-- **Start here: `docs/handover.md`** (state, fixes analysis, QA status, next steps) and `AGENTS.md` (rules for any coding agent). PRs #26–#38 are merged into `main`.
+- **Start here: `docs/handover.md`** (state, fixes analysis, QA status, next steps) and `AGENTS.md` (rules for any coding agent). PRs #26–#39 are merged into `main`.
 - **Stage 1a: all 18 plan tasks are merged into `main`** (PRs #1–#25). The whole app runs in mock mode: `pnpm install && pnpm dev:mock` → http://localhost:3000 (Overview, Timeline, Work, People, Leave, Reports, Settings + Import), and live dev runs against Clerk (`Capacity Planner` dev instance) + Neon Postgres (`capacity-planner-dev` `ap-southeast-1`).
-- **Remaining for 1a:** merge `fix/settings-button-dark-mode` once CI is green, re-verify against live `vidalhealth` in the signed-in browser if desired, finish the first design sync once unpaused, and production go-live inputs (Clerk prod, prod Postgres, hosting, ADO token: `docs/deploy.md`).
+- **Remaining for 1a:** merge `fix/settings-button-dark-mode` (#40) once ready, re-verify against live `vidalhealth` in the signed-in browser if desired, finish the first design sync once unpaused, and production go-live inputs (Clerk prod, prod Postgres, hosting, ADO token: `docs/deploy.md`).
 - **Way of working (decisions.md):** Claude works autonomously; independent tasks run as parallel subagents, each in its own git worktree, never pushing; the main session reviews, pushes and opens one PR per task against `main`. Keep it to **≤ 3 heavy agents**: more overloads the machine (load 50–70) and the DB tests time out in pre-push.
 
 ## Done
@@ -22,8 +22,8 @@ _Last updated: 2026-12-06 IST (`fix/settings-button-dark-mode`: fix active Setti
 ## In progress (exact next actions for the next session)
 1. **PRs #26–#34: all merged into `main`.** PR #31 landed the `Ring` reduced-motion fix, PR #32 (`feat/overview-week-nav`, QA-15) landed `‹ ›` week navigation on Overview, PR #33 (`feat/clerk-auth-ui`) landed `/sign-up`, `LazyUserMenu` (`<UserButton />`), mock cron secret guard, and Open sign-up + Neon dev docs, and PR #34 (`feat/first-team-setup`) landed `/onboarding/team` first-team setup + `requireTeamOrg`.
 2. **PR #35 (`feat/ado-email-sync-and-dates`):** merged into `main` (`5b25541`).
-3. **Phase 1 live QA fixes — Streams 1–3 (`#36`, `#37`, `#38`) merged into `main`.**
-4. **Dark-mode Settings header pill fix (`fix/settings-button-dark-mode`):** removed `variant="outline"` from the desktop `Settings` `<Button asChild>` in `src/components/nav-pills.tsx` and replaced it with `settingsButtonVariants` (`cva`), preventing `dark:bg-input/30` / `dark:hover:bg-input/50` from overriding `bg-foreground` and `bg-card` in dark mode while keeping `text-background` dark ink. Added regression tests in `tests/components/nav-pills.test.tsx` and `tests/e2e/settings.spec.ts`.
+3. **Phase 1 live QA fixes — Streams 1–3 (`#36`, `#37`, `#38`) and Team load `Bars` tooltip fix (`#39`, `fix/bars-tooltip-arrow`) merged into `main`.**
+4. **Dark-mode Settings header pill fix (`fix/settings-button-dark-mode`, PR #40):** removed `variant="outline"` from the desktop `Settings` `<Button asChild>` in `src/components/nav-pills.tsx` and replaced it with `settingsButtonVariants` (`cva`), preventing `dark:bg-input/30` / `dark:hover:bg-input/50` from overriding `bg-foreground` and `bg-card` in dark mode while keeping `text-background` dark ink. Added regression tests in `tests/components/nav-pills.test.tsx` and `tests/e2e/settings.spec.ts`. Merged `main` (`#39`) to resolve progress-doc conflicts.
 5. **First design sync: PAUSED INDEFINITELY by the lead (2026-12-03).** Don't work on `design-record-sync` (worktree `../capacity-design-sync`, wip `5b6e1a4`), the Design System artifact (https://claude.ai/artifact/B7C6nuzUgZFKqJM7mekJyh) or the canvas, and don't run the design-sync skill, until the lead explicitly says to resume. Leave the branch and the artifact as they are.
 6. **Open QA items not assigned yet:** QA-14 (bell/avatar: no data in 1a; lead to decide; `<UserButton />` handles live account avatar/sign-out).
 
@@ -85,8 +85,8 @@ _Last updated: 2026-12-06 IST (`fix/settings-button-dark-mode`: fix active Setti
 - **Health:** `not_started_near_end` = ≤ 2 working days after today up to the due date. Overdue items get `reasons: []`. Task 16 shows `overloaded_in_window` as the canvas "Overloaded" chip. All 14 November items match the canvas.
 
 ## Next actions
-1. Merge `fix/settings-button-dark-mode` into `main` once CI is green.
-2. Re-run optional live browser smoke test against `https://dev.azure.com/vidalhealth` (`Sanskar Mishra`) if desired.
+1. Merge `fix/settings-button-dark-mode` (PR #40) into `main` (PRs #36–#39 merged; decide on pre-existing `pnpm audit --prod` moderate advisory `GHSA-c6wh-w8c3-cv3g` on `glob@7.2.3` via `exceljs@4.4.0` if CI gate requires green audit).
+2. Re-run optional live browser smoke test against `https://dev.azure.com/vidalhealth` (`Sanskar Mishra`) if desired after merge.
 3. Lead: confirm Stream 1–3 choices in `decisions.md` (including optional ADO email for unlinked member edits), configure branch protection on `main` (`docs/contributing.md`), and supply production go-live inputs per `docs/deploy.md`. Item 5 (design sync) remains paused indefinitely.
 
 ## Blockers

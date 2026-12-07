@@ -100,11 +100,12 @@ export function Bars({ items, className }: BarsProps) {
             <TooltipContent
               side="top"
               sideOffset={4}
+              showArrow={false}
               collisionBoundary={chart}
               collisionPadding={0}
               sticky="always"
               className={cn(
-                'rounded-pill bg-brand px-2 py-0.5 text-xs font-semibold text-brand-foreground [&_svg]:hidden',
+                'rounded-pill bg-brand px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-brand-foreground',
                 reduced ? 'animate-none' : 'duration-(--token-motion-duration-pop) ease-pop',
               )}
             >
