@@ -43,4 +43,14 @@ describe('Bars', () => {
     await user.hover(screen.getByRole('button', { name: 'Shrey, 46%' }));
     expect(await screen.findByRole('tooltip')).toHaveTextContent('Shrey · 46%');
   });
+
+  it('renders the value pill without a protruding tooltip arrow', async () => {
+    const user = userEvent.setup();
+    render(<Bars items={items} />);
+    await screen.findByRole('tooltip');
+    expect(document.querySelector('[data-slot="tooltip-content"] svg')).toBeNull();
+    await user.hover(screen.getByRole('button', { name: 'Shrey, 46%' }));
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Shrey · 46%');
+    expect(document.querySelector('[data-slot="tooltip-content"] svg')).toBeNull();
+  });
 });
