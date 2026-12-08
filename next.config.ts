@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
   // Mock mode's in-memory Postgres loads its WebAssembly from its own package folder: never bundle it.
   // The "Mock data" pill sits bottom-left; keep the dev tools button out of its way.
   devIndicators: { position: 'bottom-right' },
-  serverExternalPackages: ['@electric-sql/pglite'],
+  serverExternalPackages: ['@electric-sql/pglite', 'exceljs'],
   // Imports upload files of up to 5 MB to a server action (the default limit is 1 MB); a little room for the form.
   experimental: { serverActions: { bodySizeLimit: '6mb' } },
   // Always defined at build time, so a live build inlines `'live'` and drops every mock-mode branch and import.
