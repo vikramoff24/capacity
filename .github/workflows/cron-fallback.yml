@@ -10,7 +10,8 @@
 # GitHub runs scheduled workflows on a best-effort basis (often a few minutes late, sometimes skipped under load),
 # which is fine for a sync that only fetches what changed since the last run.
 #
-# Disabled by default: it only runs when started by hand (Actions → Cron fallback → Run workflow).
+# Configured for Vercel Hobby: azure-devops-sync runs every 5 minutes here while snapshot stays in vercel.json.
+# Requires Repository → Settings → Secrets and variables → Actions: secret CRON_SECRET and variable APP_URL.
 name: Cron fallback
 
 on:
@@ -21,9 +22,9 @@ on:
         type: choice
         options: [azure-devops-sync, snapshot]
         default: azure-devops-sync
-  # schedule:
-  #   - cron: '*/5 * * * *' # azure-devops-sync, every 5 minutes (UTC)
-  #   - cron: '0 19 * * *' # snapshot, 00:30 Asia/Kolkata (only if vercel.json no longer schedules it)
+  schedule:
+    - cron: '*/5 * * * *' # azure-devops-sync, every 5 minutes (UTC)
+    # - cron: '0 19 * * *' # snapshot, 00:30 Asia/Kolkata (only if vercel.json no longer schedules it)
 
 concurrency:
   group: cron-fallback-${{ github.event.schedule || inputs.job }}
