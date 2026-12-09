@@ -1,13 +1,13 @@
 # Status
 
-_Last updated: 2026-12-07 IST (merged `main` / PR #39 into `fix/settings-button-dark-mode` #40; PRs #26–#39 merged)_
+_Last updated: 2026-12-08 IST (`fix/prod-audit-vulnerabilities`: resolve `unzipper` and `glob` production audit advisories; PR #40 merged)_
 
 > **Corrected 2026-12-01:** the claude.ai session's commits never reached this repo; the files were committed as one baseline commit on `main`.
 
 ## Where we are
-- **Start here: `docs/handover.md`** (state, fixes analysis, QA status, next steps) and `AGENTS.md` (rules for any coding agent). PRs #26–#39 are merged into `main`.
+- **Start here: `docs/handover.md`** (state, fixes analysis, QA status, next steps) and `AGENTS.md` (rules for any coding agent). PRs #26–#40 are merged into `main`.
 - **Stage 1a: all 18 plan tasks are merged into `main`** (PRs #1–#25). The whole app runs in mock mode: `pnpm install && pnpm dev:mock` → http://localhost:3000 (Overview, Timeline, Work, People, Leave, Reports, Settings + Import), and live dev runs against Clerk (`Capacity Planner` dev instance) + Neon Postgres (`capacity-planner-dev` `ap-southeast-1`).
-- **Remaining for 1a:** merge `fix/settings-button-dark-mode` (#40) once ready, re-verify against live `vidalhealth` in the signed-in browser if desired, finish the first design sync once unpaused, and production go-live inputs (Clerk prod, prod Postgres, hosting, ADO token: `docs/deploy.md`).
+- **Remaining for 1a:** merge `fix/prod-audit-vulnerabilities` into `main` once CI is green, re-verify against live `vidalhealth` in the signed-in browser if desired, finish the first design sync once unpaused, and production go-live inputs (Clerk prod, prod Postgres, hosting, ADO token: `docs/deploy.md`).
 - **Way of working (decisions.md):** Claude works autonomously; independent tasks run as parallel subagents, each in its own git worktree, never pushing; the main session reviews, pushes and opens one PR per task against `main`. Keep it to **≤ 3 heavy agents**: more overloads the machine (load 50–70) and the DB tests time out in pre-push.
 
 ## Done
@@ -22,8 +22,8 @@ _Last updated: 2026-12-07 IST (merged `main` / PR #39 into `fix/settings-button-
 ## In progress (exact next actions for the next session)
 1. **PRs #26–#34: all merged into `main`.** PR #31 landed the `Ring` reduced-motion fix, PR #32 (`feat/overview-week-nav`, QA-15) landed `‹ ›` week navigation on Overview, PR #33 (`feat/clerk-auth-ui`) landed `/sign-up`, `LazyUserMenu` (`<UserButton />`), mock cron secret guard, and Open sign-up + Neon dev docs, and PR #34 (`feat/first-team-setup`) landed `/onboarding/team` first-team setup + `requireTeamOrg`.
 2. **PR #35 (`feat/ado-email-sync-and-dates`):** merged into `main` (`5b25541`).
-3. **Phase 1 live QA fixes — Streams 1–3 (`#36`, `#37`, `#38`) and Team load `Bars` tooltip fix (`#39`, `fix/bars-tooltip-arrow`) merged into `main`.**
-4. **Dark-mode Settings header pill fix (`fix/settings-button-dark-mode`, PR #40):** removed `variant="outline"` from the desktop `Settings` `<Button asChild>` in `src/components/nav-pills.tsx` and replaced it with `settingsButtonVariants` (`cva`), preventing `dark:bg-input/30` / `dark:hover:bg-input/50` from overriding `bg-foreground` and `bg-card` in dark mode while keeping `text-background` dark ink. Added regression tests in `tests/components/nav-pills.test.tsx` and `tests/e2e/settings.spec.ts`. Merged `main` (`#39`) to resolve progress-doc conflicts.
+3. **Phase 1 live QA fixes — Streams 1–3 (`#36`, `#37`, `#38`), Team load `Bars` tooltip fix (`#39`), and dark-mode Settings header pill fix (`#40`) merged into `main`.**
+4. **Production audit vulnerability fix (`fix/prod-audit-vulnerabilities`):** added `pnpm.overrides` in `package.json` for `unzipper@<0.12.4` → `0.12.5` (`GHSA-2756-j7rr-9464`) and `archiver-utils>glob` → `14.0.8` (`GHSA-c6wh-w8c3-cv3g`, which also drops `fstream`/`rimraf@2.7.1`), and added `'exceljs'` to `serverExternalPackages` in `next.config.ts` so Webpack does not try to resolve `unzipper@0.12.5`'s optional `@aws-sdk/client-s3` import. `pnpm audit --prod` now reports zero vulnerabilities.
 5. **First design sync: PAUSED INDEFINITELY by the lead (2026-12-03).** Don't work on `design-record-sync` (worktree `../capacity-design-sync`, wip `5b6e1a4`), the Design System artifact (https://claude.ai/artifact/B7C6nuzUgZFKqJM7mekJyh) or the canvas, and don't run the design-sync skill, until the lead explicitly says to resume. Leave the branch and the artifact as they are.
 6. **Open QA items not assigned yet:** QA-14 (bell/avatar: no data in 1a; lead to decide; `<UserButton />` handles live account avatar/sign-out).
 
@@ -69,7 +69,7 @@ _Last updated: 2026-12-07 IST (merged `main` / PR #39 into `fix/settings-button-
 - **Git hooks and tests:** inside a worktree, git hooks run with `GIT_DIR` and other variables pointing at the real repo. On 2026-12-01 the pre-push run of `check-progress.test.ts` committed its throwaway commits onto `task-14-snapshots` and pushed them. Fixed: `tests/setup/strip-git-env.ts` (Vitest `setupFiles`) drops every `GIT_*` variable before tests run. Task 14 is now on `task-14-nightly-snapshots`; the remote branch `task-14-snapshots` holds only junk and should be deleted (the lead's action).
 - **Snapshots (Task 14):** `src/db/period-source.ts` defines `LoadEngineInput`. The cron route `/api/cron/snapshot` (GET and POST, `CRON_SECRET`) uses a stand-in loader that always fails until **Task 10 swaps in `loadEngineInput`** (one line in the route). `src/lib/today.ts` (`getToday`, `previousDay`, honours `APP_TODAY`) exists already, so Task 10 reuses it. A past day without a snapshot falls back to live figures. Implementer's choices for the lead: snapshot date = "today" for effort rates; deactivated people still count on snapshotted days.
 - **Second hook leak (2026-12-01):** pushing `fix-audit-uuid` from a worktree branched off `main` (no `strip-git-env` fix yet) leaked again. It set `core.bare=true` and **`core.hookspath=.no-hooks`** (hooks off) plus the Test identity; all repaired. The local junk branch `fix-audit-uuid` in the Task 15a worktree can be deleted. **Until the fix is in `main`, push only from the main checkout or from branches that contain `tests/setup/strip-git-env.ts`, and check `git config --local --list` after every push.**
-- **Audit override (2026-12-01):** `pnpm.overrides` forces `uuid` 11.1.1, because `exceljs` 4.4.0 (its latest release) pulls `uuid` 8.3.2 (GHSA-w5hq-g745-h8pq, moderate), which failed `pnpm audit --prod` in CI on every PR. Remove the override when exceljs updates.
+- **Audit overrides (`package.json`):** `pnpm.overrides` pins `uuid@<11.1.1` → `11.1.1` (GHSA-w5hq-g745-h8pq, 2026-12-01), `unzipper@<0.12.4` → `0.12.5` (GHSA-2756-j7rr-9464, 2026-12-08), and `archiver-utils>glob` → `14.0.8` (GHSA-c6wh-w8c3-cv3g, 2026-12-08) because `exceljs` 4.4.0 pulls those transitive packages. `next.config.ts` keeps `'exceljs'` in `serverExternalPackages` so `unzipper@0.12.5`'s optional `@aws-sdk/client-s3` require stays unbundled on the server. Remove the `exceljs` overrides when `exceljs` updates.
 - **Worktrees:** parallel agents live in `.claude/worktrees/` (ignored by git, eslint and tsc). Remove each one with `git worktree remove` after its PR is open.
 - **Import types (Task 8, for Task 9):** `src/import/types.ts` has zod schemas. `New*` rows carry no ids and link by keys: person = `matchKey(name)`; work item = `id:<externalId>` or `title:<matchKey(title)>`. Every row has `sourceRow`; `ImportProblem.skipped`. A bad file throws `TrackerFormatError`.
 - **Period API:** `periodSummary(input, { from, to }, grid?)` and `freeDays(input, personId, { from, to })` take a range object (max-params 3). November team: working 120, leave 16, available 104, load 63, free 43, utilisation 61%, 2 overload days. Implementer's choices waiting for the lead: part-time leave capped at that day's working value; utilisation 0 when nothing is available; free summed per day.
@@ -85,7 +85,7 @@ _Last updated: 2026-12-07 IST (merged `main` / PR #39 into `fix/settings-button-
 - **Health:** `not_started_near_end` = ≤ 2 working days after today up to the due date. Overdue items get `reasons: []`. Task 16 shows `overloaded_in_window` as the canvas "Overloaded" chip. All 14 November items match the canvas.
 
 ## Next actions
-1. Merge `fix/settings-button-dark-mode` (PR #40) into `main` (PRs #36–#39 merged; decide on pre-existing `pnpm audit --prod` moderate advisory `GHSA-c6wh-w8c3-cv3g` on `glob@7.2.3` via `exceljs@4.4.0` if CI gate requires green audit).
+1. Merge `fix/prod-audit-vulnerabilities` into `main` once CI is green (PRs #36–#40 merged).
 2. Re-run optional live browser smoke test against `https://dev.azure.com/vidalhealth` (`Sanskar Mishra`) if desired after merge.
 3. Lead: confirm Stream 1–3 choices in `decisions.md` (including optional ADO email for unlinked member edits), configure branch protection on `main` (`docs/contributing.md`), and supply production go-live inputs per `docs/deploy.md`. Item 5 (design sync) remains paused indefinitely.
 
