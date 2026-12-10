@@ -8,8 +8,8 @@ ready (`vercel.json`, `.env.example`, the migration workflow); what's left needs
 Before you start, you need: IT's go-ahead (design doc §16.2: hosting location, Clerk holding names and emails, the
 personal access token), a Vercel account, a Clerk account, and a domain for the Clerk production instance.
 
-1. Clerk: production instance with Organizations on, sign-up Open (or Restricted for private prod), Email + Microsoft. Copy the keys. (10 min, plus DNS)
-2. Vercel: import the GitHub repo, add Neon Postgres from the Marketplace in Mumbai. (5 min)
+1. Clerk: production instance with Organizations on, sign-up Open (or Restricted for private prod), Email + Microsoft (or reuse Clerk dev keys on `*.vercel.app` until a custom domain is ready). Copy the keys. (10 min, plus DNS)
+2. Neon & Vercel: create a free Neon Postgres project in Singapore (`ap-southeast-1`, Postgres 18) and import the GitHub repo in Vercel (Hobby or Pro). (5 min)
 3. Vercel: set the env vars for Production and Preview (table below). (5 min)
 4. GitHub: add `DATABASE_URL_MIGRATE` to the `production` environment, run the **Migrate** workflow. (3 min)
 5. Deploy `main`, sign in, create your organisation on `/onboarding`. (3 min)
@@ -47,8 +47,7 @@ lists (Domains page) and wait for them to verify. Point the same domain at Verce
 
 ## 2. Postgres
 
-Recommended: **Neon via the Vercel Marketplace** (Vercel project → Storage → Create → Neon), region
-**AWS ap-south-1 (Mumbai)** to sit next to the functions (`vercel.json` pins them to `bom1`, Mumbai).
+Recommended: **Neon** (free tier in your existing Neon account or via the Vercel Marketplace). `ap-south-1` (Mumbai) is currently unavailable in Neon's AWS region picker, so use **AWS Asia Pacific 1 (Singapore, `ap-southeast-1`)** to sit next to the Vercel functions (`vercel.json` pins them to `sin1`, Singapore).
 
 - The integration adds `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` (direct) to the project. The app uses
   `DATABASE_URL` (pooled). Migrations use the **unpooled** one.
@@ -64,7 +63,7 @@ Any Postgres 15+ works if IT wants another host: set `DATABASE_URL` to its conne
 
 1. Add New → Project → import the GitHub repository. Framework: Next.js (detected). Leave the build command as
    `pnpm build` and the install command as the default (`pnpm install`).
-2. Region: `vercel.json` sets `bom1` (Mumbai). Change it there if the database is elsewhere; keep the two together.
+2. Region: `vercel.json` sets `sin1` (Singapore) to stay co-located with Neon `ap-southeast-1`. Change it there if the database is elsewhere; keep the two together.
 3. Domains: add your domain (the same one Clerk production uses) and set the DNS records Vercel shows.
 4. Environment variables (Settings → Environment Variables). Generate the secrets on your machine:
 
@@ -129,20 +128,14 @@ organisation.
 
 ## 6. Crons
 
-`vercel.json` schedules both routes. Vercel runs crons on **production deployments only**, calling them with GET and
-`Authorization: Bearer $CRON_SECRET`, which is what the routes check.
+`vercel.json` schedules the daily snapshot route on Vercel, while `.github/workflows/cron-fallback.yml` polls Azure DevOps every 5 minutes for Vercel Hobby compatibility. Vercel calls its cron with GET and `Authorization: Bearer $CRON_SECRET`, which is what the routes check.
 
-| Route | Schedule (UTC) | Local time | What |
-|---|---|---|---|
-| `/api/cron/snapshot` | `0 19 * * *` | 00:30 Asia/Kolkata | Stores yesterday's figures per person (history). |
-| `/api/cron/azure-devops-sync` | `*/5 * * * *` | every 5 min | Read-only Azure DevOps poll. Does nothing until a team connects. |
+| Route | Schedule (UTC) | Local time | Runner | What |
+|---|---|---|---|---|
+| `/api/cron/snapshot` | `0 19 * * *` | 00:30 Asia/Kolkata | Vercel Cron (`vercel.json`) | Stores yesterday's figures per person (history). |
+| `/api/cron/azure-devops-sync` | `*/5 * * * *` | every 5 min | GitHub Actions (`cron-fallback.yml`) | Read-only Azure DevOps poll. Does nothing until a team connects. |
 
-- **Plan:** the 5-minute sync needs a **paid Vercel plan (Pro)**. Hobby allows only daily crons, and fires them
-  anywhere within the scheduled hour; the snapshot is set at 00:30 IST so even that stays after midnight.
-- **Fallback on Hobby:** `.github/workflows/cron-fallback.yml` calls the sync route with `CRON_SECRET` from GitHub
-  Actions. It is off by default; the instructions are at the top of the file (repository secret `CRON_SECRET`,
-  variable `APP_URL`, remove the sync entry from `vercel.json`, uncomment the schedule). GitHub's schedules can run
-  a few minutes late, which is fine for this sync.
+- **Plan:** Vercel Hobby runs crons at most once a day and fires them anywhere within the scheduled hour; the snapshot is set at 00:30 IST so even that stays after midnight. The 5-minute sync runs via `.github/workflows/cron-fallback.yml` (set repository secret `CRON_SECRET` and repository variable `APP_URL` to the production URL with no trailing slash). If upgrading to Vercel Pro later, move `*/5 * * * *` back into `vercel.json` and comment out `schedule:` in `cron-fallback.yml`. GitHub's schedules can run a few minutes late, which is fine for a sync that only fetches changed items.
 - Check runs under Vercel project → Settings → Cron Jobs (each job has a **Run** button) and in the function logs.
 
 ## 7. Azure DevOps personal access token
