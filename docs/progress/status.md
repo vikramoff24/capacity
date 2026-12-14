@@ -1,11 +1,11 @@
 # Status
 
-_Last updated: 2026-12-09 IST (PR #41 merged; `chore/hobby-deploy-config` prepared for free Vercel Hobby + Neon Singapore deployment)_
+_Last updated: 2026-12-14 IST (PR #42 `chore/hobby-deploy-config` merged 2026-12-10; next: provision Neon prod + Vercel Hobby project)_
 
 > **Corrected 2026-12-01:** the claude.ai session's commits never reached this repo; the files were committed as one baseline commit on `main`.
 
 ## Where we are
-- **Start here: `docs/handover.md`** (state, fixes analysis, QA status, next steps) and `AGENTS.md` (rules for any coding agent). PRs #26–#41 are merged into `main`.
+- **Start here: `docs/handover.md`** (state, fixes analysis, QA status, next steps) and `AGENTS.md` (rules for any coding agent). PRs #26–#42 are merged into `main`.
 - **Stage 1a: all 18 plan tasks are merged into `main`** (PRs #1–#25). The whole app runs in mock mode: `pnpm install && pnpm dev:mock` → http://localhost:3000 (Overview, Timeline, Work, People, Leave, Reports, Settings + Import), and live dev runs against Clerk (`Capacity Planner` dev instance) + Neon Postgres (`capacity-planner-dev` `ap-southeast-1`).
 - **Remaining for 1a:** deploy to Vercel Hobby + Neon free tier (`sin1` / `ap-southeast-1`, initially on `*.vercel.app` with Clerk dev keys), verify live smoke tests, turn on `main` branch protection once verified, finish the first design sync once unpaused, and later add custom domain / Clerk Prod + Azure DevOps PAT (`docs/deploy.md`).
 - **Way of working (decisions.md):** Claude works autonomously; independent tasks run as parallel subagents, each in its own git worktree, never pushing; the main session reviews, pushes and opens one PR per task against `main`. Keep it to **≤ 3 heavy agents**: more overloads the machine (load 50–70) and the DB tests time out in pre-push.
@@ -23,7 +23,7 @@ _Last updated: 2026-12-09 IST (PR #41 merged; `chore/hobby-deploy-config` prepar
 1. **PRs #26–#34: all merged into `main`.** PR #31 landed the `Ring` reduced-motion fix, PR #32 (`feat/overview-week-nav`, QA-15) landed `‹ ›` week navigation on Overview, PR #33 (`feat/clerk-auth-ui`) landed `/sign-up`, `LazyUserMenu` (`<UserButton />`), mock cron secret guard, and Open sign-up + Neon dev docs, and PR #34 (`feat/first-team-setup`) landed `/onboarding/team` first-team setup + `requireTeamOrg`.
 2. **PR #35 (`feat/ado-email-sync-and-dates`):** merged into `main` (`5b25541`).
 3. **Phase 1 live QA fixes — Streams 1–3 (`#36`, `#37`, `#38`), Team load `Bars` tooltip fix (`#39`), dark-mode Settings header pill fix (`#40`), and `exceljs` production audit fix (`#41`) merged into `main`.**
-4. **Deployment setup (`chore/hobby-deploy-config`):** updated `vercel.json` to `"regions": ["sin1"]` (co-located with Neon Singapore `ap-southeast-1`) and daily snapshot cron only for Vercel Hobby compatibility, enabled `schedule: '*/5 * * * *'` in `.github/workflows/cron-fallback.yml`, updated `tests/lib/vercel-config.test.ts` and `docs/deploy.md`, and recorded lead free-tier deployment decisions in `docs/progress/decisions.md`. Provisioning Neon prod DB, Vercel project, env vars, GitHub migration/cron secrets, and smoke tests next.
+4. **Deployment setup (`chore/hobby-deploy-config`, PR #42, merged `28336d0` 2026-12-10):** updated `vercel.json` to `"regions": ["sin1"]` (co-located with Neon Singapore `ap-southeast-1`) and daily snapshot cron only for Vercel Hobby compatibility, enabled `schedule: '*/5 * * * *'` in `.github/workflows/cron-fallback.yml`, updated `tests/lib/vercel-config.test.ts` and `docs/deploy.md`, and recorded lead free-tier deployment decisions in `docs/progress/decisions.md`. Provisioning Neon prod DB, Vercel project, env vars, GitHub migration/cron secrets, and smoke tests next.
 5. **First design sync: PAUSED INDEFINITELY by the lead (2026-12-03).** Don't work on `design-record-sync` (worktree `../capacity-design-sync`, wip `5b6e1a4`), the Design System artifact (https://claude.ai/artifact/B7C6nuzUgZFKqJM7mekJyh) or the canvas, and don't run the design-sync skill, until the lead explicitly says to resume. Leave the branch and the artifact as they are.
 6. **Open QA items not assigned yet:** QA-14 (bell/avatar: no data in 1a; lead to decide; `<UserButton />` handles live account avatar/sign-out).
 
@@ -86,7 +86,7 @@ _Last updated: 2026-12-09 IST (PR #41 merged; `chore/hobby-deploy-config` prepar
 
 ## Next actions
 1. Provision Neon free production DB (`ap-southeast-1`), create Vercel Hobby project for `vikramoff24/capacity`, set Production + Preview env vars, configure GitHub `DATABASE_URL_MIGRATE` / `CRON_SECRET` / `APP_URL`, and run `Migrate` workflow.
-2. Merge `chore/hobby-deploy-config` once CI is green and run production smoke tests (`docs/deploy.md` §9).
+2. Run production smoke tests (`docs/deploy.md` §9) once deployed. (`chore/hobby-deploy-config` already merged as PR #42.)
 3. Lead: confirm Stream 1–3 choices in `decisions.md`, enable `main` branch protection after deploy verification (`docs/contributing.md`), and later add custom domain / Clerk Prod / Entra app / ADO PAT when ready. Item 5 (design sync) remains paused indefinitely.
 
 ## Blockers

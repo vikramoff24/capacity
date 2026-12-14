@@ -141,3 +141,7 @@ Append a new entry at the bottom at the end of every session.
 ## 2026-12-09 · Antigravity · Free-tier Hobby deployment config (`chore/hobby-deploy-config`)
 - **Done:** Synced `main` (`13c7f64`, PR #41 merged) and recorded lead free-tier deployment decisions in [`docs/progress/decisions.md`](docs/progress/decisions.md). Updated [`vercel.json`](vercel.json) to `"regions": ["sin1"]` (co-located with Neon Singapore `ap-southeast-1`) and daily snapshot cron only for Vercel Hobby, enabled `schedule: '*/5 * * * *'` in [`.github/workflows/cron-fallback.yml`](.github/workflows/cron-fallback.yml), and updated [`tests/lib/vercel-config.test.ts`](tests/lib/vercel-config.test.ts) and [`docs/deploy.md`](docs/deploy.md).
 - **Next:** push PR against `main`, sign into Vercel, provision free Neon production DB and Vercel project, configure env vars and GitHub secrets (`DATABASE_URL_MIGRATE`, `CRON_SECRET`, `APP_URL`), run migrations, merge once CI is green, and verify smoke tests.
+
+## 2026-12-14 · Claude Code · Status refresh (`main`)
+- **Done:** `status.md` corrected — PR #42 (`chore/hobby-deploy-config`) was merged into `main` on 2026-12-10 (`28336d0`); the "merge it" next action is removed.
+- **Next:** provision Neon free production DB (`ap-southeast-1`) and Vercel Hobby project (`sin1`), set env vars + GitHub secrets (`DATABASE_URL_MIGRATE`, `CRON_SECRET`, `APP_URL`), run `Migrate`, then smoke tests (`docs/deploy.md` §9).
