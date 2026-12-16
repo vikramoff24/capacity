@@ -145,3 +145,7 @@ Append a new entry at the bottom at the end of every session.
 ## 2026-12-14 · Claude Code · Status refresh (`main`)
 - **Done:** `status.md` corrected — PR #42 (`chore/hobby-deploy-config`) was merged into `main` on 2026-12-10 (`28336d0`); the "merge it" next action is removed.
 - **Next:** provision Neon free production DB (`ap-southeast-1`) and Vercel Hobby project (`sin1`), set env vars + GitHub secrets (`DATABASE_URL_MIGRATE`, `CRON_SECRET`, `APP_URL`), run `Migrate`, then smoke tests (`docs/deploy.md` §9).
+
+## 2026-12-16
+- Resumed at Next action 1 (provision Neon prod + Vercel Hobby project). The Vercel connector still returns 403 on team `vikramofficial24-8056s-projects`; Vercel CLI 69.1.0 is installed but logged out. No code changes.
+- Next: lead runs `vercel login`; then link the project, set env vars, provision Neon prod and run the smoke tests (`docs/deploy.md` §9).

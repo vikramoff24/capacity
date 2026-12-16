@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 2026-12-14 IST (PR #42 `chore/hobby-deploy-config` merged 2026-12-10; next: provision Neon prod + Vercel Hobby project)_
+_Last updated: 2026-12-16 IST (PR #42 `chore/hobby-deploy-config` merged 2026-12-10; next: provision Neon prod + Vercel Hobby project)_
 
 > **Corrected 2026-12-01:** the claude.ai session's commits never reached this repo; the files were committed as one baseline commit on `main`.
 
@@ -90,7 +90,7 @@ _Last updated: 2026-12-14 IST (PR #42 `chore/hobby-deploy-config` merged 2026-12
 3. Lead: confirm Stream 1–3 choices in `decisions.md`, enable `main` branch protection after deploy verification (`docs/contributing.md`), and later add custom domain / Clerk Prod / Entra app / ADO PAT when ready. Item 5 (design sync) remains paused indefinitely.
 
 ## Blockers
-- **Vercel MCP access (2026-12-15):** the Vercel connector gets 403 on team `vikramofficial24-8056s-projects` (`team_5FcpvhqLpWbN4VcSDBwC99EH`) even after the lead approved two consent links. Next route: lead installs the Vercel CLI (`npm i -g vercel` + `vercel login`) or imports the repo in the dashboard.
+- **Vercel MCP access (2026-12-15):** the Vercel connector gets 403 on team `vikramofficial24-8056s-projects` (`team_5FcpvhqLpWbN4VcSDBwC99EH`) even after the lead approved two consent links. Next route: lead installs the Vercel CLI (`npm i -g vercel` + `vercel login`) or imports the repo in the dashboard. **2026-12-16:** the connector still returns 403; Vercel CLI 69.1.0 is now installed but logged out, so the lead needs to run `vercel login`, then Claude can link and provision.
 - None for Stage 1a in mock mode; live `https://dev.azure.com/vidalhealth` (`Vidal International`) REST + WIQL verified read-only (production deploy still needs its runtime PAT in secret env per `docs/deploy.md`).
 
 ## Open questions for the lead
